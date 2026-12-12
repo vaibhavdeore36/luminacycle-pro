@@ -1,1 +1,70 @@
 # luminacycle-pro
+# LuminaCycle Pro 3.0
+
+A private, offline-first period, fertility and wellbeing tracker in **one HTML file** (about 300 KB). No build step, no libraries, no accounts, no servers. Every number stays on the device.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app. |
+| `sw.js` | Optional service worker. Put it next to `index.html` on HTTPS hosting and the app opens instantly and works offline after the first visit. |
+
+## Put it on an Android phone
+
+1. **Best (installs like a native app):** upload both files to any static HTTPS host (GitHub Pages, Netlify, Cloudflare Pages, your own server). Open the link in Chrome, then menu ⋮ → **Install app** (or **Add to Home screen**). It opens full-screen, with its own icon, and works offline.
+2. **Quick try:** open `index.html` from the Files app in Chrome. Everything works. A shortcut made this way opens like a bookmark; Chrome only gives the full-screen install over HTTPS.
+3. **Desktop / tablet:** double-click `index.html`. Screens ≥ 900 px wide switch to a side-rail layout.
+
+## What is inside
+
+**Track** – flow and clots, 26 symptoms plus your own custom ones, 14 moods, energy / desire / sensitivity sliders, sleep, water, exercise, weight, intimacy, pills and supplements, free notes, basal body temperature, LH tests, cervical mucus, pregnancy tests. Log from the Today screen in one tap or in detail for any past day.
+
+**Predict** – next period, fertile window and ovulation from your own history (recent cycles weigh more), with a confidence level and a plain "estimate" label whenever timing is uncertain. Temperature shifts (3-over-6 rule) and positive LH tests confirm ovulation and tighten the forecast. Fertility odds follow a published day-specific model (Wilcox et al., 1995).
+
+**Understand** – cycle ring, month calendar, scrollable timeline, cycle-length chart and accuracy, symptom-by-phase heat-map, temperature chart with coverline, "next 7 days" forecast, 12 short Learn articles, achievements, and gentle health flags (for example no period for 90 days, bleeding longer than 7 days, signs of heavy bleeding, bleeding between periods, repeating severe pain, strong pre-period mood symptoms) that suggest what to mention to a clinician. These are prompts, not diagnoses.
+
+**Protect**
+- Optional **PIN lock** (salted PBKDF2, 5-try delay), auto-lock, privacy blur when switching apps, discreet mode (the app presents itself as “Daily Notes” with neutral notifications).
+- Optional **encryption vault**: everything in browser storage is AES-256-GCM encrypted with a key from your passphrase (PBKDF2-SHA256, 250,000 rounds). There is no recovery if the passphrase is lost, by design.
+- Strict Content-Security-Policy: the page cannot make network requests to other sites.
+- Every imported string is validated and escaped; hostile files cannot run code or pollute the app.
+
+**Own your data**
+
+| Direction | Format |
+|---|---|
+| Export | Full backup `.json` (SHA-256 checksum, optional app settings) · **Encrypted backup** (AES-256-GCM, passphrase) · Daily log `.csv` · Periods `.csv` · Calendar reminders `.ics` · Printable doctor report `.html` |
+| Import | Backup `.json` (also older LuminaCycle v2 files) · encrypted backup · CSV daily log · paste JSON/CSV · drag-and-drop on desktop |
+| Modes | **Merge** (newest edit wins, nothing deleted) · **Add as new profile** · **Replace everything** (confirmation) |
+
+Every import shows a preview first (profiles, days, checksum check, what will change). A safety snapshot is taken before any import, and the toast offers **Undo**. The app also keeps 3 rolling automatic snapshots and a multi-step undo for edits.
+
+**Multi-profile** – several people on one device (family, clients, coach/clinic use), each with its own goal (track my cycle, conceive, avoid pregnancy, perimenopause, wellness & mood), tracking options and avatar.
+
+**White-label** – More → *Branding, simulation & logs*: set your brand name, tagline and clinic name; they appear in the app header and on printed reports. Five accent colours, dark / AMOLED / light / follow-system themes, adjustable text size, °C/°F and kg/lb.
+
+## Data model (for integrators)
+
+Browser storage key `luminacycle_pro_v3` (JSON; ciphertext envelope `{"lc":"enc1","kdf":"PBKDF2-SHA256",…}` when the vault is on). Backup files look like:
+
+```json
+{ "app": "LuminaCycle Pro", "kind": "backup", "schema": 3, "version": "3.0.0",
+  "checksum": "<sha-256 of data>", "data": { "activeId": "…", "profiles": { "<id>": {
+    "name": "…", "goal": "track", "cycleLen": 28, "periodLen": 5,
+    "days": { "2026-12-01": { "flow": 2, "sym": { "cramps": 2 }, "moods": ["calm"], "bbt": 36.45 } } } },
+    "settings": { } } }
+```
+
+Days are keyed by local `YYYY-MM-DD`; periods are derived from the flow days, so the daily-log CSV carries everything needed to rebuild them. The CSV header is `date, flow, products, clots, <26 symptom ids>, custom_symptoms, moods, energy, desire, sensitivity, sleep_hours, sleep_quality, bbt_c, mucus, lh_test, pregnancy_test, intimacy, meds, water_glasses, exercise_type, exercise_min, weight_kg, notes` (UTF-8 with BOM, spreadsheet formulas neutralised).
+
+## Tested
+
+Automated checks run on the final build: prediction engine, import/export round-trips (including encrypted and hostile files), storage and undo, PIN lock and vault (ciphertext at rest, wrong/right passphrase), Android back-button behaviour, full logging flows in headless Chrome, layout at 320 / 360 / 412 / 600 px and desktop, light / AMOLED / dark themes, accessibility names for every control, and the production file offline over HTTP with zero external requests.
+
+## Good to know
+
+- Predictions are **estimates**. LuminaCycle is **not** a contraceptive and not a medical device; see a clinician for health concerns.
+- Phone alarms come from the `.ics` export (add it to your calendar app). In-app reminders and browser notifications only fire while the app is open.
+- Data lives in this browser on this device. There is no cloud sync by design; move data between devices with the backup file (Merge keeps both sides).
+- English only for now.
