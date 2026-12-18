@@ -3,7 +3,7 @@
    with it, the app opens instantly and fully offline after the first visit.
    Strategy: same-origin GET only, cached copy first, refreshed in the background (stale-while-revalidate).
    Nothing is ever sent anywhere: your cycle data lives in the browser's own storage, never in this cache. */
-const VERSION = 'lcp-1';
+const VERSION = 'lcp-4d';
 const SHELL = ['./', './index.html'];
 
 self.addEventListener('install', e => {

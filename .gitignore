@@ -1,0 +1,4 @@
+out/
+shots/
+test/bundle.js
+node_modules/

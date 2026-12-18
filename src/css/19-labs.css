@@ -1,0 +1,31 @@
+/* ---------- Lab results and scanning ---------- */
+.lb-sp{flex:none;color:var(--accent);overflow:visible}
+.lb-sp polyline{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lb-sp circle{fill:currentColor}
+.lb-chart{margin-top:12px}
+.lb-chart svg{width:100%;height:auto;display:block}
+.lb-chart .ax{stroke:var(--line);stroke-width:1}
+.lb-chart .band{fill:var(--ok);opacity:.18}
+.lb-chart .ln{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.lb-chart .pt{fill:var(--card);stroke:var(--accent);stroke-width:2.4}
+.lb-chart text{fill:var(--tx3);font-size:10px}
+.lb-big{font-size:1.5rem;line-height:1.2}.lb-big small{font-size:.8rem;font-weight:600;color:var(--tx2)}
+.li-t .tag{align-self:flex-start;margin-top:4px;white-space:normal}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.sc-pick .btn{position:relative;cursor:pointer;min-height:48px}
+.sc-pick .btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.sc-fig{flex:none;margin:0;border-radius:16px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
+.sc-zoom{display:block;width:100%;padding:0;border:0;background:#000;max-height:240px;overflow:hidden;cursor:zoom-in}
+.sc-zoom img{display:block;width:100%;max-height:240px;object-fit:contain}
+.sc-fig.zoom .sc-zoom{max-height:none;overflow:auto;cursor:zoom-out}
+.sc-fig.zoom .sc-zoom img{max-height:none;object-fit:initial}
+.sc-fig figcaption{padding:8px 12px}
+.sc-n{font-size:.85rem;color:var(--tx2);margin:0}
+.sc-ta{min-height:160px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.45}
+.sc-row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;flex:none}
+.sc-row.off{opacity:.55}
+.sc-top{display:flex;align-items:center;gap:12px;min-height:44px;font-size:1rem;cursor:pointer}
+.sc-top input{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+.sc-row .fld>span{font-size:.72rem}
+.sc-row .inp{min-width:0}
+.sc-fl:empty{display:none}

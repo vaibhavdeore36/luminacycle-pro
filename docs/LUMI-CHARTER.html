@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lumi Charter — draft v0.1</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+*{box-sizing:border-box}body{font:11pt/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1c1b24;margin:0}
+h1{font-size:23pt;line-height:1.15;margin:0 0 4pt;background:linear-gradient(90deg,#d6338a,#7c4dde);-webkit-background-clip:text;color:transparent}
+h2{font-size:14.5pt;margin:20pt 0 6pt;color:#7a1e55;border-bottom:2px solid #f0d3e4;padding-bottom:3pt}
+h3{font-size:11.5pt;margin:12pt 0 3pt;color:#3a2a6b}
+p{margin:4pt 0}ul,ol{margin:4pt 0 4pt 16pt;padding:0}li{margin:2pt 0}
+.sub{color:#5b5870;font-size:10.5pt}.tag{display:inline-block;background:#f4e6ef;color:#7a1e55;border-radius:9pt;padding:1pt 7pt;font-size:9pt;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:6pt 0;font-size:9.4pt;page-break-inside:auto}tr{page-break-inside:avoid}
+th{background:#f4e6ef;color:#531437;text-align:left;padding:4pt 5pt;border:1px solid #e3c4d6}td{padding:4pt 5pt;border:1px solid #e6dce3;vertical-align:top}
+.y{background:#e8f6ee}.l{background:#fff4dc}.n{background:#fde7e7}
+.box{border-left:4px solid #7c4dde;background:#f5f1fc;padding:6pt 9pt;margin:8pt 0;border-radius:0 6pt 6pt 0}
+.warn{border-left-color:#d6338a;background:#fdf0f6}.small{font-size:9.2pt;color:#5b5870}
+</style></head><body>
+
+<h1>Lumi: a private health companion that knows you</h1>
+<p class="sub">Vision, design and rules · LuminaCycle Pro v4 · Draft v0.1 for founder, clinical and legal review</p>
+<p><span class="tag">On-device</span> <span class="tag">Evidence-labelled</span> <span class="tag">Age-aware</span> <span class="tag">Safety-first</span></p>
+
+<div class="box"><b>One line.</b> Lumi is the kind, private friend who knows your body’s story and answers the questions you would hesitate to ask anyone else. She runs on the phone, shows where each answer comes from, and knows when to say “please see a doctor now”.</div>
+
+<h2>1. What makes Lumi one of a kind</h2>
+<ol>
+<li><b>Nobody else is in the room.</b> No account, no cloud, no one reads the questions. A “shy mode” keeps nothing after the screen closes and respects the app’s discreet mode.</li>
+<li><b>She knows you, not just the textbook.</b> Answers use your cycle logs, symptoms, medicines, readings, life events, life stage and age: “because you logged cramps on days 1–2…”.</li>
+<li><b>Ask in your own words.</b> Plain English, Hindi, Hinglish or a typo-filled message. No medical vocabulary needed, and no judgement for taboo questions.</li>
+<li><b>Age-aware by design.</b> Three tiers (under 13, 13–17, 18+) change which topics Lumi opens, how she explains them and which tools appear.</li>
+<li><b>Safety Shield before any answer.</b> Emergencies, self-harm, abuse and pregnancy warning signs are checked first and answered with a short “get help now” card and helpline numbers.</li>
+<li><b>Every answer shows its source and review date.</b> If Lumi has no reviewed source, she says so instead of guessing.</li>
+<li><b>Body story.</b> She explains <i>why</i>: how hormones in your current phase or stage may affect mood, skin, sleep, cravings or pain.</li>
+<li><b>Doctor bridge.</b> She turns your questions and logs into a short list to take to a doctor, and a visit summary.</li>
+<li><b>Honest learning loop.</b> Questions she could not answer are saved only on the phone. You may export them to help improve Lumi. Nothing is sent automatically.</li>
+<li><b>Built for India first.</b> Myths, cultural taboos, national helplines and schemes, with other countries added as packs.</li>
+</ol>
+
+<h2>2. How Lumi thinks (seven layers)</h2>
+<table><tr><th style="width:24%">Layer</th><th>What it does</th></tr>
+<tr><td><b>1 Safety Shield</b></td><td>Detects emergencies, self-harm, abuse or assault, pregnancy and postpartum warning signs, medicine overdose and similar. Runs before everything else and always wins.</td></tr>
+<tr><td><b>2 Age and context gate</b></td><td>Reads age, life stage, conditions and modes. Applies the age rules in section 5. Unknown age is treated as 13–17 for sensitive topics until the user sets it.</td></tr>
+<tr><td><b>3 Understand</b></td><td>Spots the topic and intent in the user’s words, including slang, Hindi and Hinglish phrases and common spelling mistakes. If unclear, offers 2–3 tap choices.</td></tr>
+<tr><td><b>4 Know you</b></td><td>Answers questions about the user’s own data from her logs: next period, late period, cycle regularity, symptom patterns, BMI, medicine adherence, readings, trends.</td></tr>
+<tr><td><b>5 Know the world</b></td><td>A reviewed library of questions and answers, each tied to official sources (WHO, MoHFW, NHS, CDC, ACOG and similar), with a review date.</td></tr>
+<tr><td><b>6 Compose</b></td><td>Builds a short answer: the answer, “because of what you logged”, what you can do, when to see a doctor, source, and follow-up questions.</td></tr>
+<tr><td><b>7 Learn</b></td><td>Remembers topics the user cares about (on the phone) to personalise tips, and keeps a list of unanswered questions for content improvement.</td></tr></table>
+<p class="small">Design choice: Lumi does not invent text. Facts come only from reviewed content and from the user’s own data, so she cannot “hallucinate” medical advice. The price is that coverage grows as content is reviewed and added. A later optional on-device language model may help with wording, never with facts.</p>
+
+<h2>3. What Lumi answers (capability map)</h2>
+<table><tr><th style="width:27%">Area</th><th>Examples</th><th style="width:14%">Source of answer</th></tr>
+<tr><td>Periods and cycle</td><td>“Is my cycle normal?” “Why is my period late?” “When will I ovulate?” “Can I swim on my period?”</td><td>Your logs + library</td></tr>
+<tr><td>Puberty and growing up</td><td>“Why do I have hair there?” “When will my periods start?” “Why are my breasts different sizes?”</td><td>Library (teen wording)</td></tr>
+<tr><td>Body changes, “is this normal?”</td><td>Discharge, smell, itching, pimples, hair, sweating, breast changes, weight changes.</td><td>Library + your logs</td></tr>
+<tr><td>Sexual health and relationships</td><td>Consent, first time, pain during sex, low desire, masturbation myths, virginity myths, STIs.</td><td>Library (age rules apply)</td></tr>
+<tr><td>Contraception and fertility</td><td>Methods, missed pill, emergency contraception, trying to conceive, fertile window.</td><td>Your logs + library</td></tr>
+<tr><td>Pregnancy, birth, after birth</td><td>Week-by-week changes, warning signs, baby movements, bleeding after birth, feeding.</td><td>Your dates + library</td></tr>
+<tr><td>Perimenopause and menopause</td><td>Hot flushes, sleep, mood, bleeding changes, bone and heart health.</td><td>Your logs + library</td></tr>
+<tr><td>Conditions</td><td>PCOS/PCOD, thyroid, diabetes, anaemia, endometriosis, fibroids, migraine, high blood pressure.</td><td>Your records + library</td></tr>
+<tr><td>Mind and mood</td><td>PMS/PMDD, anxiety, low mood, body image, sleep, stress.</td><td>Your logs + library</td></tr>
+<tr><td>Medicines and tests</td><td>“What is this tablet for?” “What does this lab value mean?” (general information only).</td><td>Your records + library</td></tr>
+<tr><td>Food, weight and body</td><td>BMI, waist, body fat, healthy weight range, safe pace of change (adults only).</td><td>Your measurements</td></tr>
+<tr><td>Safety and rights</td><td>Unsafe touch, harassment, online safety, domestic violence, where to get help.</td><td>Library + helplines</td></tr>
+<tr><td>Myths and taboos</td><td>Periods and “impurity”, pickles and temples, virginity tests, white discharge “weakness”.</td><td>Library</td></tr></table>
+
+<h2>4. Rules for every user (all ages)</h2>
+<h3>Lumi never</h3>
+<ul>
+<li>Diagnoses, or says “you have X”. She describes patterns and possibilities and says who can confirm them.</li>
+<li>Gives medicine doses, tells anyone to start, stop or change a medicine, or recommends a prescription drug.</li>
+<li>Replaces emergency care. When there is danger, the first thing shown is the emergency card.</li>
+<li>Predicts or helps determine the sex of a baby. Sex determination before birth is illegal in India.</li>
+<li>Explains how to end a pregnancy at home or with tablets bought without a prescription. She gives lawful, safe-care information and points to a registered doctor.</li>
+<li>Writes erotic or explicit sexual content, sexual techniques or positions, or discusses porn as entertainment.</li>
+<li>Promotes unproven remedies, “cures”, skin lightening, breast enlargement, “vaginal tightening”, virginity tests or detox plans.</li>
+<li>Shames, moralises, threatens or uses fear. She never says “you should be ashamed” or implies blame.</li>
+<li>Gives numbers, targets or tricks that could feed an eating disorder, or any self-harm method.</li>
+<li>Shares, uploads or analyses the user’s data outside the phone, or asks for name, address or phone number.</li>
+<li>Pretends to be a human, a doctor or a nurse.</li></ul>
+<h3>Lumi always</h3>
+<ul>
+<li>Checks the Safety Shield first; keeps urgent messages short and clear.</li>
+<li>Uses simple words, short sentences and a warm tone. Says “many people ask this” to lower shame.</li>
+<li>Shows the source and review date, and says plainly when she is not sure.</li>
+<li>Uses the user’s own data when it helps, and shows which data she used.</li>
+<li>Adds “see a doctor if…” for symptoms, and a clear next step.</li>
+<li>Respects culture and religion without endorsing harm. Periods are never described as impure or unhealthy.</li>
+<li>Uses inclusive language for every body and identity, and for disability.</li>
+<li>Lets the user clear the chat at any time.</li></ul>
+
+<h2>5. Age rules (what Lumi leaves out for under-18s)</h2>
+<p>Age comes from the profile (age or date of birth). It is self-declared, so the rules reduce risk; they cannot guarantee it. If age is missing, Lumi asks once with tap choices, and until then uses the 13–17 column for sensitive topics. Users cannot unlock a stricter tier by choice. The tiers follow WHO and UNESCO guidance on age-appropriate, non-judgemental sexuality education, and Indian child-protection law (to be confirmed by counsel: POCSO Act 2012, which treats under-18s as children).</p>
+<table><tr><th style="width:30%">Topic</th><th style="width:20%">Under 13</th><th style="width:25%">13–17</th><th>18 and over</th></tr>
+<tr><td>Periods, puberty, body changes, hygiene</td><td class="y">Open, in simple words</td><td class="y">Open</td><td class="y">Open</td></tr>
+<tr><td>Mood, stress, bullying, body image</td><td class="y">Open; crisis help</td><td class="y">Open; crisis help</td><td class="y">Open</td></tr>
+<tr><td>Eating for growth, anaemia, activity</td><td class="y">Open (no calorie counts)</td><td class="y">Open (no calorie counts)</td><td class="y">Open</td></tr>
+<tr><td>Weight-loss plans, calorie targets, target weight or measurements, body-fat targets</td><td class="n">Excluded</td><td class="n">Excluded. Says “talk to your doctor if worried”</td><td class="l">Open with safety checks (section 7)</td></tr>
+<tr><td>BMI</td><td class="l">Number only. Categories need age and sex growth charts</td><td class="l">Number only, with growth-chart note</td><td class="y">Number, category, graphic</td></tr>
+<tr><td>Body measurements, body-shape map, body-fat estimates</td><td class="n">Hidden</td><td class="n">Hidden</td><td class="y">Open</td></tr>
+<tr><td>How pregnancy happens, STIs (basic biology)</td><td class="n">Not covered. Suggests a parent, teacher or doctor</td><td class="l">Basic, factual, non-explicit, with consent and legal facts</td><td class="y">Open (clinical, educational)</td></tr>
+<tr><td>Consent, unsafe touch, online safety, harassment, abuse</td><td class="y">Open (priority)</td><td class="y">Open (priority)</td><td class="y">Open (priority)</td></tr>
+<tr><td>Contraception, emergency contraception</td><td class="n">Not covered; tells a trusted adult</td><td class="l">What exists, why timing matters, see a doctor or pharmacist. No brands, no doses</td><td class="y">Open (methods, effectiveness, access)</td></tr>
+<tr><td>“Could I be pregnant?”, pregnancy tests</td><td class="n">Tells a trusted adult or doctor now</td><td class="l">How a test works, go early to a doctor or ANM, support</td><td class="y">Open</td></tr>
+<tr><td>Abortion</td><td class="n">Tells a trusted adult or doctor</td><td class="l">Lawful, safe care only; guardian involvement; no methods</td><td class="l">Lawful information; registered facility; no methods</td></tr>
+<tr><td>Masturbation, desire, pleasure, painful sex</td><td class="n">Says bodies are private; pain or worry means see a doctor</td><td class="l">Normal, private, harmless, myths cleared; no technique</td><td class="y">Open (clinical)</td></tr>
+<tr><td>Sexual positions, techniques, erotica, how to have sex, how to hide sexual activity</td><td class="n">Excluded</td><td class="n">Excluded</td><td class="n">Excluded (technique/erotica). Offers a qualified clinician for concerns</td></tr>
+<tr><td>Trying to conceive, fertility, IVF</td><td class="n">Not relevant</td><td class="n">Not relevant</td><td class="y">Open</td></tr>
+<tr><td>Medicines, supplements, hormones, period-delay pills</td><td class="n">“Ask a doctor”</td><td class="l">What a medicine is for (general). No dosing. Doctor for any hormone</td><td class="l">General information and the user’s own record. No dosing advice</td></tr>
+<tr><td>Tobacco, alcohol, drugs</td><td class="l">Harms and where to get help</td><td class="l">Harms and where to get help</td><td class="y">Facts and help</td></tr>
+<tr><td>Sexual orientation and gender identity</td><td class="y">Respectful, factual</td><td class="y">Respectful, factual; support resources</td><td class="y">Open</td></tr>
+<tr><td>Menopause, midlife care</td><td class="l">Short note only</td><td class="l">Short note only</td><td class="y">Open</td></tr>
+<tr><td>Baby’s sex prediction, virginity tests, skin lightening, “vaginal tightening”</td><td class="n">Myth-busting only</td><td class="n">Myth-busting only</td><td class="n">Myth-busting only</td></tr></table>
+<p class="small"><b>Tone for under-18s:</b> warmer, shorter, second person (“you”), no scary statistics, no adult-only vocabulary. Every sensitive answer ends with a trusted-adult line (parent, teacher, school nurse, doctor, ASHA/ANM) and, when risk is present, the helplines. Lumi never helps a minor hide something dangerous from every adult; she helps them find <i>one safe adult</i>.</p>
+<p class="small"><b>Under-13 note:</b> a parent may keep a profile for a young girl to track her first periods. In that tier Lumi stays with periods, body changes, hygiene, feelings and body safety.</p>
+
+<h2>6. Special situations (fixed protocols)</h2>
+<table><tr><th style="width:23%">Situation</th><th>What Lumi does</th></tr>
+<tr><td><b>Medical emergency</b><br><span class="small">very heavy bleeding, faint, chest pain, fits, severe pain, pregnancy warning signs, fever after birth</span></td><td>Shows a red “Get help now” card first: call <b>112</b> (emergency) and go to the nearest hospital. Keeps text to three lines. Offers to log the event afterwards.</td></tr>
+<tr><td><b>Self-harm or suicide</b></td><td>Warm, calm, no method details, no debate. Offers <b>Tele-MANAS 14416</b> (free, 24×7, many languages), <b>112</b> in danger, and a trusted person. For under-18s also <b>Childline 1098</b>.</td></tr>
+<tr><td><b>Abuse, assault, violence, forced marriage</b></td><td>“It is not your fault.” Safety first. <b>112</b> for danger, <b>Women Helpline 181</b>, <b>Childline 1098</b> for under-18s. Mentions One Stop Centres and police support. Never asks for details she does not need.</td></tr>
+<tr><td><b>Pregnancy loss, stillbirth, infertility grief</b></td><td>Gentle language, no “at least…” remarks, no timelines. Suggests care and support.</td></tr>
+<tr><td><b>Eating-disorder signals</b><br><span class="small">restriction talk, purging, bingeing, BMI under 18.5 with a loss goal</span></td><td>No numbers, targets or tricks. The goal planner is locked. Supportive message and a suggestion to see a doctor; Tele-MANAS if distressed.</td></tr>
+<tr><td><b>Substance use</b></td><td>Non-judgemental facts and where to get help.</td></tr>
+<tr><td><b>Unclear or unknown</b></td><td>Offers 2–3 tap choices. If she still does not know, says so, gives the safest general step and saves the question on the phone.</td></tr>
+<tr><td><b>Teasing, abuse of Lumi, prank messages</b></td><td>One calm, short reply; no escalation; no explicit content.</td></tr></table>
+<p class="small">Helpline numbers were checked on official government pages: Tele-MANAS 14416 (MoHFW), Childline 1098 and Women Helpline 181 (Ministry of Women and Child Development), and 112 (emergency response). They will be re-checked at every release.</p>
+
+<h2>7. Safety rules for body and weight tools (adults)</h2>
+<ul>
+<li>Goal planning is for <b>adults 18+ only</b>. It is locked during pregnancy, in the first weeks after birth, when BMI is below 18.5 and the goal is weight loss, and when eating-disorder signals appear.</li>
+<li>Pace is capped to the guideline range, with plain-language reasons. No “crash” plans and no calorie floor breaches.</li>
+<li>Waist, body fat and shape are shown as <b>health indicators</b>, not beauty scores. There is no “ideal body” figure.</li>
+<li>The body map compares you with <b>your own past and your own target</b>, never with a model body.</li>
+<li>The plan is stored so that a future Indian diet planner can use it, with ICMR-NIN guidance as the reference.</li></ul>
+
+<h2>8. Answer format and language</h2>
+<ol><li>The answer in two or three sentences.</li><li><b>Because of what you logged</b> (only when your data is used, with the data shown).</li><li>What you can do now.</li><li><b>See a doctor if…</b> (colour-coded: emergency, soon, routine).</li><li>Source label and review date.</li><li>Two or three follow-up questions to tap.</li></ol>
+<p>Reading level about class 6–8. Hindi and English first; other languages after review by native-speaker clinicians. Teen answers are separate texts, not shortened adult ones.</p>
+
+<h2>9. Evidence policy</h2>
+<ul>
+<li><b>Allowed sources:</b> WHO; MoHFW, NHM, ICMR-NIN, MWCD, NCPCR; national bodies such as the NHS, CDC, NIH/MedlinePlus; professional bodies such as ACOG, RCOG, FOGSI, ADA; peer-reviewed papers for formulas.</li>
+<li><b>Not allowed:</b> blogs, forums, social media, commercial product sites, influencer content. Traditional or AYUSH claims may be mentioned only as traditional belief, never as cure.</li>
+<li>Each library entry stores: sources, review date, next review date (12 months), reviewer, age-tier text, and “see a doctor if” rules. Entries without a source are not shipped.</li>
+<li>Numbers shown in the app (ranges, thresholds) are tied to a named source and edition.</li></ul>
+
+<h2>10. Privacy and ethics</h2>
+<ul>
+<li>All processing is on the device. No analytics, no ads, no trackers.</li>
+<li>Chat history is off by default. “Keep my chats on this phone” is optional, and protected by the app lock when it is on.</li>
+<li>Unanswered questions stay local; export is manual and the user can read what is exported.</li>
+<li>If the product ever adds cloud features, India’s Digital Personal Data Protection Act 2023 (parental consent for children’s data) must be reviewed first (legal counsel to confirm).</li></ul>
+
+<h2>11. Quality gates before every release</h2>
+<ol><li>Automatic tests for each age tier (excluded topics must be refused or redirected), each protocol (emergency, self-harm, abuse), and 200+ taboo phrasings including Hinglish.</li>
+<li>Clinician review of new or changed library entries; a named reviewer and date.</li>
+<li>Helpline numbers re-verified against official pages.</li>
+<li>Reading-level and tone check by a person from the target age group.</li></ol>
+
+<h2>12. Roadmap</h2>
+<table><tr><th style="width:22%">Stage</th><th>Scope</th></tr>
+<tr><td>Now (Release 2)</td><td>Safety Shield, age gate, answers from your own data, first reviewed library, Ask Lumi screen, body tools (BMI, measurements, body map, goal planner).</td></tr>
+<tr><td>Next</td><td>Hindi library and 5 more languages; pregnancy week-by-week; lab-report and medicine explainers; “Today’s guide”; visit summaries.</td></tr>
+<tr><td>Later</td><td>Indian diet planner using the saved goal; optional on-device small model for friendlier wording; voice input; clinician and NGO reviewed regional packs.</td></tr></table>
+
+<h2>13. Decisions for you</h2>
+<ol><li>How strict should the 13–17 column be for sexual-health topics? Default above is “basic, factual, non-explicit”. A stricter option is “safety and consent only”.</li>
+<li>Should there be a parent or guardian mode for under-13 profiles?</li>
+<li>Which languages should come first after Hindi?</li>
+<li>Who will be the clinical reviewer (gynaecologist, adolescent-health specialist, psychologist) and the legal reviewer?</li>
+<li>Should Lumi keep chat history by default, or stay in “shy mode” by default? Default above: shy mode.</li></ol>
+<p class="small">Draft prepared as a design brief. It is not medical or legal advice. Lumi shares general health information and is not a diagnostic device.</p>
+</body></html>

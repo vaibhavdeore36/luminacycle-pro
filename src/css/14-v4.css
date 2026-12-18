@@ -1,0 +1,17 @@
+/* ---------- v4: medicine dose circles, choice lists, journey ---------- */
+.med-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.med-r:last-of-type{border-bottom:0}
+.med-i{min-width:0;display:flex;flex-direction:column;gap:2px}.med-i b{font-size:.95rem;overflow-wrap:anywhere}.med-i small{color:var(--tx2);font-size:.78rem;overflow-wrap:anywhere}
+.doses{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;flex:none}
+.dose{min-width:46px;height:40px;padding:0 8px;border-radius:99px;border:1.5px solid var(--line);background:var(--card2);color:var(--tx2);font-size:.74rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.dose.on{background:var(--ok,#10b981);border-color:transparent;color:#fff}
+.dose:active{transform:scale(.94)}
+.li.choice{width:100%;text-align:left}.li.choice.on{outline:2px solid var(--acc,#ec4899);outline-offset:-2px}
+.choice .radio{width:20px;height:20px;border-radius:99px;border:2px solid var(--line);flex:none}.choice.on .radio{border-color:var(--acc,#ec4899);background:radial-gradient(circle,var(--acc,#ec4899) 45%,transparent 50%)}
+.jr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jr-chips .chip{min-height:32px;font-size:.8rem}
+/* ---------- v4.1: exact amounts, condition logs ---------- */
+.big-n{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+.fld .chip[disabled]{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:340px){.two{grid-template-columns:1fr}}

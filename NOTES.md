@@ -1,0 +1,55 @@
+# LuminaCycle Pro v4 — working notes (read this first after any context reset)
+
+## Rules from the user (free plan, tight token limits)
+- NEVER use sub-agents / parallel work. Work sequentially, in small working releases; send each with SendUserFile.
+- Medical info only from authentic sources (WHO, MoHFW/NHM/ICMR, NHS, CDC, ACOG, ADA, MedlinePlus, NIH ODS). Show source label next to health info in-app. If unverified → leave out. No doses/diagnosis.
+- Final replies short (mobile). Keep thinking/tool output small. Never push to GitHub unless asked. Never ask for credentials.
+
+## Layout
+- /home/claude/lumina: build.js, src/{head.html,sw.js,css/*.css,js/*.js}, test/*.test.js (+pw.js helper), out/, content/ (SCHEMA.md, STYLE.md — schemas now only used loosely), tools/validate-content.js, backup of v3 at /home/claude/backup_v3.
+- Build: `node build.js test` (node bundle of parts 01–04), `LC_DEBUG=1 node build.js html` → out/debug.html (window.__LC), `node build.js html` → out/index.html + out/sw.js.
+- Storage key stays `luminacycle_pro_v3` (schema number inside data = 4 from v4). Tests: see test/run-all.sh (one line per suite).
+
+## v4 product model
+- Stage (one): teen · cycle · preg · pp · peri · meno. Modes (stackable, time-bound): ttc · contra · delay · bf. Conditions: pcos thyroid diabetes htn anemia endo fibroid migraine pmdd gdm.
+- Profile adds: age{v,on}, dob?, stage, modes{}, conds[], ht, bg, allg, ec, dr; preg{lmp,edd,m}, pp{date,mode}; lists: vit[], labs[], appts[]; meds v2 (dose, freq, times, start/end, purpose, by, ing[]).
+- Day adds: x{} extras (whitelisted numeric keys), ev[] life events (replaces Notes; legacy note kept), lh/preg 'faint', meds counts.
+- Fertility & body signs section: ALWAYS show BBT, mucus, LH test, pregnancy test, weight (v3 gated them by goal → that was the "missing on mobile" cause).
+- Tabs: Today · Calendar · (+Log) · Health · Learn; "More" opens from the avatar. Health = Overview/Medicines/Records/Charts. Learn = Guides (General | Country) / Ask Lumi / Help.
+- Country (settings.cc): IN (full), GB, US, ZZ(global). Language (settings.lang) is independent of country; country only suggests defaults.
+- i18n: English text is the catalog key; DOM localizer + t(); packs lang/<code>.js; fallback chain lang → hi (Devanagari langs) → en. Hindi complete first; other 21 languages: core strings, beta label, exportable catalog for native-speaker review.
+- "Lumi AI" = on-device rules + statistics (no cloud). Photo scan = pluggable reader (TextDetector / OCR pack / optional service URL) + tested text parsers; default flow = photo shown + paste/type text → parsed → review → save.
+
+## Release plan (each: build, test, deliver)
+A. Fertility fix, Profile (age, stage, modes, conditions), Health Life Events, Meds v2 (dose etc.), Journey sheet.
+B. Health tab: vitals, labs, appointments, charts; parsers + scan flow.
+C. Lumi: Today's Guide, insights/body story, Ask Lumi; Guides (general + India/UK/US) with sources.
+D. i18n framework + Hindi + Country/Language settings; then other languages' core strings.
+
+## Status
+(update below as releases land)
+- [x] A  (v4.0 release 1) DONE+tested: data model, 02b-health.js (Preg/Meds), 05b-forms.js (DR/F forms), day sheet rewrite (08-log.js), 08b-meds.js, 08c-events.js (life events + readings), 09b-journey.js (My journey + My details), onboarding (age/stage/modes/conditions), Today stage heroes + dose circles, IO (CSV/merge), SW cache lcp-4a. Medical wording verified vs NHS (baby movements, pregnancy bleeding, postmenopausal bleeding).
+- [ ] B  Health tab (vitals flags, labs dictionary, appointments, charts), parsers + scan flow, medicine safety checks (verify IOM/WHO/ADA ranges first)
+- [ ] C  Lumi + Learn/Guides (+ sources)
+- [ ] D  i18n + Country/Language + Hindi + other languages (Beta)
+
+Tests: node test/<name>.test.js after `LC_DEBUG=1 node build.js html` (+ `node build.js test` for pure ones). New: health, v4a (onboarding + Test/Mucus visible 320-768px), v4b (meds/events/vitals/journey), v4c (stage extras).
+
+
+## Release 2 progress (2026-12-14)
+- [x] Lumi Charter PDF (docs/Lumi-Charter-draft-v0.1.pdf) sent for review
+- [x] R2.1 smart logging: intimacy details hidden until Protected/Unprotected (desire, intimate symptoms, method, slipped; EC only within 5 days of unprotected/slip); desire forecast hidden for <18 or intimacy tracking off; water in mL (glass/bottle/goal); alcohol (type, mL, % ABV, g pure alcohol), caffeine (type, mL), tobacco (type, count+unit), exercise intensity; 11 per-condition logs (PCOS, thyroid, diabetes, GDM, htn, heart (new), anaemia, endo, fibroids, migraine, PMDD); quick-add readings from condition logs. Tests: test/v41.test.js (69).
+- [x] R2.2 readings plan + separate exports (v4.2): plans in profile.plans (kind, 1-6 times a day, start/end, doctor's limits), Today circles, Health tab (6th nav slot), charts (daily averages above 90 readings), time-of-day table, reading form with 'when taken' + AHA measuring tips + >180/120 safety dialog (AHA, 112), readings-only CSV/report (IO.csvReadings / IO.readingsReportHTML), phone alarms (.ics, custom lock-screen text), women's-health CSV asks about intimacy details (off by default) and never contains readings. Tests: readings.test.js (41), v42.test.js (64).
+- Sources used in R2.2: NHS blood pressure reference ranges (90/60-120/80 ideal; 140/90 clinic and 135/85 home average = high; <90/60 low), AHA home measuring steps and 180/120 re-check + emergency signs.
+- [x] R2.3 My body (BMI formulas, measurements, body map, goal planner) · [x] R2.4 Ask Lumi (src/js/02e-kb.js, 02f-lumi.js, 18-lumi.js) · [x] R2.5 labs + medicine/lab scanner (02g-scan.js, 08e-labs.js) · [ ] R2.6 Today's Guide + Guides · [ ] R2.7 languages
+- Lookup tables now null-prototype (`dict`), list entries use `rej` (reject below minimum).
+- Sources used this release: NHS heart attack (call emergency number, don't drive), NHS pregnancy alcohol (UK CMOs: safest not to drink) and caffeine (200 mg; instant coffee ~100, tea ~75, cola 40, energy drink 80).
+
+
+## Status (2026-12-18) — checkpoint pushed to branch v4-dev
+- Newest user rule: do NOT build/deliver a new version every time; finish ALL remaining work, then ONE final release. No sub-agents, work sequentially, medical facts only from authentic sources (StatPearls/NHS/NICE/CDC/ACOG/WHO/PIB-MoHFW), no doses/diagnosis.
+- `bash test/run-all.sh [regex]` builds everything and prints one line per suite (33 suites green at this checkpoint).
+- R2.6 in progress. DONE: software 3D engine `src/js/02i-m3d.js` (parametric meshes, painter's algorithm, picking) and scenes `src/js/02j-scenes.js` (pelvic anatomy with cut-away, ovary through one cycle). Tests: `test/m3d.test.js`.
+- R2.6 TODO: scenes for embryo (day 0-7) and breast; DOM viewer (canvas, drag/pinch, legend, part notes with source labels); guides data (`02h-guides.js`: ~20 articles, source registry, search, `todaysGuide(ctx)`); SVG figures (HPG axis, hormones across the cycle, steroid pathway); Guides library UI + entry points; content-hygiene tests; browser test + screenshots.
+- R2.7 TODO: language/country layer (Hindi first, 22 scheduled languages; be upfront about review tiers). Rename PCOS to "PCOS / PCOD (PMOS)" in UI labels.
+- Final release TODO: bump SW cache (`lcp-5`), full regression, production build, deliver once.
