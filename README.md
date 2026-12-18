@@ -1,6 +1,17 @@
 # luminacycle-pro
 # LuminaCycle Pro 3.0
 
+> **Branch `v4-dev` — LuminaCycle Pro 4 (work in progress).** This branch holds the in-development v4 app: `index.html` + `sw.js` are a fresh build of the sources in `src/`. The `main` branch still has the released v3.
+>
+> **What v4 adds so far:** life stages and conditions (teen, adult, pregnancy, postpartum, perimenopause/menopause; PCOS/PCOD (PMOS), thyroid, diabetes and more) with logging that adapts to each; contraceptive and period-delay pill logging; medicines with exact schedules and calendar alarms (`.ics`); health life events; blood-pressure and pulse plans (any length) with a separate readings export; a water progress bar; period start time for exact cycle length; My body (BMI by several formulas, measurements, goal planner, under-18 safe); lab results and a medicine/lab photo scanner (the photo is never stored); **Ask Lumi** — an on-device assistant that works from rules and statistics (no cloud AI), with a source label on every health statement.
+>
+> **Still in progress:** Today's Guide and the Guides library with 3D illustrations and hormone/biology articles; country and language settings (Hindi first, then the other scheduled Indian languages).
+>
+> **Not a medical device.** Lumi and the guides give general information from official sources (NHS, StatPearls/NIH, CDC, ACOG, WHO, PIB/MoHFW) — never a diagnosis or a dose. Clinical review by a named clinician is still pending.
+>
+> **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each. Working notes: `NOTES.md`.
+
+
 A private, offline-first period, fertility and wellbeing tracker in **one HTML file** (about 300 KB). No build step, no libraries, no accounts, no servers. Every number stays on the device.
 
 ## Files
