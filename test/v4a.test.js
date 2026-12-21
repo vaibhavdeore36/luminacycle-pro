@@ -27,7 +27,7 @@ let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FA
       if (vis) { const bb = await loc.boundingBox(); ok(bb && bb.x >= 0 && bb.x + bb.width <= w + 1, w + ' within width: ' + t + ' ' + JSON.stringify(bb)); }
     }
     ok(await page.locator('.sheet-body >> text=Faint line').first().isVisible(), w + ' faint line option');
-    ok(await page.locator('.sheet-body >> text=PCOS / PCOD log').first().isVisible(), w + ' pcos section');
+    ok(await page.locator('.sheet-body >> text=PCOS / PCOD (PMOS) log').first().isVisible(), w + ' pcos section');
     const sw = await page.evaluate(() => { const b = document.querySelector('.sheet-body'); return b.scrollWidth - b.clientWidth; });
     ok(sw <= 1, w + ' no horizontal overflow in sheet (' + sw + ')');
     if (w === 360) await shot('v4a-day-360');

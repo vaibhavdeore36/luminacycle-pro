@@ -2,7 +2,7 @@
    01 · CORE — constants, helpers, catalogs, sanitizers, crypto
    (DOM-free so it can be unit-tested in Node)
    ===================================================================== */
-const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '4.0.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
+const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '4.3.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
 const DAY = 86400000;
 
 /* ---------- generic helpers ---------- */
@@ -44,7 +44,7 @@ const monthStart = d => { const t = new Date(d * DAY); return Math.round(Date.UT
 const addMonths = (d, n) => { const t = new Date(d * DAY); return Math.round(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + n, 1) / DAY); };
 const daysInMonth = d => { const t = new Date(d * DAY); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); };
 const _fc = {};
-const fmt = (d, o) => { const k = JSON.stringify(o); const f = _fc[k] || (_fc[k] = new Intl.DateTimeFormat(undefined, Object.assign({ timeZone: 'UTC' }, o))); return f.format(new Date(d * DAY)); };
+const fmt = (d, o) => { const L = I18N.loc(), k = (L || '') + JSON.stringify(o); const f = _fc[k] || (_fc[k] = new Intl.DateTimeFormat(L, Object.assign({ timeZone: 'UTC' }, o))); return f.format(new Date(d * DAY)); };
 const fShort = d => fmt(d, { month: 'short', day: 'numeric' });
 const fMD = fShort;
 const fWD = d => fmt(d, { weekday: 'short' });
@@ -237,7 +237,7 @@ const MODES = [
 ];
 const MODE = dict(MODES.map(m => [m.id, m]));
 const CONDS = [
-  { id: 'pcos', l: 'PCOS / PCOD', e: '🔵' }, { id: 'thyroid', l: 'Thyroid condition', e: '🦋' }, { id: 'diabetes', l: 'Diabetes', e: '🩸' },
+  { id: 'pcos', l: 'PCOS / PCOD (PMOS)', e: '🔵' }, { id: 'thyroid', l: 'Thyroid condition', e: '🦋' }, { id: 'diabetes', l: 'Diabetes', e: '🩸' },
   { id: 'htn', l: 'High blood pressure', e: '❤️' }, { id: 'anemia', l: 'Anemia / low iron', e: '🥬' }, { id: 'endo', l: 'Endometriosis', e: '🎯' },
   { id: 'fibroid', l: 'Fibroids', e: '⭕' }, { id: 'migraine', l: 'Migraine', e: '🧠' }, { id: 'pmdd', l: 'Severe PMS / PMDD', e: '🌩️' }, { id: 'gdm', l: 'Gestational diabetes', e: '🍬' }
 ];

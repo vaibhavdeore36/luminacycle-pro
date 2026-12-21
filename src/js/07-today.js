@@ -148,14 +148,6 @@ function alertsHTML(M, P, T) {
   return out.join('');
 }
 
-function guideCardHTML(M, T) {
-  const a = M.at(T); if (!a) return '';
-  const g = PHASE_COPY[a.ph], ph = PHASES[a.ph];
-  return `<section class="card pad" style="--hc:${ph.c}"><div class="row sp"><h3>${ph.e} Today’s guide</h3><button class="link" data-a="goGuide">Full guide ${ic('chevR', 14)}</button></div>
-    <p class="mt8"><b>${esc(g.head)}</b></p><ul class="tips mt8"><li><span>🥗</span>${esc(g.eat[0])}</li><li><span>🏃</span>${esc(g.move[0])}</li><li><span>🧠</span>${esc(g.mind[0])}</li></ul>
-    <div class="btns mt12"><button class="btn sm" data-a="shareHeads">${ic('share', 16)} Share a heads-up</button></div></section>`;
-}
-
 function streakHTML(M, P) {
   const st = M.stats, B = badgeList(M, Store.db), next = B.filter(b => !b.got).sort((x, y) => (y.v / y.n) - (x.v / x.n))[0], got = B.filter(b => b.got);
   return `<section class="card pad"><div class="row sp"><div class="row"><span class="flame">${st.streak > 0 ? '🔥' : '🌱'}</span><div><b>${st.streak > 0 ? plural(st.streak, 'day') + ' streak' : 'Start a streak'}</b><div class="tiny muted">${st.loggedDays} days logged · ${st.logRate30}% of last 30</div></div></div><button class="link" data-a="openBadges">Badges ${ic('chevR', 14)}</button></div>
@@ -168,10 +160,10 @@ Views.today = function () {
   let h = alertsHTML(M, P, T) + journeyStrip(P) + readingsTodayHTML(P, T);
   if (cyc) {
     h += heroHTML(M, T, P);
-    if (!M.empty && a) h += factsHTML(M, T) + `<div class="grid2">${forecastHTML(M, T, P)}${quickLogHTML(M, T, P)}</div>` + medsHTML(T, P) + `<div class="grid2">${guideCardHTML(M, T)}${streakHTML(M, P)}</div>`;
-    else h += quickLogHTML(M, T, P) + medsHTML(T, P) + streakHTML(M, P);
+    if (!M.empty && a) h += factsHTML(M, T) + `<div class="grid2">${forecastHTML(M, T, P)}${quickLogHTML(M, T, P)}</div>` + medsHTML(T, P) + todayGuideHTML(true) + streakHTML(M, P);
+    else h += quickLogHTML(M, T, P) + medsHTML(T, P) + todayGuideHTML() + streakHTML(M, P);
   } else {
-    h += (st === 'preg' ? pregHero(P, T) + pregFacts(P, T) : st === 'pp' ? ppHero(P, T) : menoHero()) + quickLogHTML(M, T, P) + medsHTML(T, P) + streakHTML(M, P);
+    h += (st === 'preg' ? pregHero(P, T) + pregFacts(P, T) : st === 'pp' ? ppHero(P, T) : menoHero()) + quickLogHTML(M, T, P) + medsHTML(T, P) + todayGuideHTML() + streakHTML(M, P);
   }
   h += `<p class="tiny faint c mt8" style="padding:0 10px 6px">Lumi shares general health information based on your logs. It is not a diagnosis and does not replace your doctor.${cyc ? ' Predictions are estimates and not a contraceptive.' : ''} <button class="link" data-a="openAbout">About &amp; disclaimer</button></p>`;
   return h;
@@ -191,7 +183,7 @@ A.qMed = el => { const id = el.dataset.id, iso = todayISO(); Store.setDay(iso, d
 A.goCal = () => { UI.cal = 'month'; UI.calM = null; UI.tab = 'calendar'; render(); };
 A.goTimeline = () => { UI.cal = 'timeline'; UI.tab = 'calendar'; render(); };
 A.goInsights = () => { UI.ins = 'overview'; UI.tab = 'insights'; render(); };
-A.goGuide = () => { UI.ins = 'guide'; UI.tab = 'insights'; render(); };
+A.goPlaybook = () => { UI.ins = 'guide'; UI.tab = 'insights'; render(); };
 A.shareHeads = async () => {
   const M = Store.model(), P = Store.active(), text = IO.shareText(M, P, {});
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }

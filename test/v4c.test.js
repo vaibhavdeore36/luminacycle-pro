@@ -39,7 +39,7 @@ const openSec = async (page, id) => { const b = page.locator('[data-a=secTog][da
   const tab = await page.locator('.hero-empty >> text=Menopause').first().isVisible().catch(() => false); ok(tab, 'meno: Today shows menopause card');
   // --- PCOS, contraception, delay, ttc
   await setup({ name: 'C', stage: 'cycle', conds: ['pcos'], modes: { contra: { m: 'copc' }, delay: { med: 'Norethisterone', from: iso(-2), to: iso(3) } }, days: {} }); await open();
-  ok(await txt('PCOS / PCOD log') && await txt('Contraception') && await txt('Period delay'), 'pcos/contra/delay sections');
+  ok(await txt('PCOS / PCOD (PMOS) log') && await txt('Contraception') && await txt('Period delay'), 'pcos/contra/delay sections');
   ok(await txt('days left including today') || await txt('left including today'), 'delay: countdown shown');
   await page.click('[data-a=dxS][data-k=acne][data-v="2"]'); await page.locator('[data-c=dxT][data-k=fast]').check(); ok(!(await page.locator('[data-c=dxT][data-k=ec]').count()), 'EC toggle hidden until unprotected intimacy is logged'); await openSec(page, 'sex'); await page.click('[data-a=dSex][data-v=unprotected]'); await page.waitForTimeout(250); await page.locator('[data-c=dxT][data-k=ec]').check(); await page.waitForTimeout(250);
   d = await day(); ok(d.x.acne === 2 && d.x.fast === 1 && d.x.ec === 1, 'pcos acne, fasting, emergency contraception saved ' + JSON.stringify(d.x));

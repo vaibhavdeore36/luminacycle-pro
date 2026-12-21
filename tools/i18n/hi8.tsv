@@ -1,0 +1,25 @@
+Weight ({0})	वज़न ({0})
+Height ({0})	ऊँचाई ({0})
+Age ({0})	उम्र ({0})
+Basal body temperature ({0})	बेसल शरीर का तापमान ({0})
+Starting weight ({0})	शुरुआती वज़न ({0})
+Target weight ({0})	लक्ष्य वज़न ({0})
+Waist target (optional) ({0})	कमर का लक्ष्य (वैकल्पिक) ({0})
+Pace ({0} per week)	गति ({0} प्रति सप्ताह)
+Bottle {#0} mL	बोतल {#0} mL
+Glass {#0} mL	गिलास {#0} mL
+{0} is an informational tool, not a medical device. Predictions are statistical estimates and can be wrong.	{0} जानकारी देने वाला साधन है, चिकित्सा उपकरण नहीं। अनुमान सांख्यिकीय आकलन हैं और ग़लत हो सकते हैं।
+PIN on	PIN चालू
+PIN off	PIN बंद
+encrypted	एन्क्रिप्टेड
+not encrypted	एन्क्रिप्टेड नहीं
+everything stays on this device	सब कुछ इसी डिवाइस पर रहता है
+years	वर्ष
+Menstrual phase	माहवारी का चरण
+Follicular phase	फॉलिकुलर चरण
+Fertile window phase	उपजाऊ अवधि का चरण
+Ovulation phase	ओव्यूलेशन का चरण
+Premenstrual phase	माहवारी से पहले का चरण
+{#0} profiles	{#0} प्रोफ़ाइल
+{#0} profile	{#0} प्रोफ़ाइल
+🩸 Menstrual · 🌱 Follicular · 🌿 Fertile window · ✨ Ovulation · 🌙 Luteal · 🍂 Premenstrual. “·” = fewer than 3 logged days.	🩸 माहवारी · 🌱 फॉलिकुलर चरण · 🌿 उपजाऊ अवधि · ✨ ओव्यूलेशन · 🌙 ल्यूटियल चरण · 🍂 माहवारी से पहले। “·” = 3 से कम दर्ज दिन।

@@ -1,0 +1,156 @@
+Good morning, {0}	सुप्रभात, {0}
+Good afternoon, {0}	शुभ दोपहर, {0}
+Good evening, {0}	शुभ संध्या, {0}
+Good night, {0}	शुभ रात्रि, {0}
+Profile: {0}	प्रोफ़ाइल: {0}
+Sources: {0}	स्रोत: {0}
+until {0}	{0} तक
+From {0}	{0} से
+Ovulation ~{0}	ओव्यूलेशन ~{0}
+Fertility: {0}	प्रजनन क्षमता: {0}
+{0} dose {#1} of {#2}	{0}: खुराक {#1}/{#2}
+today	आज
+tomorrow	आने वाला कल
+yesterday	बीता कल
+in {#0} days	{#0} दिन में
+in {#0} day	{#0} दिन में
+{#0} days ago	{#0} दिन पहले
+{#0} day ago	{#0} दिन पहले
+{#0} days	{#0} दिन
+{#0} day	{#0} दिन
+{#0} days streak	लगातार {#0} दिन
+{#0} day streak	लगातार {#0} दिन
+{#0}-day streak	लगातार {#0} दिन
+{#0} cycles tracked	{#0} चक्र दर्ज
+{#0} cycles	{#0} चक्र
+{#0} cycle	{#0} चक्र
+{#0} days logged	{#0} दिन दर्ज
+{#0} logged days	{#0} दर्ज दिन
+{#0} logged	{#0} दर्ज
+{#0}% of last 30	पिछले 30 में से {#0}%
+Cycle day {#0}	चक्र का दिन {#0}
+cycle day {#0}	चक्र का दिन {#0}
+{#0} min	{#0} मिनट
+{#0} years	{#0} वर्ष
+{#0} glasses	{#0} गिलास
+{#0} glass	{#0} गिलास
+Goal: {0} mL	लक्ष्य: {0} mL
+{#0}% of your goal	आपके लक्ष्य का {#0}%
+Water so far today: {#0} percent of your goal	आज अब तक पानी: आपके लक्ष्य का {#0} प्रतिशत
+Wellbeing {#0} of 5	सेहत {#0}/5
+Sleep quality {#0} of 5	नींद की गुणवत्ता {#0}/5
+Show all symptoms ({#0} more)	सभी लक्षण दिखाएँ ({#0} और)
+range {#0}–{#1} d	सीमा {#0}–{#1} दिन
+last {#0} cycles	पिछले {#0} चक्र
+{#0} of {#1} unlocked	{#1} में से {#0} खुले
+Browse all {#0}	सभी {#0} देखें
+Version {0}	संस्करण {0}
+{#0} medicines now	अभी {#0} दवाइयाँ
+{#0} medicine now	अभी {#0} दवाई
+{#0} in history	{#0} इतिहास में
+{#0} medicines with times	{#0} दवाइयाँ समय के साथ
+{#0} medicine with times	{#0} दवाई समय के साथ
+{#0} changes since you started	शुरू करने के बाद से {#0} बदलाव
+{#0} change since you started	शुरू करने के बाद से {#0} बदलाव
+All {#0} profiles	सभी {#0} प्रोफ़ाइल
+{#0} KB used	{#0} KB उपयोग में
+Create calendar file · {#0} events	कैलेंडर फ़ाइल बनाएँ · {#0} इवेंट
+Create calendar file · {#0} event	कैलेंडर फ़ाइल बनाएँ · {#0} इवेंट
+Translation by {0}.	अनुवाद: {0}।
+once a day	दिन में एक बार
+twice a day	दिन में दो बार
+Once a day	दिन में एक बार
+Twice a day	दिन में दो बार
+Three times a day	दिन में तीन बार
+Four times a day	दिन में चार बार
+At bedtime	सोने से पहले
+Every other day	हर दूसरे दिन
+{#0} times a day	दिन में {#0} बार
+{#0} times a week	हफ़्ते में {#0} बार
+no end date	कोई अंतिम तारीख़ नहीं
+Learning	सीख रहा है
+Very regular	बहुत नियमित
+Regular	नियमित
+Somewhat variable	कुछ बदलता हुआ
+Irregular	अनियमित
+very regular	बहुत नियमित
+regular	नियमित
+somewhat variable	कुछ बदलता हुआ
+irregular	अनियमित
+learning	सीख रहा है
+Very low	बहुत कम
+Low	कम
+Medium	मध्यम
+High	अधिक
+Peak	चरम
+Before your fertile window	आपकी उपजाऊ अवधि से पहले
+Your fertile window is open.	आपकी उपजाऊ अवधि चल रही है।
+Your focus is usually sharpening about now.	इस समय आपका ध्यान आमतौर पर तेज़ होने लगता है।
+Log period start	माहवारी की शुरुआत दर्ज करें
+Next period	अगली माहवारी
+Open now	अभी खुली है
+Fertility today	आज की प्रजनन क्षमता
+Prediction	अनुमान
+Energy	ऊर्जा
+Desire	इच्छा
+Sensitivity	संवेदनशीलता
+predicted	अनुमानित
+assumed (typical 12–14)	मानी गई (सामान्यतः 12–14)
+Forecasts start generic and personalise as you log energy, desire and sensitivity.	ऊर्जा, इच्छा और संवेदनशीलता दर्ज करने पर अनुमान धीरे-धीरे आपके अनुसार ढलते जाते हैं।
+Full log	पूरा लॉग
+Share a heads-up	पहले से बताएँ
+Start a streak	लगातार दर्ज करना शुरू करें
+Badges	बैज
+First log	पहला लॉग
+Primary	मुख्य
+Add last period	पिछली माहवारी जोड़ें
+Add your due date	अपनी संभावित प्रसव तारीख़ जोड़ें
+Add your last period or due date to see your week, trimester and countdown.	अपना हफ़्ता, ट्राइमेस्टर और उलटी गिनती देखने के लिए पिछली माहवारी या संभावित प्रसव तारीख़ जोड़ें।
+Add your delivery date	अपनी प्रसव की तारीख़ जोड़ें
+This lets Lumi follow your recovery week by week.	इससे Lumi हफ़्ते-दर-हफ़्ते आपकी रिकवरी देख पाती है।
+Add when your last period started and LuminaCycle will estimate your cycle, fertile window and next period. The more you log, the smarter it gets.	अपनी पिछली माहवारी कब शुरू हुई, यह जोड़ें; LuminaCycle आपका चक्र, उपजाऊ अवधि और अगली माहवारी का अनुमान लगाएगा। जितना ज़्यादा दर्ज करेंगी, अनुमान उतने बेहतर होंगे।
+Lumi shares general health information based on your logs. It is not a diagnosis and does not replace your doctor.	Lumi आपके लॉग के आधार पर सामान्य स्वास्थ्य जानकारी देती है। यह निदान नहीं है और आपके डॉक्टर का विकल्प नहीं है।
+Growing up	बड़े होने का समय
+After menopause	मेनोपॉज़ के बाद
+Month	महीना
+Period from here	यहाँ से माहवारी
+Add a period (date range)	माहवारी जोड़ें (तारीख़ों की सीमा)
+Log this day	इस दिन को दर्ज करें
+has entries	प्रविष्टियाँ हैं
+Pick the first and last day of bleeding. You can refine each day’s flow afterwards.	रक्तस्राव का पहला और आख़िरी दिन चुनें। हर दिन का प्रवाह बाद में ठीक कर सकती हैं।
+Average cycle	औसत चक्र
+Regularity	नियमितता
+Add measurements	माप जोड़ें
+Set a weight goal	वज़न का लक्ष्य तय करें
+Eat	खाएँ
+Move	चलें-फिरें
+Mind	मन
+Work	काम
+Tip: add the time your period started in that day’s log to see cycle length in days and hours.	सुझाव: चक्र की लंबाई दिनों और घंटों में देखने के लिए उस दिन के लॉग में माहवारी शुरू होने का समय जोड़ें।
+Shaded band = typical range (21–35 days). Amber bars fall outside it.	छायादार पट्टी = सामान्य सीमा (21–35 दिन)। पीली पट्टियाँ इससे बाहर हैं।
+Needs four completed cycles to measure how well predictions match what really happened.	अनुमान असल से कितने मेल खाते हैं, यह मापने के लिए चार पूरे चक्र चाहिए।
+now	अभी
+forecast	अनुमान
+Weights are saved in your daily log. To fix an old weight, open that day in the calendar.	वज़न आपके रोज़ के लॉग में सहेजा जाता है। पुराना वज़न सुधारने के लिए कैलेंडर में वह दिन खोलें।
+They give your BMI. Add a waist (and hip and neck) measurement for the waist-to-height ratio and body-fat estimates. Everything stays on this phone.	इनसे आपका BMI निकलता है। कमर-से-ऊँचाई अनुपात और शरीर में वसा के अनुमान के लिए कमर (और कूल्हे व गर्दन) का माप जोड़ें। सब कुछ इसी फ़ोन में रहता है।
+Add your waist to see your waist-to-height ratio. Add hip and neck for a body-fat estimate.	कमर-से-ऊँचाई अनुपात देखने के लिए कमर का माप जोड़ें। शरीर में वसा के अनुमान के लिए कूल्हे और गर्दन भी जोड़ें।
+Plan a steady change and see where you would be week by week. You choose the target and the pace, and Lumi checks them against safe limits.	धीरे-धीरे बदलाव की योजना बनाएँ और हफ़्ते-दर-हफ़्ते देखें कि आप कहाँ होंगी। लक्ष्य और गति आप तय करती हैं; Lumi उन्हें सुरक्षित सीमाओं से मिलाकर जाँचती है।
+If you are avoiding pregnancy, use a reliable contraceptive — calendar estimates are not a contraceptive method	अगर आप गर्भधारण से बचना चाहती हैं, तो भरोसेमंद गर्भनिरोधक का उपयोग करें — कैलेंडर के अनुमान गर्भनिरोध का तरीका नहीं हैं
+Plain-language guides with 3D body tours, hormone charts and official sources. General information only, not medical advice.	सरल भाषा के गाइड, जिनमें 3D शरीर-यात्रा, हॉर्मोन चार्ट और आधिकारिक स्रोत हैं। केवल सामान्य जानकारी, चिकित्सकीय सलाह नहीं।
+For example:	उदाहरण:
+blood pressure and pulse twice a day for a week	एक हफ़्ते तक दिन में दो बार ब्लड प्रेशर और नब्ज़
+Set up a reading plan	रीडिंग की योजना बनाएँ
+Add your weight to see your BMI	BMI देखने के लिए अपना वज़न जोड़ें
+Spreadsheet or printable report · readings only, nothing from your cycle log	स्प्रेडशीट या प्रिंट करने योग्य रिपोर्ट · सिर्फ़ रीडिंग, चक्र के लॉग से कुछ नहीं
+Keep blood-test results · scan or paste a report	ख़ून की जाँच के नतीजे सहेजें · रिपोर्ट स्कैन करें या पेस्ट करें
+Private answers about periods, body and health · works on your phone	माहवारी, शरीर और सेहत के बारे में निजी जवाब · आपके फ़ोन पर चलता है
+Blood pressure, sugar, pulse… plans and charts	ब्लड प्रेशर, शुगर, नब्ज़… योजनाएँ और चार्ट
+Not backed up yet — tap to export	अभी बैकअप नहीं है — एक्सपोर्ट के लिए टैप करें
+Cycle & health report	चक्र और सेहत की रिपोर्ट
+Printable summary for appointments · no readings in it	अपॉइंटमेंट के लिए प्रिंट करने योग्य सार · इसमें रीडिंग नहीं हैं
+Medicines, water, readings · rings from your phone calendar	दवाइयाँ, पानी, रीडिंग · आपके फ़ोन के कैलेंडर से बजते हैं
+Period, fertile window, daily log, pills	माहवारी, उपजाऊ अवधि, रोज़ का लॉग, गोलियाँ
+Branding, simulation & logs	ब्रांडिंग, सिमुलेशन और लॉग
+Clinic branding, date simulation, activity log	क्लिनिक ब्रांडिंग, तारीख़ सिमुलेशन, गतिविधि लॉग
+3D body tours, hormones, life stages and rights in India	3D शरीर-यात्रा, हॉर्मोन, जीवन के चरण और भारत में अधिकार
+LuminaCycle team (machine-assisted draft)	LuminaCycle टीम (मशीन की मदद से बना मसौदा)

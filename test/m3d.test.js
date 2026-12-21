@@ -42,6 +42,8 @@ const lt = M3D.lathe([[0, 0.1], [1, 1], [2, 0.1]], 12, Math.PI, Math.PI * 2); ok
 const budget = 6500, scenes = [];
 for (const cut of [true, false]) scenes.push(['anatomy cut=' + cut, SCN.anatomy({ cut })]);
 for (let s = 0; s < 7; s++) scenes.push(['ovary ' + s, SCN.ovary({ stage: s })]);
+for (let s = 0; s < 6; s++) scenes.push(['embryo ' + s, SCN.embryo({ stage: s })]);
+for (const inside of [true, false]) scenes.push(['breast inside=' + inside, SCN.breast({ inside })]);
 for (const [name, S] of scenes) {
   ok(M3D.check(S) === '', name + ' valid: ' + M3D.check(S));
   ok(S.nt > 100 && S.nt <= budget, name + ' triangles ' + S.nt);
@@ -51,9 +53,12 @@ for (const [name, S] of scenes) {
   // each visible part can be picked somewhere on a coarse screen grid
   const hit = new Set(); for (let x = 0; x < cam.w; x += 5) for (let y = 0; y < cam.h; y += 5) { const p = M3D.pick(S, r, x, y); if (p >= 0) hit.add(p); }
   const pickable = S.parts.map((p, i) => [p, i]).filter(([p]) => (p.a == null ? 1 : p.a) >= 0.4 && p.id !== 'prim' && p.id !== 'egg' && p.id !== 'fim').map(([, i]) => i);
-  ok(pickable.every(i => hit.has(i)), name + ' every solid part can be picked: missing ' + pickable.filter(i => !hit.has(i)).map(i => S.parts[i].id));
+  const need = name === 'breast inside=false' ? [S.parts.findIndex(p => p.id === 'skin')] : pickable;
+  ok(need.every(i => hit.has(i)), name + ' every solid part can be picked: missing ' + need.filter(i => !hit.has(i)).map(i => S.parts[i].id));
   const mk = M3D.marks(S, cam); ok(mk.length === S.parts.length && mk.every(m => Number.isFinite(m.x) && Number.isFinite(m.y)), name + ' markers finite');
 }
+// registry
+for (const id of Object.keys(SCN.LIST)) { const L = SCN.LIST[id]; ok(L.t && L.ctl && L.ctl.k && L.build && L.ctl.labels.length >= 2, id + ' registry entry'); const d = L.ctl.def; const S2 = SCN.make(id, { [L.ctl.k]: d }); ok(M3D.check(S2) === '', id + ' default scene valid'); }
 // rotating never produces NaN and stays fast
 const S = SCN.anatomy({ cut: true }); const t0 = Date.now(); for (let i = 0; i < 60; i++) M3D.project(S, { yaw: i / 10, pitch: -1.2 + i / 25, zoom: 1.3, w: 360, h: 320 }); const ms = (Date.now() - t0) / 60;
 ok(ms < 25, 'project time per frame ' + ms.toFixed(1) + ' ms');

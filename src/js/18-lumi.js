@@ -59,10 +59,11 @@ function lumiCtx() {
 }
 
 /* ---------- drawing an answer ---------- */
-const lmChips = (list, extra) => list && list.length ? `<div class="lm-chips">${list.map(x => `<button type="button" class="chip" data-a="lumiAsk" data-id="${esc(x.id)}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}${extra || ''}</div>` : '';
+const lmChips = (list, extra) => list && list.length ? `<div class="lm-chips" data-nt>${list.map(x => `<button type="button" class="chip" data-a="lumiAsk" data-id="${esc(x.id)}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}${extra || ''}</div>` : '';
 function lmCard(r) {
+  if (!Locale.india()) r = lmLocal(r);
   const k = LM_KIND[r.k], loud = /^(emergency|crisis|abuse)$/.test(r.k);
-  let h = `<article class="lm bot k-${esc(r.k)}"${loud ? ' role="alert"' : ''}>${k ? `<span class="tag ${k[0]}">${esc(k[1])}</span>` : ''}${r.title ? `<h4>${esc(r.title)}</h4>` : ''}`;
+  let h = `<article class="lm bot k-${esc(r.k)}"${loud ? ' role="alert"' : ''} data-nt>${k ? `<span class="tag ${k[0]}">${esc(k[1])}</span>` : ''}${r.title ? `<h4>${esc(r.title)}</h4>` : ''}`;
   if (loud && r.help && r.help.length) h += lmHelp(r.help);
   (r.text || []).forEach(t => { h += `<p>${esc(t)}</p>`; });
   if (r.because && r.because.length) h += `<div class="lm-b"><b>From what you logged</b><ul>${r.because.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
@@ -76,15 +77,23 @@ function lmCard(r) {
   if (/^(answer|gate|block|urgent)$/.test(r.k)) h += `<small class="lm-rev">Checked against official sources${LM_REVL(r.rev) ? ', ' + esc(LM_REVL(r.rev)) : ''}. Information, not a diagnosis.</small>`;
   return h + '</article>';
 }
-const lmHelp = list => `<div class="lm-help">${list.map((x, i) => `<a class="btn ${i === 0 ? 'primary' : 'soft'}" href="tel:${esc(x.n)}">${ic('phone', 18)}<span><b>Call ${esc(x.n)}</b> · ${esc(x.l)}</span></a>`).join('')}</div>`;
+const lmHelp = list0 => { const list = Locale.help(list0); return list && list.length ? `<div class="lm-help">${list.map((x, i) => `<a class="btn ${i === 0 ? 'primary' : 'soft'}" href="tel:${esc(x.n)}">${ic('phone', 18)}<span><b>Call ${esc(x.d || x.n)}</b> · ${esc(x.l)}</span></a>`).join('')}</div>` : ''; };
+const LM_IN_HELP = [{ n: '112', l: 'Emergency' }, { n: '14416', l: 'Tele-MANAS counselling' }, { n: '181', l: 'Women Helpline' }, { n: '1098', l: 'Childline (under 18)' }];
+function lmLocal(r) {
+  const f = x => Locale.fix(x), o = Object.assign({}, r);
+  if (r.title) o.title = f(r.title); if (r.text) o.text = r.text.map(f); if (r.see && r.see.t) o.see = Object.assign({}, r.see, { t: r.see.t.map(f) });
+  if (r.src) { const tele = r.src.some(x => /Tele-?MANAS/.test(x.l || '')); o.src = (tele ? (LOCAL_HELP[Locale.cc()].src || []) : []).concat(r.src.filter(x => !/Tele-?MANAS/.test(x.l || ''))); }
+  if (r.id === 'in-schemes') { o.text = ['These are government health services in India. Where you live, ask your doctor, midwife or local health service what is offered.']; o.src = []; }
+  return o;
+}
 
 /* ---------- the screen ---------- */
 const lumiSavedN = () => ((Store.active().lumi || {}).saved || []).length;
-const lumiShell = () => `<div class="lumi"><div class="lm-bar"><button type="button" class="chip" data-a="lumiSaved">Saved questions<span class="lm-sn">${lumiSavedN() ? ' · ' + lumiSavedN() : ''}</span></button><button type="button" class="chip" data-a="lumiAbout">How Lumi works</button><button type="button" class="chip" data-a="lumiClear">Clear chat</button><a class="chip em" href="tel:112">${ic('phone', 14)} Emergency 112</a></div><div class="lumi-msgs" role="log" aria-live="polite" aria-label="Chat with Lumi"></div></div>`;
+const lumiShell = () => `<div class="lumi"><div class="lm-bar"><button type="button" class="chip" data-a="lumiSaved">Saved questions<span class="lm-sn">${lumiSavedN() ? ' · ' + lumiSavedN() : ''}</span></button><button type="button" class="chip" data-a="lumiAbout">How Lumi works</button><button type="button" class="chip" data-a="lumiClear">Clear chat</button>${lmEmChip()}</div><div class="lumi-msgs" role="log" aria-live="polite" aria-label="Chat with Lumi"></div></div>`;
 const lumiFoot = () => `<form class="lumi-form" autocomplete="off"><input class="inp" type="text" maxlength="500" placeholder="Type your question" aria-label="Ask Lumi a question" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" spellcheck="true"><button class="btn primary" type="submit" aria-label="Send">${ic('send', 20)}</button></form>`;
 function lumiGreet() {
   const S = Store.settings, st = Lumi.starters(lumiCtx());
-  return `<article class="lm bot k-hello"><h4>Hi, I am Lumi</h4><p>Ask me about periods, growing up, pregnancy, menopause, your body and feeling well. I use checked health information and what you have logged. Everything happens on this phone, and nothing is sent anywhere.</p><p>I am not a doctor and I cannot diagnose. If something worries you, please see one.</p>${lmChips(st)}
+  return `<article class="lm bot k-hello"><h4>Hi, I am Lumi</h4><p>Ask me about periods, growing up, pregnancy, menopause, your body and feeling well. I use checked health information and what you have logged. Everything happens on this phone, and nothing is sent anywhere.</p><p>I am not a doctor and I cannot diagnose. If something worries you, please see one.</p>${Locale.india() ? '' : '<p class="lm-n">Lumi is written for India, so laws and schemes it mentions may differ where you live.</p>' + (Locale.cc() === 'ZZ' ? '<p class="lm-n">In an emergency, call your local emergency number.</p>' : '')}${I18N.cur() === 'en' ? '' : '<p class="lm-n">Lumi’s answers are in English. Please type your question in English.</p>'}${lmChips(st)}
     <label class="li sw-row lm-keep"><div class="li-t"><b>Keep my chats on this phone</b><small>${S.discreet ? 'Off while discreet mode is on.' : 'Only your questions are kept, never my answers, and they are in your backup file. Off by default.'}</small></div><span class="sw"><input type="checkbox" data-c="lumiKeep" ${S.lumiKeep && !S.discreet ? 'checked' : ''} ${S.discreet ? 'disabled' : ''}><i></i></span></label></article>`;
 }
 function openLumi(o) {
@@ -107,7 +116,7 @@ function lumiSay(text, id, replay) {
   if (id) { r = Lumi.byId(id, ctx); if (!r) return; text = text || r.title; }
   else { text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, 500); if (!text) return; r = Lumi.ask(text, ctx); }
   r.q = text;
-  const box = $('.lumi-msgs', s.el), me = document.createElement('div'); me.className = 'lm me'; me.textContent = text; box.appendChild(me);
+  const box = $('.lumi-msgs', s.el), me = document.createElement('div'); me.className = 'lm me'; me.setAttribute('data-nt', ''); me.textContent = text; box.appendChild(me);
   const tmp = document.createElement('div'); tmp.innerHTML = lmCard(r); const card = tmp.firstElementChild; box.appendChild(card);
   if (!replay) { const sb = s.body; sb.scrollTop += me.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8; keepQ(text, r); }
   else s.body.scrollTop = s.body.scrollHeight;
@@ -155,14 +164,18 @@ A.lumiDelSaved = el => {
   const i = +el.dataset.i; Store.mutate('Delete saved question', p => { if (p.lumi && p.lumi.saved[i]) p.lumi.saved.splice(i, 1); }, { silent: true, noUndo: true });
   const t = Sheet.top(); if (t) t.refresh(); const n = LM.sheet && $('.lm-sn', LM.sheet.el); if (n) n.textContent = lumiSavedN() ? ' · ' + lumiSavedN() : '';
 };
+
+const lmEmChip = () => { const n = Locale.india() ? '112' : LOCAL_HELP[Locale.cc()].em; return /^\d+$/.test(n) ? `<a class="chip em" href="tel:${n}">${ic('phone', 14)} Emergency ${n}</a>` : ''; };
+const lmCountryNote = () => Locale.india() ? '' : `<div class="note warn">${ic('info', 18)}<div><b>Lumi is written for India.</b> Laws, government schemes and some advice may be different in ${esc(COUNTRY_INFO[Locale.cc()].n)}. Emergency and crisis numbers follow your country setting. Please ask a local doctor or midwife about anything that matters.</div></div>`;
+const lmHelpPanel = () => { const h = lmHelp(LM_IN_HELP); return `<section class="card pad"><h3>Free help, any time</h3>${h || '<p class="muted">Use your local emergency number in an emergency. Lumi does not have local helpline numbers for your country yet.</p>'}</section>`; };
 A.lumiAbout = () => Sheet.open({
   cls: 'tall', title: 'How Lumi works', label: 'How Lumi works',
   render: () => {
     const links = Object.keys(LUMI_SRC).filter(k => k !== 'charter').map(k => { const s = LUMI_SRC[k]; return s.u ? `<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.l)}</a></li>` : `<li>${esc(s.l)}</li>`; }).join('');
-    return `<div class="c col"><div class="note"><b>On your phone, not in the cloud.</b> Lumi matches your question to a library of reviewed answers and to what you have logged. It uses rules and simple statistics, not a cloud AI. Nothing you type or log leaves this device.</div>
-      <section class="card pad"><h3>What Lumi will not do</h3><ul class="plain"><li>Diagnose, or say that anything is normal or wrong for you. A doctor can.</li><li>Give doses, or tell you to start, stop or mix medicines.</li><li>Find out or choose a baby’s sex (against the law in India), or give ways to end a pregnancy.</li><li>Give weight-loss targets to anyone under 18, or during pregnancy or after a birth.</li><li>Replace emergency care. In an emergency call 112.</li></ul></section>
+    return `<div class="c col">${lmCountryNote()}<div class="note"><b>On your phone, not in the cloud.</b> Lumi matches your question to a library of reviewed answers and to what you have logged. It uses rules and simple statistics, not a cloud AI. Nothing you type or log leaves this device.</div>
+      <section class="card pad"><h3>What Lumi will not do</h3><ul class="plain"><li>Diagnose, or say that anything is normal or wrong for you. A doctor can.</li><li>Give doses, or tell you to start, stop or mix medicines.</li><li>Find out or choose a baby’s sex${Locale.india() ? ' (against the law in India)' : ''}, or give ways to end a pregnancy.</li><li>Give weight-loss targets to anyone under 18, or during pregnancy or after a birth.</li><li>Replace emergency care. In an emergency call ${esc(Locale.india() ? '112' : LOCAL_HELP[Locale.cc()].em)}.</li></ul></section>
       <section class="card pad"><h3>If you are under 18</h3><p class="muted">Answers are matched to your age. Some topics are best talked through with a parent, a doctor or another adult you trust. Add your age in My details so Lumi can do this. If your age is missing, Lumi uses the safer 13 to 17 rules.</p></section>
       <section class="card pad"><h3>Where the answers come from</h3><p class="muted">Each answer lists its sources. They were checked against these official pages in ${esc(LM_REVL(LUMI_REV))}. A review by a named clinician is still pending, and the app says so rather than pretending otherwise.</p><ul class="plain src-l">${links}</ul></section>
-      <section class="card pad"><h3>Free help, any time</h3><div class="lm-help"><a class="btn primary" href="tel:112">${ic('phone', 18)}<span><b>Call 112</b> · Emergency</span></a><a class="btn soft" href="tel:14416">${ic('phone', 18)}<span><b>Call 14416</b> · Tele-MANAS counselling</span></a><a class="btn soft" href="tel:181">${ic('phone', 18)}<span><b>Call 181</b> · Women Helpline</span></a><a class="btn soft" href="tel:1098">${ic('phone', 18)}<span><b>Call 1098</b> · Childline (under 18)</span></a></div></section></div>`;
+      ${lmHelpPanel()}</div>`;
   }
 });

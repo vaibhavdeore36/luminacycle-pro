@@ -106,13 +106,8 @@ function guideHTML(M, T, P) {
   const a = !M.empty && M.at(T), cur = a ? a.ph : null; let h = '';
   const card = (ph, open) => { const g = PHASE_COPY[ph], i = PHASES[ph]; return `<details class="card phase-d"${open ? ' open' : ''} style="--hc:${i.c}"><summary><span class="phase-pill" style="--hc:${i.c}">${i.e} ${i.n}</span><span class="grow muted sm">${esc(g.head)}</span>${ic('chevD', 18)}</summary><div class="pd-b"><p class="muted">${esc(g.body)}</p>${[['🥗', 'Eat', g.eat], ['🏃', 'Move', g.move], ['🧠', 'Mind', g.mind], ['💼', 'Work', g.work]].map(s => `<div class="mt12"><b class="sm">${s[0]} ${s[1]}</b><ul class="tips mt8">${s[2].map(t => `<li><span>•</span>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div></details>`; };
   if (cur) h += `<section class="card pad" style="--hc:${PHASES[cur].c}"><span class="tiny faint b">YOU ARE HERE</span><h2 class="mt4" style="font-size:1.35rem">${PHASES[cur].e} ${PHASES[cur].n} phase</h2><p class="muted mt8">${esc(PHASE_COPY[cur].body)}</p></section>`;
-  h += `<div class="sec-h"><h2>${cur ? 'Your playbook' : 'Phase guide'}</h2></div>` + (cur ? card(cur, true) : '') + Object.keys(PHASES).filter(p => p !== cur).map(p => card(p, false)).join('');
-  h += `<div class="sec-h"><h2>Learn</h2></div><section class="card list">${LEARN.map(x => `<button class="li" data-a="openArticle" data-id="${x.id}"><span class="li-i">${x.e}</span><span class="li-t"><b>${esc(x.t)}</b><small>${x.m} min read</small></span>${ic('chevR', 18)}</button>`).join('')}</section><p class="tiny faint c" style="padding:0 12px">General information only — not medical advice. Talk to a clinician about personal concerns.</p>`;
+  h += `<div class="sec-h"><h2>${cur ? 'Your playbook' : 'Phase guide'}</h2></div><p class="tiny faint" style="padding:0 6px">General wellbeing ideas for each phase. They are not medical advice.</p>` + (cur ? card(cur, true) : '') + Object.keys(PHASES).filter(p => p !== cur).map(p => card(p, false)).join('');
+  h += libraryTeaser();
   return h;
 }
-A.openArticle = el => {
-  const x = LEARN.find(a => a.id === el.dataset.id); if (!x) return;
-  const body = x.b.map(b => b[0] === 'p' ? `<p>${esc(b[1])}</p>` : b[0] === 'h' ? `<h4>${esc(b[1])}</h4>` : `<ul>${b[1].map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
-  Sheet.open({ cls: 'tall', title: x.e + ' ' + x.t, body: `<article class="art">${body}</article><div class="note warn">${ic('info', 18)}<div>General information, not medical advice. If something worries you, speak to a healthcare professional.</div></div>` });
-};
 A.openBadges = () => { const B = badgeList(Store.model(), Store.db); Sheet.open({ title: 'Achievements', render: () => `<div class="col">${badgeList(Store.model(), Store.db).map(b => `<div class="card pad row ${b.got ? '' : 'dim'}"><span class="flame">${b.e}</span><div class="grow"><b>${esc(b.t)}</b><div class="tiny muted">${esc(b.d)}</div>${b.got ? '' : `<div class="bar mt8"><i style="width:${Math.round(100 * b.v / b.n)}%"></i></div>`}</div>${b.got ? `<span class="tag ok">Unlocked</span>` : `<span class="tiny muted">${b.v}/${b.n}</span>`}</div>`).join('')}</div>` }); };

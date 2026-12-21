@@ -1,7 +1,8 @@
 /* =====================================================================
    12 · CALENDAR — month view and zoomable timeline (canvas)
    ===================================================================== */
-const WDN = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+/* one-letter weekday names (Sunday = 0) in the language of the screen; English gives S M T W T F S */
+const WDN = (() => { let key = null, list = null; return i => { const L = I18N.loc() || ''; if (key !== L || !list) { key = L; list = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; try { const f = new Intl.DateTimeFormat(L || undefined, { weekday: 'narrow', timeZone: 'UTC' }); list = [0, 1, 2, 3, 4, 5, 6].map(d => f.format(new Date(Date.UTC(2023, 0, 1 + d)))); } catch (e) { /* keep English */ } } return list[i]; }; })();
 Views.calendar = function () {
   const P = Store.active(), M = Store.model(), T = Store.today();
   if (UI.calM == null) UI.calM = monthStart(T);
@@ -29,7 +30,7 @@ function monthHTML(M, T, P) {
     const dots = log ? [log.sym ? 's' : '', log.moods ? 'm' : '', log.note ? 'n' : '', log.sex ? 'x' : '', log.bbt != null || log.lh || log.mucus ? 'b' : ''].filter(Boolean).slice(0, 4).map(k => `<i class="dt dt-${k}"></i>`).join('') : '';
     cells.push(`<button class="${cls.join(' ')}" style="${st}" data-a="calSel" data-d="${d}" aria-label="${esc(fFull(d))}${a ? ', ' + PHASES[a.ph].n : ''}${log ? ', has entries' : ''}"><span class="dn">${i + 1}</span>${mark}<span class="dts">${dots}</span></button>`);
   }
-  const wd = [...Array(7)].map((_, i) => `<span>${WDN[(ws + i) % 7]}</span>`).join('');
+  const wd = [...Array(7)].map((_, i) => `<span>${WDN((ws + i) % 7)}</span>`).join('');
   const selD = UI.sel, sa = M.at(selD), slog = P.days[isoOf(selD)];
   let sel = `<section class="card pad"><div class="row sp"><div><b>${esc(fFull(selD))}</b><div class="tiny muted">${rel(selD, T)}${sa ? ' · cycle day ' + sa.cd + (sa.pred ? ' (projected)' : '') : ''}</div></div>${sa ? `<span class="phase-pill" style="--hc:${PHASES[sa.ph].c}">${PHASES[sa.ph].e} ${PHASES[sa.ph].n}</span>` : ''}</div>`;
   if (sa) sel += `<div class="row wrap gap6 mt12"><span class="tag grey">Fertility: ${sa.fl.l}</span>${sa.dov === 0 ? '<span class="tag ok">Ovulation est.</span>' : ''}${sa.b && sa.b.s === selD ? `<span class="tag bad">Cycle starts</span>` : ''}</div>`;
@@ -118,7 +119,7 @@ function drawTL() {
   for (let d = dA; d <= dB; d++) {
     const a = M.at(d), x = X(d); if (a) { g.globalAlpha = a.pred || d > T ? .42 : 1; g.fillStyle = PHASES[a.ph].c; g.fillRect(x + .5, 234, px - 1, 14); g.globalAlpha = 1; if (a.dov === 0) { g.fillStyle = txc; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText('✦', x + px / 2, 241); g.font = '600 10px system-ui,sans-serif'; } }
     const dt = new Date(d * DAY), dn = dt.getUTCDate(); g.textAlign = 'center'; g.fillStyle = d === T ? accent : tx2;
-    if (px >= 30 || dn % 2 === 1 || dn === 1) { g.font = (d === T ? '800 ' : '600 ') + '11px system-ui'; g.fillText(String(dn), x + px / 2, 262); g.font = '600 9px system-ui'; g.fillStyle = tx3; if (px >= 30) g.fillText(WDN[dt.getUTCDay()], x + px / 2, 275); }
+    if (px >= 30 || dn % 2 === 1 || dn === 1) { g.font = (d === T ? '800 ' : '600 ') + '11px system-ui'; g.fillText(String(dn), x + px / 2, 262); g.font = '600 9px system-ui'; g.fillStyle = tx3; if (px >= 30) g.fillText(WDN(dt.getUTCDay()), x + px / 2, 275); }
     if (dn === 1 || d === dA) { g.textAlign = 'left'; g.fillStyle = txc; g.font = '800 11px system-ui'; g.fillText(fmt(d, { month: 'short', year: dn === 1 && dt.getUTCMonth() === 0 ? 'numeric' : undefined }), Math.max(G + 4, x + 3), 14); g.strokeStyle = line; g.beginPath(); g.moveTo(x + .5, 24); g.lineTo(x + .5, 280); g.stroke(); }
   }
   /* today & selection */
