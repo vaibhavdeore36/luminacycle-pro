@@ -1,0 +1,135 @@
+Auto	अपने-आप
+Dark	डार्क
+Small	छोटा
+Default	सामान्य
+Large	बड़ा
+Huge	बहुत बड़ा
+Monday	सोमवार
+Sunday	रविवार
+Saturday	शनिवार
+inches	इंच
+Haptic feedback	स्पर्श-कंपन (हैप्टिक)
+Small vibrations on taps	टैप करने पर हल्का कंपन
+Reduce motion	कम हलचल
+Turn off animations	एनिमेशन बंद करें
+rose	गुलाबी
+violet	बैंगनी
+teal	हरा-नीला (टील)
+amber	सुनहरा-पीला (एम्बर)
+blue	नीला
+There are no accounts, servers or analytics, and the page’s security policy blocks every network request. Your data lives in this browser’s storage.	कोई खाता, सर्वर या एनालिटिक्स नहीं है, और पेज की सुरक्षा नीति हर नेटवर्क अनुरोध को रोकती है। आपका डेटा इस ब्राउज़र की स्टोरेज में रहता है।
+Off — anyone who opens the app can see your data	बंद — ऐप खोलने वाला कोई भी आपका डेटा देख सकता है
+Hide screen in app switcher	ऐप स्विचर में स्क्रीन छिपाएँ
+Covers the app when you switch away	दूसरे ऐप पर जाने पर यह ऐप को ढक देता है
+Discreet mode	गोपनीय मोड
+Renames the app “Daily Notes” and uses generic reminder titles	ऐप का नाम “Daily Notes” कर देता है और रिमाइंडर के सामान्य शीर्षक इस्तेमाल करता है
+Off — data is stored as readable text in browser storage	बंद — डेटा ब्राउज़र स्टोरेज में पढ़े जा सकने वाले टेक्स्ट के रूप में रखा जाता है
+OFF	बंद
+Turn on encryption	एन्क्रिप्शन चालू करें
+Backups are separate files — encrypt them with a passphrase in Data & backup.	बैकअप अलग फ़ाइलें होती हैं — उन्हें “डेटा और बैकअप” में पासफ़्रेज़ से एन्क्रिप्ट करें।
+Clearing site data or uninstalling the browser erases this app’s data. Export a backup first.	साइट डेटा साफ़ करने या ब्राउज़र हटाने पर इस ऐप का डेटा मिट जाता है। पहले बैकअप एक्सपोर्ट करें।
+Erase all data on this device	इस डिवाइस का सारा डेटा मिटाएँ
+Branding for reports	रिपोर्ट के लिए ब्रांडिंग
+Add your clinic, practice or coaching brand to the printable report and the app header. Handy when you use LuminaCycle with clients.	अपने क्लिनिक, प्रैक्टिस या कोचिंग का ब्रांड प्रिंट होने वाली रिपोर्ट और ऐप के शीर्ष पर जोड़ें। क्लाइंट के साथ LuminaCycle इस्तेमाल करते समय उपयोगी।
+Brand / app name	ब्रांड / ऐप का नाम
+Tagline	टैगलाइन
+Clinic / practitioner (shown on report)	क्लिनिक / चिकित्सक (रिपोर्ट पर दिखता है)
+Pretend it’s another day to preview forecasts or train a client. Logging is limited to the simulated “today”.	अनुमान देखने या क्लाइंट को सिखाने के लिए मान लें कि आज कोई और तारीख़ है। लॉग सिर्फ़ मानी गई “आज” की तारीख़ तक सीमित रहता है।
+Adds a separate “Demo” profile with nine cycles of realistic data. Your own profile is never touched.	नौ चक्रों के वास्तविक-से डेटा वाली एक अलग “Demo” प्रोफ़ाइल जोड़ता है। आपकी अपनी प्रोफ़ाइल को कभी छुआ नहीं जाता।
+Add demo profile	डेमो प्रोफ़ाइल जोड़ें
+Yes	हाँ
+Pretend today is	मान लें कि आज है
+About	परिचय
+single file	एक ही फ़ाइल
+zero dependencies	कोई निर्भरता नहीं
+Privacy	निजता
+Medical disclaimer	चिकित्सकीय अस्वीकरण
+How predictions work	अनुमान कैसे काम करते हैं
+Cycle length: recency-weighted average of your cycles, blended with your starting estimate until you have 3+ cycles, with an uncertainty margin.	चक्र की लंबाई: आपके हाल के चक्रों का भारित औसत, जिसे 3 या अधिक चक्र होने तक आपके शुरुआती अनुमान के साथ मिलाया जाता है; साथ में अनिश्चितता का दायरा दिया जाता है।
+Hormone curves and forecasts are illustrative models personalised from your own logs — not lab measurements.	हॉर्मोन के वक्र और पूर्वानुमान उदाहरण के लिए बनाए गए मॉडल हैं, जो आपके अपने लॉग से आपके अनुसार ढाले जाते हैं — ये लैब माप नहीं हैं।
+Guidance referenced	संदर्भित मार्गदर्शन
+No backup yet	अभी कोई बैकअप नहीं
+Back up soon	जल्दी बैकअप लें
+Theme, units, reminders, branding	थीम, इकाइयाँ, रिमाइंडर, ब्रांडिंग
+Download backup	बैकअप डाउनलोड करें
+Encrypted…	एन्क्रिप्टेड…
+A backup is a single .json file with everything — keep it somewhere safe (cloud drive, email to yourself). Encrypted backups need your passphrase to open.	बैकअप एक .json फ़ाइल होती है जिसमें सब कुछ होता है — इसे सुरक्षित जगह रखें (क्लाउड ड्राइव, ख़ुद को ईमेल)। एन्क्रिप्टेड बैकअप खोलने के लिए आपका पासफ़्रेज़ चाहिए।
+Readings for my doctor	मेरे डॉक्टर के लिए रीडिंग
+Blood pressure, pulse, sugar… readings only (CSV or report)	ब्लड प्रेशर, नब्ज़, शुगर… सिर्फ़ रीडिंग (CSV या रिपोर्ट)
+Spreadsheet — women’s health log (CSV)	स्प्रेडशीट — महिला स्वास्थ्य लॉग (CSV)
+Cycle, symptoms, mood, lifestyle · your readings are never in it	चक्र, लक्षण, मूड, जीवनशैली · आपकी रीडिंग इसमें कभी नहीं होतीं
+Spreadsheet — periods (CSV)	स्प्रेडशीट — माहवारी (CSV)
+Start, end and length of each period	हर माहवारी की शुरुआत, अंत और अवधि
+Spreadsheet — lab results (CSV)	स्प्रेडशीट — लैब नतीजे (CSV)
+Test results only · nothing from your cycle log or readings	सिर्फ़ जाँच के नतीजे · आपके चक्र के लॉग या रीडिंग से कुछ नहीं
+Calendar reminders (.ics)	कैलेंडर रिमाइंडर (.ics)
+Predicted periods and fertile windows	अनुमानित माहवारी और उपजाऊ अवधियाँ
+Printable summary for a doctor · no readings in it	डॉक्टर के लिए प्रिंट करने योग्य सार · इसमें रीडिंग नहीं हैं
+A short text for a partner or friend	साथी या दोस्त के लिए एक छोटा संदेश
+LuminaCycle backup (.json, encrypted or not), CSV, or an earlier version’s export	LuminaCycle बैकअप (.json, एन्क्रिप्टेड या सादा), CSV, या पिछले संस्करण का एक्सपोर्ट
+Paste text instead	इसकी जगह टेक्स्ट पेस्ट करें
+You’ll see a preview first and choose to merge, add as a new profile or replace. A safety snapshot is taken automatically.	पहले आपको पूर्वावलोकन दिखेगा और आप मिलाने, नई प्रोफ़ाइल के रूप में जोड़ने या बदलने का विकल्प चुन सकेंगी। सुरक्षा के लिए एक स्नैपशॉट अपने-आप ले लिया जाता है।
+Automatic snapshots appear here before imports, restores and deletions (the last 3 are kept).	इम्पोर्ट, रीस्टोर और मिटाने से पहले अपने-आप बने स्नैपशॉट यहाँ दिखते हैं (आख़िरी 3 रखे जाते हैं)।
+The browser may clear data when space is low	जगह कम होने पर ब्राउज़र डेटा साफ़ कर सकता है
+Download	डाउनलोड करें
+Print / PDF	प्रिंट / PDF
+Blood pressure	ब्लड प्रेशर
+No readings in this period	इस अवधि में कोई रीडिंग नहीं
+Add a reading and it will appear here with a chart.	रीडिंग जोड़ें, वह चार्ट के साथ यहाँ दिखेगी।
+Add reading	रीडिंग जोड़ें
+Add weight & measurements	वज़न और माप जोड़ें
+I want to	मैं चाहती हूँ
+Lose weight	वज़न घटाना
+Gain weight	वज़न बढ़ाना
+NHS suggests 0.5 to 1 kg (1 to 2 lb) a week.	NHS हफ़्ते में 0.5 से 1 kg (1 से 2 lb) की सलाह देता है।
+Start date	शुरू की तारीख़
+Note (optional)	नोट (वैकल्पिक)
+Enter your weights and a pace to see the plan.	योजना देखने के लिए अपना वज़न और गति भरें।
+Weight goals are only for adults who are not pregnant or breastfeeding. A simple calculation, not medical advice.	वज़न के लक्ष्य केवल उन वयस्कों के लिए हैं जो गर्भवती नहीं हैं और स्तनपान नहीं करा रहीं। यह एक सरल गणना है, चिकित्सकीय सलाह नहीं।
+Save goal	लक्ष्य सहेजें
+e.g. Agreed with my doctor	जैसे डॉक्टर से सहमति हुई
+Your phone’s calendar rings these alarms	आपके फ़ोन का कैलेंडर ये अलार्म बजाता है
+, even when this app is closed. A web app can’t ring by itself and nothing is sent to any server, which is what keeps your data private. Tap	, ऐप बंद होने पर भी। वेब ऐप अपने आप नहीं बज सकता और कुछ भी किसी सर्वर को नहीं भेजा जाता — इसी से आपका डेटा निजी रहता है। टैप करें
+, open the file, and let your calendar add the events.	, फिर फ़ाइल खोलें और अपने कैलेंडर को इवेंट जोड़ने दें।
+Medicines & supplements	दवाइयाँ और सप्लीमेंट
+Drink water	पानी पिएँ
+A regular nudge through the day	पूरे दिन नियमित याद
+Reading plans	रीडिंग की योजनाएँ
+Start a plan in the Health tab to get reading alarms	रीडिंग के अलार्म पाने के लिए सेहत टैब में योजना शुरू करें
+Open	खोलें
+Period & fertile window	माहवारी और उपजाऊ अवधि
+Dates and the daily nudges you turned on in Reminders	तारीख़ें और वे रोज़ की याद जो आपने रिमाइंडर में चालू की हैं
+Show names on the lock screen	लॉक स्क्रीन पर नाम दिखाएँ
+Off: alarms only say “Medicine time” or “Health check”	बंद: अलार्म सिर्फ़ “दवाई का समय” या “सेहत की जाँच” कहते हैं
+Emergency {#0}	आपातकाल {#0}
+Cycle basics	चक्र की बुनियादी बातें
+Your body	आपका शरीर
+Hormones	हॉर्मोन
+Life stages & conditions	जीवन के चरण और स्थितियाँ
+India: programmes & rights	भारत: कार्यक्रम और अधिकार
+Basics	बुनियादी
+Detailed	विस्तृत
+{#0} guides. Written from official sources, with the source shown on each one. General information, not medical advice.	{#0} गाइड। आधिकारिक स्रोतों से लिखे गए, हर एक पर स्रोत दिखाया गया है। सामान्य जानकारी, चिकित्सकीय सलाह नहीं।
+Country	देश
+Sets the emergency and crisis numbers Lumi shows, and which guides are listed. India has the most complete content.	तय करता है कि Lumi कौन-से आपातकालीन और संकट-सहायता नंबर दिखाए और कौन-से गाइड सूची में हों। भारत के लिए सामग्री सबसे पूरी है।
+India	भारत
+Full content	पूरी सामग्री
+United Kingdom	यूनाइटेड किंगडम
+Emergency and crisis numbers only	सिर्फ़ आपातकालीन और संकट-सहायता नंबर
+United States	संयुक्त राज्य अमेरिका
+Another country	कोई और देश
+Language	भाषा
+Same as my phone	फ़ोन जैसी ही
+Complete	पूरा
+Beta	बीटा
+Reviewed	जाँचा हुआ
+Added by you	आपने जोड़ा
+Not translated yet	अभी अनुवाद नहीं हुआ
+Menus, buttons and labels can be translated. Health guides and Lumi’s answers stay in English until a reviewed translation exists. A translation shown as Beta has not been checked by a native speaker yet.	मेन्यू, बटन और लेबल का अनुवाद हो सकता है। सेहत के गाइड और Lumi के जवाब तब तक अंग्रेज़ी में रहते हैं जब तक जाँचा-परखा अनुवाद उपलब्ध नहीं हो जाता। “बीटा” दिखने वाले अनुवाद को अभी किसी मूल भाषी ने नहीं जाँचा है।
+Add or improve a language	भाषा जोड़ें या सुधारें
+A translator can fill in a language pack file and you can load it here. The pack changes only the words on screen. It is stored on this phone and never sent anywhere.	कोई अनुवादक भाषा पैक की फ़ाइल भर सकता है और आप उसे यहाँ लोड कर सकती हैं। पैक सिर्फ़ स्क्रीन के शब्द बदलता है। यह इसी फ़ोन में रहता है और कहीं नहीं भेजा जाता।
+Load a language pack	भाषा पैक लोड करें
+Get a pack file	पैक की फ़ाइल पाएँ
+Language & region	भाषा और क्षेत्र
+Language and region	भाषा और क्षेत्र
+Language to translate	अनुवाद के लिए भाषा

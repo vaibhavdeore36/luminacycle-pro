@@ -116,7 +116,7 @@ const openSec = async (page, id) => { const b = page.locator('[data-a=secTog][da
   /* one log per condition */
   const conds = ['pcos', 'thyroid', 'diabetes', 'htn', 'anemia', 'endo', 'fibroid', 'migraine', 'pmdd', 'gdm'];
   await setup({ name: 'K', stage: 'cycle', conds, days: {} }); await open();
-  const heads = ['PCOS / PCOD log', 'Thyroid log', 'Diabetes log', 'Blood pressure log', 'Iron & anaemia log', 'Endometriosis log', 'Fibroids log', 'Migraine log', 'PMS / PMDD daily ratings', 'Gestational diabetes log'];
+  const heads = ['PCOS / PCOD (PMOS) log', 'Thyroid log', 'Diabetes log', 'Blood pressure log', 'Iron & anaemia log', 'Endometriosis log', 'Fibroids log', 'Migraine log', 'PMS / PMDD daily ratings', 'Gestational diabetes log'];
   for (const h of heads) ok(await txt(h), 'section: ' + h);
   await page.click('[data-a=dxS][data-k=hairL][data-v="2"]'); await page.click('[data-a=dxS][data-k=pdLow][data-v="3"]'); await page.click('[data-a=dxS][data-k=fPress][data-v="1"]'); await page.click('[data-a=dxM][data-k=mTrig][data-b="2"]'); await page.click('[data-a=dxM][data-k=mTrig][data-b="8"]'); await page.click('[data-a=dxM][data-k=eLoc][data-b="1"]'); await page.waitForTimeout(250);
   d = await day(); ok(d.x.hairL === 2 && d.x.pdLow === 3 && d.x.fPress === 1 && d.x.mTrig === 10 && d.x.eLoc === 1, 'fields saved ' + JSON.stringify(d.x));

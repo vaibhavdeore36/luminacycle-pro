@@ -24,7 +24,7 @@ const FLD = {
 };
 /* one log per condition: f = fields, rd = readings that belong to it (quick-add), n = small note, red = field that triggers the emergency note */
 const CONDLOG = {
-  pcos: { e: '🔵', t: 'PCOS / PCOD log', s: 'Skin, hair, cravings and waist', f: ['acne', 'hairR', 'hairL', 'crave', 'fast'], rd: ['waist'] },
+  pcos: { e: '🔵', t: 'PCOS / PCOD (PMOS) log', s: 'Skin, hair, cravings and waist', f: ['acne', 'hairR', 'hairL', 'crave', 'fast'], rd: ['waist'] },
   thyroid: { e: '🦋', t: 'Thyroid log', s: 'How your body feels today', f: ['tired', 'cold', 'hot', 'palp'], n: 'Blood test results such as TSH go in Lab reports.' },
   diabetes: { e: '🩸', t: 'Diabetes log', s: 'Sugar readings and symptoms', f: ['hypoN', 'hyper', 'tired'], rd: ['glu'], n: 'Tick insulin or tablets under Medicines. Your doctor sets your target range.' },
   gdm: { e: '🍬', t: 'Gestational diabetes log', s: 'Sugar readings through the day', f: ['hypoN', 'hyper'], rd: ['glu'], n: 'Log each reading with when it was taken (fasting or after a meal). Your care team sets your target range.' },

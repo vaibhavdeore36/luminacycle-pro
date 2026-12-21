@@ -38,7 +38,7 @@ const SCN = (() => {
     parts.push(part('fim', 'Fimbriae (fringe at the tube end)', [245, 178, 160], 1, M3D.merge(fims), { anchor: [7.6, -0.2, 0.15], solid: false }));
     parts.push(part('ov', 'Ovaries', [232, 192, 168], 1, M3D.merge(ovs), { anchor: [-6.2, 1.3, 0.2], solid: true, spec: 0.3 }));
     parts.push(part('vag', 'Vagina', [232, 150, 162], cut ? 0.95 : 0.5, M3D.merge([v.outer, ...v.faces, ...(cut ? [v.inner] : [])]), { anchor: cut ? [-1.5, -5.6, 0] : [0, -5.6, 0.9], spec: 0.25 }));
-    return M3D.build(parts);
+    const S = M3D.build(parts); S.zoom0 = 1.22; return S;
   }
 
   /* ---------- 2. the ovary through one cycle ---------- */
@@ -48,7 +48,7 @@ const SCN = (() => {
   ];
   function ovary(o) {
     const st = Math.max(0, Math.min(6, o.stage | 0)), parts = [], R = 4.2;
-    parts.push(part('shell', 'Ovary (see-through view)', [232, 192, 168], 0.2, M3D.ellipsoid(0, 0, 0, R, R * 0.78, R * 0.7, 20, 14), { anchor: [-R * 0.78, -R * 0.4, R * 0.35], spec: 0.2 }));
+    parts.push(part('shell', 'Ovary (see-through view)', [236, 170, 160], 0.22, M3D.ellipsoid(0, 0, 0, R, R * 0.78, R * 0.7, 20, 14), { anchor: [-R * 0.78, -R * 0.4, R * 0.35], spec: 0.2 }));
     const rest = fib(st >= 4 ? 8 : 16, 1).map(p => [p[0] * R * 0.84, p[1] * R * 0.62, p[2] * R * 0.55]);
     parts.push(part('prim', 'Resting follicles', [250, 232, 200], 1, M3D.merge(rest.map(p => ball(p, 0.14, 6, 4))), { anchor: rest[0], solid: true }));
     const wall = (c, r, bump) => M3D.ellipsoid(c[0], c[1], c[2], r, r, r, 14, 10, bump);
@@ -70,9 +70,9 @@ const SCN = (() => {
       parts.push(part('atr', 'Smaller follicles that stop growing', [230, 200, 150], 0.9, M3D.merge(sm.map(q => ball(q, q[3], 10, 7))), { solid: true, anchor: sm[0] }));
     }
     if (st === 4) {
-      const c = [2.0, 0.4, 0.6];
-      parts.push(part('fw', 'Ruptured follicle', [247, 214, 150], 0.55, M3D.lathe(cr([[c[1] + 1.5, 0.05, 0.05], [c[1] + 1.2, 0.8, 0.8], [c[1] + 0.2, 1.45, 1.45], [c[1] - 1.0, 1.15, 1.15], [c[1] - 1.45, 0.2, 0.2]], 10).map(q => [q[0], q[1], q[2], c[0], c[2]]), 16, 0.7, TAU - 0.2), { anchor: [c[0], c[1] - 1.3, c[2] + 0.8] }));
-      parts.push(part('egg', 'Egg released', [255, 244, 196], 1, ball([c[0] + 1.35, c[1] + 1.0, c[2] + 0.5], 0.3, 8, 6), { solid: true, anchor: [c[0] + 1.35, c[1] + 1.4, c[2] + 0.5] }));
+      const c = [2.0, 0.3, 0.6], Rr = 1.45, cup = M3D.xform(M3D.grid(18, 10, (u, v) => { const th = u * TAU, ph = 0.8 + v * (PI - 0.8); return [Rr * Math.sin(ph) * Math.cos(th), Rr * Math.cos(ph), Rr * Math.sin(ph) * Math.sin(th)]; }), { r: [0.8947, 0, -1.0724], t: c });
+      parts.push(part('fw', 'Ruptured follicle', [244, 196, 110], 0.8, cup, { anchor: [c[0] - 0.9, c[1] - 0.9, c[2] + 0.9] }));
+      parts.push(part('egg', 'Egg released', [255, 244, 196], 1, ball([c[0] + 0.55 * 2.05, c[1] + 0.3 * 2.05, c[2] + 0.78 * 2.05], 0.32, 8, 6), { solid: true, anchor: [c[0] + 1.3, c[1] + 0.9, c[2] + 2.0] }));
     }
     if (st === 5) {
       const c = [0.8, 0.2, 0.8];

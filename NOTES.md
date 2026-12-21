@@ -53,3 +53,13 @@ Tests: node test/<name>.test.js after `LC_DEBUG=1 node build.js html` (+ `node b
 - R2.6 TODO: scenes for embryo (day 0-7) and breast; DOM viewer (canvas, drag/pinch, legend, part notes with source labels); guides data (`02h-guides.js`: ~20 articles, source registry, search, `todaysGuide(ctx)`); SVG figures (HPG axis, hormones across the cycle, steroid pathway); Guides library UI + entry points; content-hygiene tests; browser test + screenshots.
 - R2.7 TODO: language/country layer (Hindi first, 22 scheduled languages; be upfront about review tiers). Rename PCOS to "PCOS / PCOD (PMOS)" in UI labels.
 - Final release TODO: bump SW cache (`lcp-5`), full regression, production build, deliver once.
+
+
+## Status (2026-12-21) — R2.6 and R2.7 code complete; only final regression + release left
+- R2.6 DONE: 3D engine (02i-m3d.js) + scenes (02j-scenes.js: pelvis cut-away, ovary through the cycle, embryo day 0-7, breast), DOM viewer (M3V), guides data (02h-guides.js: ~33 articles, source registry, search, todaysGuide), Guides UI (20-guides.js). All health facts from StatPearls/NHS/NICE/Endotext/PMC/PIB-MoHFW; unverified items left out.
+- R2.7 DONE: `00-locale.js` (pure engine: packs, patterns `{0}` text / `{#0}` number, auto language, country helplines), `21-locale-ui.js` (Language screen, pack import/export, boot), built-in packs `21-pack-hi.js` (Hindi, ~1340 strings, Beta) and `21-pack-mr.js` (Marathi, ~240 strings, Beta). Other 20 languages: "Not translated yet", importable. See docs/TRANSLATING.md.
+- Honesty rules kept: built-in packs are machine-assisted drafts (`rev:'none'`), imported packs are never "Reviewed", health guides/Lumi answers/source titles stay English (`data-nt` marks), Lumi greeting says answers are in English when another language is on.
+- Countries: IN full; GB (999, Samaritans 116 123, Childline 0800 1111), US (911, 988); ZZ shows no invented numbers. Lumi answers for non-IN: India helpline text swapped, Tele-MANAS source replaced by the country's own source.
+- Tests: `node test/i18n.test.js` (227 checks, Node), `node test/v45.test.js` (119 checks, browser). Full regression: `bash test/run-all.sh`.
+- LEFT: full regression → bump SW cache to `lcp-5` → production build → copy to deliver/ → deliver ONCE → offer GitHub push (branch v4-dev; main = v3).
+- 2026-12-21: FINAL v4.3 delivered (deliver/LuminaCycle-Pro-v4.3.html, SW cache lcp-5, APP.version 4.3.0). 37 suites green. Not pushed: GitHub branch v4-dev is at commit ac6b531 (main = v3). Push only when the user asks; update the repo README + docs/TRANSLATING.md in that push.

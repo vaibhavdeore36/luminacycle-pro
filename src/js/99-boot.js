@@ -50,7 +50,7 @@ function enterApp() {
 }
 async function boot() {
   let st; try { st = await Store.init(); } catch (err) { console.error(err); st = 'new'; }
-  setupPWA();
+  setupPWA(); bootLocale();
   if (st === 'locked') { document.documentElement.dataset.theme = mqDark && !mqDark.matches ? 'light' : 'dark'; drawVault(); return; }
   applyTheme();
   if (Store.settings.lock.on && Store.active()) { drawPin(); return; } /* the app is drawn only after the PIN is accepted */
