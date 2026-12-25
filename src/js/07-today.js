@@ -102,8 +102,9 @@ const symChip = (s, v, act) => `<button class="chip s${v}${v ? ' on' : ''}" data
 function medsHTML(T, P) {
   const log = P.days[isoOf(T)] || {}, due = Meds.dueOn(P, T), rows = medRows(P, log, T, 'qMedN', 'qMedP');
   if (!rows) return '';
-  const tot = due.reduce((a, x) => a + x.n, 0), got = due.reduce((a, x) => a + Math.min(x.n, x.got), 0);
-  return `<section class="card pad"><div class="row sp"><h3>Medicines today</h3>${tot ? `<span class="tag ${got === tot ? 'ok' : 'grey'}">${got}/${tot}</span>` : ''}</div><div class="mt8">${rows}</div><button class="link mt8" data-a="openMeds">Manage medicines</button></section>`;
+  const tot = due.reduce((a, x) => a + x.n, 0), got = due.reduce((a, x) => a + Math.min(x.n, x.got), 0), nm = nowMinutes();
+  const od = due.reduce((a, x) => a + Meds.slots(log, x.m).filter(s => Meds.slotState(x.m, s, T, T, nm) === 'overdue').length, 0);
+  return `<section class="card pad"><div class="row sp"><h3>Medicines today</h3><span>${od ? `<span class="tag amber">${od} overdue</span> ` : ''}${tot ? `<span class="tag ${got === tot ? 'ok' : 'grey'}">${got}/${tot}</span>` : ''}</span></div><div class="mt8">${rows}</div><button class="link mt8" data-a="openMeds">Manage medicines</button></section>`;
 }
 
 /* ---------- life-stage heroes ---------- */
@@ -175,7 +176,7 @@ A.qFlow = el => { const v = +el.dataset.v, iso = todayISO(), cur = (Store.active
 A.periodNow = () => { const hm = nowHM(); Store.setDay(todayISO(), d => { d.flow = d.flow >= 2 ? d.flow : 3; if (!d.ft) d.ft = hm; }); buzz(14); toastUndo('Period start logged for today at ' + hm12(hm) + '. Change the time in today’s log.'); };
 A.qSym = el => { const id = el.dataset.id, iso = todayISO(); Store.setDay(iso, d => { d.sym = d.sym || {}; const n = ((d.sym[id] || 0) + 1) % 4; if (n) d.sym[id] = n; else delete d.sym[id]; }); buzz(8); };
 A.qMood = el => { const id = el.dataset.id, iso = todayISO(); Store.setDay(iso, d => { const m = new Set(d.moods || []); if (m.has(id)) m.delete(id); else m.add(id); d.moods = [...m]; }); buzz(8); };
-A.qMedN = el => { Store.setDay(todayISO(), d => medN(d, el.dataset.id, +el.dataset.n)); buzz(10); };
+A.qMedN = el => { const hm = nowHM(); Store.setDay(todayISO(), d => medN(d, el.dataset.id, +el.dataset.n, hm)); buzz(10); };
 A.qMedP = el => { Store.setDay(todayISO(), d => medP(d, el.dataset.id, +el.dataset.d)); buzz(10); };
 A.qVit = () => openVital(todayISO());
 A.qEv = () => openEvent(todayISO());

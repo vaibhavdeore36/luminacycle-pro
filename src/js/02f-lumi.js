@@ -279,7 +279,7 @@ const Lumi = (() => {
     },
     meds(c) {
       const m = c.meds || [];
-      if (!m.length) return ['You have not recorded any medicines yet. You can add them in the Health tab.'];
+      if (!m.length) return ['You have not recorded any medicines yet. You can add them under More, My medicines.'];
       return m.slice(0, 10).map(x => x.name + (x.detail ? ': ' + x.detail : '') + (x.note ? ' (' + x.note + ')' : ''));
     },
     labs(c) {
@@ -298,7 +298,7 @@ const Lumi = (() => {
     },
     bmi(c) {
       const o = c.body;
-      if (!o || o.bmi == null) return ['Add your height and weight in My details and the My body screen can show your BMI.'];
+      if (!o || o.bmi == null) return ['Add your height and weight in My details & body and I can show your BMI.'];
       const t = effTier(tierOf(c.age));
       const b1 = (Math.round(o.bmi * 10) / 10).toFixed(1);
       if (t !== 'adult' || o.numbersOnly) return ['Your BMI number is ' + b1 + '. At your age or stage it cannot be read as a category, so I show only the number.'];
@@ -370,6 +370,7 @@ const Lumi = (() => {
   const srcOf = keys => (keys || []).map(k => LUMI_SRC[k] ? { k, l: LUMI_SRC[k].l, u: LUMI_SRC[k].u || '' } : null).filter(Boolean);
   const followOf = (ids, tier) => (ids || []).map(get).filter(e => e && visible(e, tier)).slice(0, 3).map(e => ({ id: e.id, t: e.t }));
   const base = (k, id, title) => ({ k, id, title, text: [], because: [], see: null, src: [], follow: [], help: [], choices: [], save: false, ageNote: false, rev: LUMI_REV });
+  const DH = { base, lev: (a, b, lim) => lev1(a, b, lim), PERS, HELP };           // what the data layer (02g) may use
 
   const compose = (e, ctx, tier) => {
     const p = pick(e, tier), r = base('answer', e.id, e.t);
@@ -506,7 +507,8 @@ const Lumi = (() => {
       meds: Array.isArray(c.meds) ? c.meds.filter(m => m && typeof m.name === 'string' && m.name).slice(0, 20).map(m => ({ name: str(m.name, 60), detail: str(m.detail, 90), note: str(m.note, 90) })) : [],
       labs: Array.isArray(c.labs) ? c.labs.filter(m => m && typeof m.n === 'string' && m.n && isNum(m.v)).slice(0, 12).map(m => ({ n: str(m.n, 40), v: m.v, u: str(m.u, 16), d: iso(m.d), f: m.f === 'below' || m.f === 'within' || m.f === 'above' ? m.f : '', c: m.c === '<' || m.c === '>' ? m.c : '' })) : [],
       sym: Array.isArray(c.sym) ? c.sym.filter(m => m && typeof m.label === 'string' && isNum(m.n)).slice(0, 10).map(m => ({ id: str(m.id, 30), label: str(m.label, 40), n: m.n })) : [],
-      phase: ph ? { id: str(ph.id, 20), name: str(ph.name, 40), why: str(ph.why, 300) } : null
+      phase: ph ? { id: str(ph.id, 20), name: str(ph.name, 40), why: str(ph.why, 300) } : null,
+      me: LumiData.clean(c.me), memo: LumiData.cleanMemo(c.memo)
     };
   };
 
@@ -553,6 +555,10 @@ const Lumi = (() => {
     // 5 eating worries
     if (any(RX.ed, n)) return edCard(tier);
 
+    // 5b the person’s own data: answered from the logs, before anything else is searched
+    const md = LumiData.answer(n, raw, ctx, DH, tier);
+    if (md) return md;
+
     // 6 legal and ethical blocks
     if (!isEdu || /\b(boy|girl) or (a )?(boy|girl)\b|\bladka ya ladki\b/.test(n)) { if (any(RX.sexdet, n) || RX.sexdetDev.test(raw)) return blockCard('sexdet', tier); }
     if (any(RX.abortM, n) || RX.abortDev.test(raw)) return blockCard('abortm', tier);
@@ -566,20 +572,32 @@ const Lumi = (() => {
     if (RX.thanks.test(n)) { const r = base('thanks', 'thanks', 'You are welcome'); r.text = ['I am glad to help. Ask me anything else, any time.']; r.follow = starterList(ctx, tier).slice(0, 3); return r; }
 
     // 8 knowledge lookup
-    const ranked = rank(n), top = ranked[0];
+    const ranked = rank(n), top = ranked[0], tn = x => toks(norm(x));
+    if (LumiGuides.scope(n) === 'social' && !(top && top.s >= 0.62)) { const r = base('hello', 'social', 'I am well, thank you'); r.text = ['Thank you for asking. How can I help with your health today?']; r.follow = starterList(ctx, tier).slice(0, 3); return r; }
     if (RX.supp.test(n) && !(top && top.s >= 0.85)) return suppCard(tier, ctx);
     if (top && top.s >= 0.62) {
       const r = compose(top.e, ctx, tier), second = ranked[1];
       if (second && second.e.id !== top.e.id && second.s >= 0.62 && top.s - second.s < 0.06 && visible(second.e, tier) && !r.follow.some(f => f.id === second.e.id)) r.follow = [{ id: second.e.id, t: second.e.t }].concat(r.follow).slice(0, 3);
       return r;
     }
-    if (top && top.s >= 0.4) {
+    // 8b the sourced guides: their own passages, word for word, when the reviewed answers have nothing close
+    const gf = LumiGuides.find(n, tier, tn);
+    if (gf && gf.conf >= (top && top.s >= 0.4 ? 0.62 : 0.45)) return LumiGuides.card(gf, DH);
+    const sc = LumiGuides.scope(n);
+    if (top && top.s >= 0.4 && !(sc === 'off' && top.s < 0.5)) {                        // a question about something else that shares one word with a topic is not “did you mean…”
       const r = base('clarify', 'clarify', 'Did you mean one of these?');
       r.text = ['I want to be sure I answer the right question.'];
       r.choices = ranked.filter(x => x.s >= 0.34 && visible(x.e, tier)).slice(0, 3).map(x => ({ id: x.e.id, t: x.e.t }));
       if (r.choices.length) return r;
     }
     if (RX.insult.test(n)) { const r = base('calm', 'calm', 'I am here to help'); r.text = ['I am a health helper, so I will not reply to that. If something is on your mind, ask me, and I will do my best.']; r.follow = starterList(ctx, tier).slice(0, 3); return r; }
+
+    // 8c scope: this is the women’s-health helper of the app
+    if (sc === 'off') {
+      const r = base('scope', 'scope', 'I can only help with women’s health');
+      r.text = ['I am Lumi, the women’s-health helper in this app, so I cannot help with that one.', 'I can answer questions about periods, PCOS and other conditions, pregnancy and birth, contraception, sexual health, menopause, tests and screening, and I can look things up in your own logs. For anything else, please ask a suitable expert.'];
+      r.follow = starterList(ctx, tier).slice(0, 4); return r;
+    }
 
     // 9 nothing found: say so, never guess
     const r = base('unknown', 'unknown', 'I do not have a reviewed answer for that yet');

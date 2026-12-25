@@ -104,6 +104,9 @@ Reviewed health guides come later and are tracked separately from the menu trans
 - Sources for built-in packs are `tools/i18n/<lang>*.tsv` (English, a tab, the translation; later lines override earlier ones).
 - Build a pack: `node tools/i18n/build-pack.js hi` (or `mr`). It reports keys not found in the app's source (texts built from pieces are expected false alarms).
 - Find texts still in English on screen: `node tools/i18n/coverage.js hi` (needs the debug build and Playwright).
+- Same for the newer screens (prescriptions and course card, My details & body, readings, Lumi About): `node tools/i18n/coverage-screens.js hi`.
+- Keys longer than 320 characters are dropped, and patterns (`{0}`, `{#0}`) only match texts up to 240 characters: keep the English sentence short, or split it into two paragraphs.
 - Find texts in the source that no pack covers: `node build.js test && node tools/i18n/uncovered.js hi` (noisy).
+- Lumi's library (`src/js/02e-kb*.js`: about 93 reviewed answers, each with its sources) and the guides stay in English. Only Lumi's screens and labels are translated.
 - Parts of the page that are never translated carry `data-nt` (health text, source lists, Lumi answers, what you typed).
 - Tests: `node test/i18n.test.js` (engine, pack rules, helplines) and `node test/v45.test.js` (language and country screens in a browser).

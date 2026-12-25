@@ -64,15 +64,15 @@ function journeyChips(P) {
 }
 
 /* ---------- my details: age, height, blood group, allergies, emergency contact, doctor ---------- */
-function openDetails() {
+function openDetails(keep) {
   const P = Store.active(), T = Store.today(), a = Health.ageOf(P, T);
-  Sheet.closeAll();
+  if (!keep) Sheet.closeAll();
   openForm({
-    title: 'My details', label: 'My details', draft: { age: a == null ? '' : a, dob: P.dob || '', ht: P.ht || '', bg: P.bg || '', allg: P.allg || '', ecn: (P.ec || {}).n || '', ecp: (P.ec || {}).ph || '', drn: (P.dr || {}).n || '', drp: (P.dr || {}).ph || '' },
+    title: 'About me', label: 'About me', draft: { age: a == null ? '' : a, dob: P.dob || '', ht: P.ht || '', bg: P.bg || '', allg: P.allg || '', ecn: (P.ec || {}).n || '', ecp: (P.ec || {}).ph || '', drn: (P.dr || {}).n || '', drp: (P.dr || {}).ph || '' },
     render: () => `${F.num('age', 'Age', { unit: 'years', min: 5, max: 110, step: 1, hint: 'Lumi keeps this up to date for you.' })}
       ${F.date('dob', 'Date of birth (optional)', { max: todayMax(), hint: 'If you add this, your age is worked out from it.' })}
       <div class="two">${F.num('ht', 'Height', { unit: 'cm', min: 80, max: 230, step: 1 })}${F.sel('bg', 'Blood group', [['', 'Not sure']].concat(BLOOD.map(b => [b, b])))}</div>
-      <p class="sm muted">Weight and measurements live in <button type="button" class="link" data-a="openBody">My body</button>: ${esc(bodyLine(P, T))}.</p>
+      <p class="sm muted">Weight and measurements are in <b>My details &amp; body</b>: ${esc(bodyLine(P, T))}.</p>
       ${F.text('allg', 'Allergies (medicines, food…)', { ph: 'e.g. Penicillin', max: 200 })}
       <div class="grp">Emergency contact</div><div class="two">${F.text('ecn', 'Name', { max: 40 })}${F.text('ecp', 'Phone', { max: 20, type: 'tel', mode: 'tel' })}</div>
       <div class="grp">My doctor</div><div class="two">${F.text('drn', 'Name', { max: 40 })}${F.text('drp', 'Phone', { max: 20, type: 'tel', mode: 'tel' })}</div>
@@ -86,4 +86,4 @@ function openDetails() {
     }
   });
 }
-A.openDetails = openDetails;
+A.openDetails = el => openDetails(!!(el && el.dataset && el.dataset.keep));

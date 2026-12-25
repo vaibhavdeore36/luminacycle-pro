@@ -25,8 +25,6 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   /* entry points */
   await page.evaluate(() => { window.__LC.UI.tab = 'more'; window.__LC.render(); }); await page.waitForTimeout(250);
   ok(await page.locator('#view [data-a=openLabs]').count() === 1, 'More tab has a Lab results row');
-  await page.evaluate(() => { window.__LC.UI.tab = 'health'; window.__LC.render(); }); await page.waitForTimeout(250);
-  ok(await page.locator('#view [data-a=openLabs]').count() === 1, 'Health tab has a Lab results row');
   await page.locator('#view [data-a=openLabs]').click(); await page.waitForTimeout(450);
   let t = await body();
   ok(/No lab results yet/.test(t) && /your own report/i.test(t) && /not a diagnosis/i.test(t), 'empty state with the honest note');

@@ -98,7 +98,7 @@ const LUMI_KB = [
     src: ['nhs-pain'], f: ['cond-pain', 'per-heavy', 'per-pms'] },
 
   { id: 'per-pms', t: 'PMS and PMDD', g: 'periods', min: 'u13', pers: 'story',
-    q: ['what is pms', 'pms symptoms', 'mood swings before period', 'why am i moody before my period', 'irritable before period', 'what is pmdd', 'pms kya hai', 'period se pehle mood kharab kyu hota hai', 'पीरियड से पहले चिड़चिड़ापन'],
+    q: ['what is pms', 'pms symptoms', 'mood swings before period', 'why am i moody before my period', 'irritable before period', 'what is pmdd', 'pms kya hai', 'period se pehle mood kharab kyu hota hai', 'पीरियड से पहले चिड़चिड़ापन', 'breast pain before period', 'breast tenderness before period', 'sore breasts before my period', 'my breasts hurt before my period'],
     a: 'PMS is a group of physical and emotional symptoms in the weeks before a period: mood swings, feeling low or irritable, bloating, breast tenderness, tiredness or poor sleep, headaches, spots and food cravings. It usually eases once bleeding starts. Regular exercise, balanced meals, enough sleep, stress reduction and a symptom diary for 2 or more cycles can help. If symptoms are severe and affect work, school or relationships, it may be PMDD, and treatment is available.',
     see: { lv: 'routine', t: ['Lifestyle changes have not helped', 'Symptoms affect your work, school or relationships', 'You feel hopeless or think about harming yourself (call Tele-MANAS 14416 or 112)'] },
     src: ['nhs-pms'], f: ['mind-low', 'per-pain'] },
@@ -154,11 +154,11 @@ const LUMI_KB = [
     src: ['nhs-dis'], f: ['dis-infect', 'per-what'] },
 
   { id: 'dis-infect', t: 'Discharge with smell or itching', g: 'body', min: 'u13',
-    q: ['discharge with bad smell', 'fishy smell discharge', 'vaginal itching', 'itching in private area', 'thrush', 'bacterial vaginosis', 'cottage cheese discharge', 'yellow discharge', 'green discharge', 'vagina mein khujli', 'private part mein smell', 'yeast infection', 'vaginal infection signs', 'signs of vaginal infection', 'itching down there', 'itching in private part', 'burning in private area', 'infection in private parts', 'white thick discharge with itching'],
+    q: ['discharge with bad smell', 'fishy smell discharge', 'vaginal itching', 'itching in private area', 'cottage cheese discharge', 'yellow discharge', 'green discharge', 'vagina mein khujli', 'private part mein smell', 'vaginal infection signs', 'signs of vaginal infection', 'itching down there', 'itching in private part', 'burning in private area', 'infection in private parts', 'white thick discharge with itching'],
     a: 'A fishy smell can be bacterial vaginosis. Thick white discharge like cottage cheese with itching and soreness can be thrush. Green, yellow or frothy discharge can be a sign of another infection. These are common and treatable, but treatment differs, so please do not self-diagnose. See a doctor or pharmacist, especially the first time, if it keeps coming back, or if you also have pain or blood-stained discharge.',
     ua: 'If the private area itches, hurts, smells strong, or you see green, yellow or frothy discharge, please tell a parent or another adult you trust so a doctor can check. It is common and can be treated.',
     see: { lv: 'soon', t: ['First time you have these symptoms', 'Thrush that comes back more than 4 times in 12 months', 'Pain, fever or blood-stained discharge'] },
-    src: ['nhs-dis', 'nhs-thrush'], f: ['dis-normal', 'sex-sti'] },
+    src: ['nhs-dis', 'nhs-thrush'], f: ['thrush', 'bv', 'trich', 'sex-sti'] },
 
   /* ---------------- sexual health (age-aware) ---------------- */
   { id: 'sex-mast', t: 'Masturbation', g: 'sexual health', min: 'teen', gate: 'pleasure',
@@ -187,10 +187,10 @@ const LUMI_KB = [
     src: ['nhs-libido'], f: ['sex-pain', 'mind-low'] },
 
   { id: 'sex-sti', t: 'Staying safe from infections', g: 'sexual health', min: 'teen', gate: 'sex',
-    q: ['how to avoid sti', 'sexually transmitted infection', 'what is an sti', 'std symptoms', 'do condoms protect', 'unprotected sex risk', 'am i at risk after unprotected sex', 'sti test', 'condom use kyu zaroori hai', 'safe sex kaise', 'hiv prevention', 'how to prevent hiv', 'how to prevent stis', 'sti prevention', 'sti symptoms', 'safe sex', 'what is hiv', 'hiv aids kya hai', 'sexually transmitted diseases'],
+    q: ['how to avoid sti', 'sexually transmitted infection', 'what is an sti', 'std symptoms', 'do condoms protect', 'unprotected sex risk', 'am i at risk after unprotected sex', 'sti test', 'condom use kyu zaroori hai', 'safe sex kaise', 'how to prevent stis', 'sti prevention', 'sti symptoms', 'safe sex', 'sexually transmitted diseases'],
     a: 'Some infections can pass on during sex, and many have no signs. Of all contraception methods, only condoms (external and internal) also help prevent these infections. After sex without a condom, or if a condom splits, there is a risk of both pregnancy and infection, so act quickly: a doctor or clinic can arrange emergency contraception and tests. Please do not treat yourself.',
     ta: 'Some infections can pass on during sex, and many have no signs. Only condoms also help protect against them. If there has been sex without a condom, please see a doctor, ANM or health centre soon, without waiting for signs. They can help without judgement. In India the law protects everyone under 18 from sexual abuse; if anyone pressured you, call Childline 1098.',
-    src: ['nhs-meth', 'nhs-sexnow'], f: ['con-ec', 'con-condom', 'sex-consent'] },
+    src: ['nhs-meth', 'nhs-sexnow', 'nhs-stis'], f: ['con-ec', 'con-condom', 'chlam', 'hiv', 'sex-consent'] },
 
   { id: 'sex-consent', t: 'Consent and the law', g: 'safety', min: 'u13',
     q: ['what is consent', 'consent meaning', 'what does consent mean', 'can i say no', 'age of consent in india', 'what is pocso', 'pocso act', 'my boyfriend is pressuring me', 'he is forcing me', 'consent kya hota hai', 'pocso kya hai', 'age of consent'],
@@ -286,7 +286,7 @@ const LUMI_KB = [
 
   /* ---------------- perimenopause and menopause ---------------- */
   { id: 'meno-what', t: 'What are perimenopause and menopause?', g: 'menopause', min: 'u13',
-    q: ['what is menopause', 'what is perimenopause', 'menopause age', 'when does menopause start', 'signs of menopause', 'early menopause', 'menopause kya hai', 'menopause kab hota hai', 'perimenopause meaning', 'रजोनिवृत्ति क्या है', 'rajonivritti kya hai', 'menopause kya hota hai'],
+    q: ['what is menopause', 'what is perimenopause', 'menopause age', 'when does menopause start', 'signs of menopause', 'menopause kya hai', 'menopause kab hota hai', 'perimenopause meaning', 'रजोनिवृत्ति क्या है', 'rajonivritti kya hai', 'menopause kya hota hai'],
     a: 'Perimenopause is when periods become irregular; menopause is when periods stop altogether. It is confirmed after 12 months without a period if you are not using hormonal contraception. It usually happens between ages 45 and 55 and is caused by falling hormone levels. Menopause before 45 is called early menopause (premature ovarian insufficiency), and worth discussing with a doctor. There is no routine test; a doctor can usually tell from your age and symptoms.',
     ta: 'Menopause is when periods stop for good, usually between ages 45 and 55. It is a natural part of life that happens when hormone levels fall.',
     ua: 'Menopause is when periods stop for good, usually when a woman is between 45 and 55 years old. It is a natural part of life.',
@@ -337,10 +337,10 @@ const LUMI_KB = [
     src: ['nhs-pmos'], f: ['pmos-what', 'pmos-risk'] },
 
   { id: 'cond-pain', t: 'Endometriosis, fibroids and painful periods', g: 'conditions', min: 'u13',
-    q: ['what is endometriosis', 'what are fibroids', 'what is adenomyosis', 'endometriosis symptoms', 'fibroid symptoms', 'endometriosis kya hai', 'fibroids kya hote hain', 'pelvic pain', 'pelvic pain causes', 'pain in lower belly not during period', 'chronic pelvic pain', 'adenomyosis', 'ovarian cyst pain'],
+    q: ['pelvic pain', 'pelvic pain causes', 'pain in lower belly not during period', 'chronic pelvic pain', 'conditions that cause painful periods', 'medical causes of painful periods', 'painful periods that keep getting worse', 'what causes pelvic pain in women'],
     a: 'Endometriosis and adenomyosis happen when tissue like the womb lining grows where it should not, outside the womb or within its wall. Fibroids are non-cancerous growths in or around the womb. Pelvic infection can also cause pain. All of these can cause painful or heavy periods and are checked by a doctor, sometimes with an ultrasound scan. Pain that is getting worse or stops you doing normal things deserves a check.',
     see: { lv: 'soon', t: ['Periods are becoming more painful, heavier or irregular', 'Pain during sex, when you pee or poo, or bleeding between periods', 'Severe pain that painkillers have not helped: get medical help today'] },
-    src: ['nhs-pain'], f: ['per-pain', 'per-heavy'] },
+    src: ['nhs-pain', 'nhs-endo', 'nhs-fib'], f: ['endo', 'fibroids', 'ovcyst', 'adeno', 'pid'] },
 
   /* ---------------- mind and body ---------------- */
   { id: 'mind-low', t: 'Feeling low, anxious or overwhelmed', g: 'mind', min: 'u13',
@@ -362,14 +362,14 @@ const LUMI_KB = [
 
   { id: 'body-bmi', t: 'What is BMI?', g: 'body', min: 'u13', pers: 'bmi',
     q: ['what is bmi', 'my bmi', 'am i overweight', 'am i underweight', 'what is a healthy weight', 'bmi for indian women', 'bmi kitna hona chahiye', 'mera bmi kya hai', 'healthy weight kitna hota hai', 'वजन कितना होना चाहिए'],
-    a: 'BMI compares weight with height (kilograms divided by height in metres squared). WHO’s adult cut-offs are: under 18.5 underweight, 18.5 to 24.9 healthy, 25 to 29.9 overweight, 30 and above obesity. For Asian populations WHO’s 2004 expert consultation suggests lower action points (23 and 27.5), because health risks start at lower BMI. BMI is a screening number, not a diagnosis, and it does not show body fat or where it is carried. The My body screen shows your own numbers.',
+    a: 'BMI compares weight with height (kilograms divided by height in metres squared). WHO’s adult cut-offs are: under 18.5 underweight, 18.5 to 24.9 healthy, 25 to 29.9 overweight, 30 and above obesity. For Asian populations WHO’s 2004 expert consultation suggests lower action points (23 and 27.5), because health risks start at lower BMI. BMI is a screening number, not a diagnosis, and it does not show body fat or where it is carried. My details & body shows your own numbers.',
     ta: 'BMI is a number worked out from weight and height. For people under 18 it cannot be read like an adult’s: it has to be compared with growth charts for age and sex, which a doctor can do. So this app shows only the number, with no category or target. If you are worried about your weight, please talk to a doctor.',
     ua: 'BMI is a number worked out from weight and height. For children it has to be read on a growth chart by a doctor, so the app only shows the number. If you are worried about your weight, tell a parent or see a doctor.',
     src: ['who-bmi', 'who-asia'], f: ['body-lose', 'mind-body'] },
 
   { id: 'body-lose', t: 'Losing or gaining weight safely', g: 'body', min: 'adult', gate: 'weight', pers: 'bmi',
     q: ['how to lose weight', 'how to lose weight fast', 'how much weight can i lose in a month', 'how to gain weight', 'how to reduce belly fat', 'weight loss tips', 'diet plan to lose weight', 'vajan kam kaise kare', 'vajan kaise badhaye', 'pet ki charbi kaise kam kare', 'वजन कम कैसे करें'],
-    a: 'There is no safe quick fix. Slow, steady change is safer and easier to keep. The My body screen can work out a pace for your goal, with checks that keep it safe, and it will not set a plan if you are pregnant, just had a baby, breastfeeding, or your BMI is already low. Be careful with crash diets, “detox” products and pills that promise fast results: they can harm. A doctor or dietitian can make a plan that fits your health, culture and budget.',
+    a: 'There is no safe quick fix. Slow, steady change is safer and easier to keep. My details & body can work out a pace for your goal, with checks that keep it safe, and it will not set a plan if you are pregnant, just had a baby, breastfeeding, or your BMI is already low. Be careful with crash diets, “detox” products and pills that promise fast results: they can harm. A doctor or dietitian can make a plan that fits your health, culture and budget.',
     src: ['who-bmi', 'charter'], f: ['body-bmi', 'mind-body'] },
 
   { id: 'sub-general', t: 'Alcohol, tobacco and drugs', g: 'mind', min: 'u13',
@@ -378,7 +378,7 @@ const LUMI_KB = [
     src: ['nhs-pain', 'nhs-pms', 'mohfw-tele'], f: ['mind-low'] },
 
   { id: 'lab-what', t: 'Understanding my test results', g: 'tests', min: 'u13', pers: 'labs',
-    q: ['what does my lab report mean', 'my test result is high', 'my test result is low', 'what is normal range', 'blood test results explained', 'is my report normal', 'report samajh nahi aa rahi', 'mere test ka result kya matlab hai', 'what is tsh', 'what does tsh mean', 'what is hemoglobin', 'low hemoglobin', 'what is hba1c', 'what is ferritin', 'what is amh', 'what is fsh', 'what is prolactin', 'what is vitamin d level', 'cbc report', 'thyroid test report'],
+    q: ['what does my lab report mean', 'my test result is high', 'my test result is low', 'what is normal range', 'blood test results explained', 'is my report normal', 'report samajh nahi aa rahi', 'mere test ka result kya matlab hai', 'what is tsh', 'what does tsh mean', 'what is hemoglobin', 'low hemoglobin', 'what is hba1c', 'what is ferritin', 'what is amh', 'what is vitamin d level', 'cbc report', 'thyroid test report'],
     a: 'Lab results are read against the reference range printed on your own report, because ranges differ between labs and depend on age, sex and health. A result slightly outside the range is not always a problem, and a result inside it does not always rule one out. Please talk to the doctor who ordered the test about what it means for you. I give general information only and cannot interpret results as a diagnosis.',
     src: ['charter'], f: ['mind-low'] },
 
@@ -410,8 +410,8 @@ const LUMI_KB = [
     src: ['charter'], f: ['app-who'] },
 
   { id: 'app-who', t: 'Who is Lumi?', g: 'about', min: 'u13',
-    q: ['who are you', 'are you a doctor', 'are you a human', 'are you ai', 'are you a real person', 'what can you do', 'what can i ask you', 'are you a nurse', 'tum kaun ho', 'kya tum doctor ho', 'aap kaun hain'],
-    a: 'I am Lumi, a helper inside this app. I am not a doctor, a nurse or a person. I answer from official sources (such as the NHS, WHO and the Government of India), which I show with every answer, and from what you have logged here. I work on your phone with rules and statistics, not a cloud AI, so I can be wrong or may not have an answer. I cannot diagnose. For anything that worries you, please see a doctor.',
+    q: ['who are you', 'are you a doctor', 'are you a human', 'are you ai', 'are you a real person', 'what can you do', 'what can i ask you', 'are you a nurse', 'tum kaun ho', 'kya tum doctor ho', 'aap kaun hain', 'are you a chatbot', 'are you chatgpt', 'what topics do you cover', 'can you answer all my questions', 'are you a gynaecologist'],
+    a: 'I am Lumi, the women’s-health helper inside this app. I am not a doctor, a nurse or a person, and I only talk about women’s and girls’ health. I answer from official sources (such as the NHS, WHO and the Government of India), which I show with every answer, from the guides in this app, and from what you have logged here. I work on your phone by looking things up, not as a cloud AI, so I can be wrong, and when I have no reviewed answer I say so. I cannot diagnose or answer every question a gynaecologist can. For anything that worries you, please see a doctor.',
     src: ['charter'], f: ['app-privacy'] }
 ];
 

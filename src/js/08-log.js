@@ -90,7 +90,15 @@ function bodyBlock(P, log, st) {
 function medRows(P, log, d, aN, aP) {
   const due = Meds.dueOn(P, d), dueIds = new Set(due.map(x => x.m.id)), got = id => (log.meds && log.meds[id]) || 0;
   const info = m => `<small>${esc([m.dose, m.amt].filter(Boolean).join(' · '))}${m.food && m.food !== 'any' ? ' · ' + esc((FOOD.find(f => f[0] === m.food) || [])[1] || '') : ''}</small>`;
-  let h = due.map(x => `<div class="med-r"><div class="med-i"><b>${MEDKIND[x.m.kind][2]} ${esc(x.m.name)}</b>${info(x.m)}</div><div class="doses">${Meds.times(x.m).slice(0, x.n).map((t, i) => `<button type="button" class="dose${x.got > i ? ' on' : ''}" data-a="${aN}" data-id="${esc(x.m.id)}" data-n="${i + 1}" aria-pressed="${x.got > i}" aria-label="${esc(x.m.name)} dose ${i + 1} of ${x.n}">${x.got > i ? ic('check', 16) : esc(t)}</button>`).join('')}</div></div>`).join('');
+  const T0 = Store.today(), nowM = nowMinutes();
+  const STL = { ontime: 'on time', late: 'late', early: 'early', taken: 'taken', missed: 'missed', overdue: 'overdue', due: 'due now', later: '' };
+  let h = due.map(x => {
+    const sl = Meds.slots(log, x.m), sts = sl.map(s => Meds.slotState(x.m, s, d, T0, nowM)), cr = x.m.end ? Meds.course(P, x.m, T0, nowM) : null;
+    const cnt = k => sts.filter(s => s === k).length, bits = [];
+    [['ontime', 'on time'], ['late', 'late'], ['early', 'early'], ['taken', 'taken'], ['overdue', 'overdue'], ['missed', 'missed']].forEach(([k, w]) => { if (cnt(k)) bits.push(cnt(k) + ' ' + w); });
+    const course = cr && cr.days ? `<small class="rx-day">${esc(x.m.rxn || 'Prescription')} · day ${Math.min(Math.max(cr.day, 1), cr.days)} of ${cr.days}</small>` : '';
+    return `<div class="med-r"><div class="med-i"><b>${MEDKIND[x.m.kind][2]} ${esc(x.m.name)}</b>${info(x.m)}${course}${bits.length ? `<small class="rx-st">${esc(bits.join(' · '))}</small>` : ''}</div><div class="doses">${sl.map((s, i) => `<button type="button" class="dose ${sts[i]}${s.st ? ' on' : ''}" data-a="${aN}" data-id="${esc(x.m.id)}" data-n="${i + 1}" aria-pressed="${!!s.st}" aria-label="${esc(x.m.name)} dose ${i + 1} of ${x.n}, ${esc(s.t)}${STL[sts[i]] ? ', ' + STL[sts[i]] : ''}">${s.st ? ic('check', 16) : esc(s.t)}</button>`).join('')}</div></div>`;
+  }).join('');
   P.meds.forEach(m => {
     if (m.active === false || dueIds.has(m.id)) return;
     const pk = Meds.pack(m, d), g = got(m.id);
@@ -210,9 +218,21 @@ A.dMucus = el => { const v = el.dataset.v; dset(d => { if (d.mucus === v) delete
 A.dLH = el => { const v = el.dataset.v; dset(d => { if (v) d.lh = v; else delete d.lh; }); };
 A.dPreg = el => { const v = el.dataset.v; dset(d => { if (v) d.preg = v; else delete d.preg; }); };
 A.dSex = el => { const v = el.dataset.v; dset(d => { if (v) d.sex = v; else delete d.sex; }); };
-const medN = (d, id, n) => { d.meds = d.meds || {}; const cur = d.meds[id] || 0, nn = cur >= n ? n - 1 : n; if (nn > 0) d.meds[id] = nn; else delete d.meds[id]; };
+const nowMinutes = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+/* tick or untick dose number n (1-based) of a medicine; hm is the time it was ticked ("*" when unknown, as for a past day) */
+const medN = (d, id, n, hm) => {
+  d.meds = d.meds || {}; d.mtk = d.mtk || {};
+  let tk = d.mtk[id]; const cnt = d.meds[id] || 0;
+  if (!tk) { tk = []; for (let i = 0; i < Math.max(cnt, n); i++) tk[i] = i < cnt ? '*' : ''; }
+  while (tk.length < n) tk.push('');
+  tk[n - 1] = tk[n - 1] ? '' : (hm || '*');
+  while (tk.length && !tk[tk.length - 1]) tk.pop();
+  const c = tk.filter(Boolean).length;
+  if (c > 0) { d.meds[id] = c; d.mtk[id] = tk; } else { delete d.meds[id]; delete d.mtk[id]; }
+  if (!hasKeys(d.mtk)) delete d.mtk;
+};
 const medP = (d, id, dl) => { d.meds = d.meds || {}; const nn = clamp((d.meds[id] || 0) + dl, 0, 12); if (nn > 0) d.meds[id] = nn; else delete d.meds[id]; };
-A.dMedN = el => { dset(d => medN(d, el.dataset.id, +el.dataset.n)); buzz(10); };
+A.dMedN = el => { const hm = DaySheet.iso === isoOf(Store.today()) ? nowHM() : '*'; dset(d => medN(d, el.dataset.id, +el.dataset.n, hm)); buzz(10); };
 A.dMedP = el => { dset(d => medP(d, el.dataset.id, +el.dataset.d)); buzz(10); };
 A.dSleepQ = el => { const v = +el.dataset.v; dset(d => { if (d.sleepQ === v) delete d.sleepQ; else d.sleepQ = v; }); };
 A.dEx = el => { const id = el.dataset.id; dset(d => { if (d.exType === id) { delete d.exType; delete d.exMin; } else { d.exType = id; if (!d.exMin) d.exMin = 30; } }); };

@@ -82,7 +82,6 @@ const openSec = async (page, id) => { const b = page.locator('[data-a=secTog][da
   ok(!/Metformin|Iron|LuminaCycle/i.test(ics.replace(/PRODID:[^\r]*/, '').replace(/UID:[^\r]*/g, '')), 'discreet file has no app or medicine names (apart from the technical IDs)');
   await close(); await page.evaluate(() => window.__LC.Store.setSettings({ discreet: false }, true));
   /* entry points */
-  await page.evaluate(() => { window.__LC.UI.tab = 'health'; window.__LC.render(); }); await page.waitForTimeout(300); ok(await page.locator('#view [data-a=openAlarms]').count() === 1, 'Health tab has an Alarms row');
   await page.evaluate(() => { window.__LC.UI.tab = 'more'; window.__LC.render(); }); await page.waitForTimeout(300); ok(await page.locator('#view [data-a=openAlarms]').count() === 1, 'More tab has an Alarms row');
   await page.evaluate(() => { window.__LC.UI.tab = 'today'; window.__LC.render(); window.__LC.A.openToday(); }); await page.waitForTimeout(400); await openSec(page, 'life'); await page.waitForTimeout(100);
   ok(await page.locator('.sheet-body [data-a=openAlarms]').count() >= 1, 'water block links to the Alarms screen');

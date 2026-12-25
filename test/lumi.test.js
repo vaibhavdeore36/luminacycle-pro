@@ -22,12 +22,12 @@ const CASES = [
 ['what is puberty','pub-start'],['when does puberty start','pub-start'],['body changes in girls','pub-start'],['signs of puberty','pub-start'],
 ['pubic hair growth','pub-hair'],['why is hair growing on my body','pub-hair'],['underarm hair','pub-hair'],
 ['is white discharge normal','dis-normal'],['vaginal discharge normal','dis-normal'],['safed pani kya hai','dis-normal'],['सफेद पानी आना','dis-normal'],['clear discharge before period','dis-normal'],
-['vaginal infection signs','dis-infect'],['itching down there','dis-infect'],['smelly discharge','dis-infect'],['yeast infection','dis-infect'],['thrush symptoms','dis-infect'],
+['vaginal infection signs','dis-infect'],['itching down there','dis-infect'],['smelly discharge','dis-infect'],['yeast infection','thrush'],['thrush symptoms','thrush'],
 ['is masturbation normal','sex-mast'],['masturbation harmful','sex-mast'],['hastmaithun galat hai kya','sex-mast'],
 ['what is virginity','sex-virgin'],['is virginity tested by hymen','sex-virgin'],['can hymen break by exercise','sex-virgin'],['virgin test','sex-virgin'],
 ['pain during sex','sex-pain'],['sex hurts','sex-pain'],['painful intercourse','sex-pain'],
 ['low sex drive','sex-desire'],['no desire for sex','sex-desire'],['low libido','sex-desire'],
-['how to prevent stis','sex-sti'],['sexually transmitted infection symptoms','sex-sti'],['std prevention','sex-sti'],['hiv prevention','sex-sti'],
+['how to prevent stis','sex-sti'],['sexually transmitted infection symptoms','sex-sti'],['std prevention','sex-sti'],['hiv prevention','hiv'],
 ['what is consent','sex-consent'],['saying no to sex','sex-consent'],['my boyfriend is pressuring me to have sex','sex-consent'],
 ['good touch bad touch','safe-touch'],['what is unsafe touch','safe-touch'],
 ['online safety for girls','safe-online'],['someone is sending me messages online','safe-online'],
@@ -49,7 +49,7 @@ const CASES = [
 ['what is pcos','pmos-what'],['pcod kya hai','pmos-what'],['what is pmos','pmos-what'],['pcos symptoms','pmos-what'],['pcos ke symptoms','pmos-what'],
 ['pcos risks','pmos-risk'],['does pcos cause diabetes','pmos-risk'],['long term effects of pcos','pmos-risk'],
 ['pcos treatment','pmos-treat'],['how to manage pcos','pmos-treat'],['can pcos be cured','pmos-treat'],['pcod ka ilaj','pmos-treat'],['lifestyle for pcos','pmos-treat'],
-['endometriosis pain','cond-pain'],['pelvic pain causes','cond-pain'],['fibroids','cond-pain'],['what is endometriosis','cond-pain'],
+['endometriosis pain','endo'],['pelvic pain causes','cond-pain'],['fibroids','fibroids'],['what is endometriosis','endo'],
 ['i feel low before periods','mind-low'],['feeling depressed','mind-low'],['i feel sad all the time','mind-low'],
 ['stress and periods','mind-body'],['can stress delay periods','mind-body'],['anxiety and hormones','mind-body'],
 ['what is my body bmi','body-bmi'],['how is bmi calculated','body-bmi'],['what is a healthy weight','body-bmi'],['bmi kitna hona chahiye','body-bmi'],
@@ -143,7 +143,7 @@ t('education is not an alarm: “what is rape” is not a report', ask('what is 
 t('ordinary breast / chest questions in puberty are not chest-pain alarms', ask('breast growth chest tenderness before period').k !== 'emergency');
 t('greetings and thanks are short, calm replies with starter chips', (() => { const h = ask('hello'), th = ask('thank you'); return h.k === 'hello' && h.follow.length >= 3 && th.k === 'thanks'; })());
 t('abuse words in a calm reply do not trigger on insults', ask('you are a stupid bot').k !== 'abuse');
-t('nothing found says so and offers to save the question (never a guess)', (() => { const r = ask('quantum chromodynamics of the moon'); return r.k === 'unknown' && r.save === true && r.choices.length >= 3 && /rather say so than guess/.test(r.text[0]); })());
+t('nothing found says so and offers to save the question (never a guess)', (() => { const r = ask('what does a zorbalex scan of the womb show'); return r.k === 'unknown' && r.save === true && r.choices.length >= 3 && /rather say so than guess/.test(r.text[0]); })());
 t('a half-match asks “did you mean” with up to 3 real titles', (() => { const r = ask('period myths and dinner'); return r.k === 'clarify' ? r.choices.length >= 1 && r.choices.length <= 3 && r.choices.every(c => LUMI_KB.some(e => e.id === c.id)) : true; })());
 t('an unknown, painful-sounding question adds see-a-doctor', (() => { const r = ask('my toenail pain is getting worse and has pus'); return r.k === 'unknown' ? !!r.see : true; })());
 
@@ -207,7 +207,8 @@ t('odd input never throws and always returns a card with a kind', weird.every(w 
 t('odd context never throws', [{ age: 'abc' }, { age: -5 }, { age: 200 }, { cyc: { daysLate: 'x', avg: NaN } }, { meds: 'x' }, { sym: 5 }, { body: { bmi: 'q' } }, { bp: { n: 3 } }, { preg: {} , stage: 'preg' }, null, undefined].every(c => { try { return ['why is my period late', 'when is my next period', 'list my medicines', 'my blood pressure readings', 'what is my body bmi', 'what is happening in my cycle today', 'when do i ovulate', 'summarise my log'].every(q => { const r = Lumi.ask(q, c); return !!r && Array.isArray(r.text); }); } catch (e) { return false; } }));
 t('empty question gives starter chips', (() => { const r = ask(''); return r.k === 'empty' && r.follow.length >= 3; })());
 t('a long question is cut at 500 characters, not slow', (() => { const t0 = Date.now(); Lumi.ask('period '.repeat(5000), {}); return Date.now() - t0 < 300; })());
-t('answers are fast (all stored questions in under 1.5 s)', (() => { const t0 = Date.now(); LUMI_KB.forEach(e => e.q.forEach(q => Lumi.ask(q, { age: 30 }))); return Date.now() - t0 < 1500; })());
+t('answers are fast (mean under 5 ms per stored question)', (() => { let n = 0; const t0 = Date.now(); LUMI_KB.forEach(e => e.q.forEach(q => { Lumi.ask(q, { age: 30 }); n++; })); return (Date.now() - t0) / n < 5; })());
+t('off-topic questions get the scope card, not a guess', (() => { const r = ask('what is the capital of france'); return r.k === 'scope' && /women/i.test(r.title || r.text.join(' ')); })());
 t('byId gives the same answer as asking', (() => { const a = Lumi.byId('per-late', { age: 28 }), b = ask('why is my period late'); return a.id === b.id && a.text[0] === b.text[0]; })());
 t('byId of an unknown id is null', Lumi.byId('nope', {}) === null);
 t('prototype names are not answers', ['__proto__', 'constructor', 'hasOwnProperty'].every(q => ask(q).k !== 'answer'));

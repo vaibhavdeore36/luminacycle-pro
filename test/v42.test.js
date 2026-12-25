@@ -17,7 +17,11 @@ const iso = o => { const d = new Date(Date.now() + 5.5 * 36e5 + o * 864e5); retu
   await setup({ name: 'Asha', stage: 'meno', age: 52, conds: ['htn'], days: { [iso(-2)]: { x: { hotN: 4 }, moods: ['low'] } } });
   await tab('health');
   ok(await page.locator('[data-a=planAdd]').count() >= 1 && /You track blood pressure/.test(await page.locator('#view').innerText()), 'Health tab invites a plan (blood-pressure condition noticed)');
-  ok((await page.locator('#nav .nav-b').count()) === 5 && (await page.locator('#nav .nav-log').count()) === 1, 'navigation: five tabs and the Log button');
+  ok((await page.locator('#nav .nav-b').count()) === 4 && (await page.locator('#nav .nav-log').count()) === 1 && (await page.locator('#nav [data-t=health]').count()) === 0, 'navigation: four tabs and the Log button, no Health tab');
+  await tab('more'); await page.locator('[data-a=goHealth]').click(); await page.waitForTimeout(300);
+  ok((await page.locator('#view[data-tab=health]').count()) === 1 && /My readings/.test(await page.locator('#top h1').innerText()) && (await page.locator('#nav .nav-b.on').innerText()).trim() === 'More', 'My readings opens from More, with More still highlighted');
+  await page.locator('#top [aria-label="Back to More"]').click(); await page.waitForTimeout(250); ok((await page.locator('#view[data-tab=more]').count()) === 1, 'the back button returns to More');
+  ok(!/Weight, BMI|My medicines/.test(await (async () => { await tab('health'); return page.locator('#view').innerText(); })()), 'the readings page no longer repeats My body and My medicines');
   const navBox = await page.evaluate(() => [...document.querySelectorAll('#nav .nav-b')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
   ok(navBox.every(b => b[0] >= 0 && b[1] <= 360), 'navigation fits 360 px ' + JSON.stringify(navBox));
 

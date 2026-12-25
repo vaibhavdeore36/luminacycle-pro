@@ -13,7 +13,7 @@ const ZT = ['info', 'ok', 'warn', 'bad'];
 const SC_TXT = { who: ['below 18.5', '18.5 to 24.9', '25 to 29.9', '30 or more'], asia: ['below 18.5', '18.5 to 22.9', '23 to 27.4', '27.5 or more'] };
 const GOAL_WHY = {
   teen: 'Weight goals aren’t offered under 18. Growing bodies change quickly, and a doctor or school nurse can help with any worry about weight.',
-  noage: 'Add your age in My details to unlock weight goals.',
+  noage: 'Add your age under About me to unlock weight goals.',
   preg: 'Weight goals aren’t offered during pregnancy. Gaining weight is expected, and your midwife or doctor can tell you what is healthy for you.',
   pp: 'Weight goals aren’t offered while you are postpartum or breastfeeding. Please talk to your doctor or midwife before changing how you eat or exercise.'
 };
@@ -68,11 +68,20 @@ function bodyMapSVG(P, S, prev) {
   return `<svg class="bodymap" viewBox="0 0 ${W} ${H + y0 + 8}" role="img" aria-label="${esc(al)}">${g}${lab}</svg>`;
 }
 /* ---- the My body sheet ---- */
+/* ---- the “About me” card at the top of the combined sheet (age, height, blood group, allergies, contacts) ---- */
+function aboutCardHTML(P, T) {
+  const a = Health.ageOf(P, T), ec = P.ec || {}, dr = P.dr || {};
+  const line = (k, v) => `<div class="row sp ab-r"><span class="muted">${k}</span><b>${v ? esc(v) : '<span class="faint">Not added</span>'}</b></div>`;
+  const who = o => [o.n, o.ph].filter(Boolean).join(' · ');
+  return `<section class="card pad"><div class="row sp"><h3 style="margin:0">About me</h3></div>
+    ${line('Age', a != null ? a + ' years' : '')}${line('Height', P.ht ? P.ht + ' cm' : '')}${line('Blood group', P.bg || '')}${line('Allergies', P.allg || '')}${line('Emergency contact', who(ec))}${line('My doctor', who(dr))}
+    <button class="btn soft mt8" data-a="openDetails" data-keep="1">${ic('edit', 17)} Edit about me</button></section>`;
+}
 function bodyHTML() {
   const P = Store.active(), T = Store.today(), sc = bodyScale(), S = Body.summary(P, T, sc), md = S.mode, adult = md === 'full' || md === 'pp', SCN = Body.SCALES[sc], U = Store.settings.units.weight;
   const wr = x => r1b(wtOut(x));
-  let h = '';
-  if (!P.ht || !S.weight) h += `<div class="note info">${ic('info', 18)}<div><b>Start with your height and weight.</b> They give your BMI. Add a waist (and hip and neck) measurement for the waist-to-height ratio and body-fat estimates. Everything stays on this phone.</div></div>${!P.ht ? `<button class="btn soft" data-a="openDetails">${ic('edit', 17)} Add my height</button>` : ''}`;
+  let h = aboutCardHTML(P, T);
+  if (!P.ht || !S.weight) h += `<div class="note info">${ic('info', 18)}<div><b>Start with your height and weight.</b> They give your BMI. Add a waist (and hip and neck) measurement for the waist-to-height ratio and body-fat estimates. Everything stays on this phone.</div></div>${!P.ht ? `<button class="btn soft" data-a="openDetails" data-keep="1">${ic('edit', 17)} Add my height</button>` : ''}`;
   /* BMI */
   if (S.bmi != null) {
     h += `<section class="card pad"><div class="row sp"><div><small class="tiny faint">Body mass index (BMI)</small><div class="bm-big">${S.bmi.toFixed(1)}</div></div>${S.cat ? `<span class="tag ${ZT[S.cat.i]}">${esc(S.cat.label)}</span>` : ''}</div>
@@ -83,7 +92,7 @@ function bodyHTML() {
         <p class="sm mt8">Healthy weight for your height on this scale: <b>${wr(S.range[0])} to ${wr(S.range[1])} ${U}</b>.</p>
         <p class="tiny faint mt8">Source: ${esc(SCN.src)}.${sc === 'asia' ? ' The WHO expert group found that health risks can start at a lower BMI in many Asian populations.' : ''} BMI is a screening number. It doesn’t measure body fat and can mislead for very muscular people, older adults and some groups. Only a doctor can say what it means for you.</p>`;
     } else if (md === 'teen') h += `<p class="sm mt8">For under-18s a BMI is read against growth charts for age and sex, so this app only shows the number. A doctor or school nurse can read it for you.</p>`;
-    else if (md === 'noage') h += `<p class="sm mt8">Add your age in My details to see where your BMI falls.</p><button class="btn soft mt8" data-a="openDetails">${ic('edit', 17)} Add my age</button>`;
+    else if (md === 'noage') h += `<p class="sm mt8">Add your age under About me to see where your BMI falls.</p><button class="btn soft mt8" data-a="openDetails" data-keep="1">${ic('edit', 17)} Add my age</button>`;
     else if (md === 'preg') h += `<p class="sm mt8">BMI ranges don’t apply during pregnancy. Ask your midwife or doctor how much weight gain is healthy for you.</p>`;
     h += `</section>`;
     if (adult) h += `<div class="facts">${tile('BMI Prime', S.prime.toFixed(2), '1.00 = BMI 25, top of the WHO healthy range', 'insights')}${tile('New BMI', S.newBmi.toFixed(1), 'Another formula · no official ranges', 'insights')}</div>`;
@@ -158,9 +167,9 @@ function goalWhy(R) {
   return R.why === 'under' ? 'Your weight is already in the underweight range, so a weight-loss plan isn’t offered. If you are worried about your weight, please talk to a doctor.'
     : R.why === 'target-under' ? `That target would be underweight (BMI under 18.5). The lowest healthy weight for your height is ${fmtWt(R.min)}.`
     : R.why === 'target-over' ? `That target is above the healthy range for your height (up to ${fmtWt(R.max)}).`
-    : R.why === 'height' ? 'Add your height in My details first.' : 'This plan can’t be used.';
+    : R.why === 'height' ? 'Add your height under About me first.' : 'This plan can’t be used.';
 }
-function openBody() { Sheet.open({ cls: 'tall', title: 'My body', render: bodyHTML, foot: () => `<button class="btn primary" data-a="measAdd">${ic('plus', 17)} Add weight &amp; measurements</button>` }); }
+function openBody() { Sheet.open({ cls: 'tall', title: 'My details & body', render: bodyHTML, foot: () => `<button class="btn primary" data-a="measAdd">${ic('plus', 17)} Add weight &amp; measurements</button>` }); }
 A.openBody = openBody;
 /* ---- add / edit measurements ---- */
 function openMeasure(id) {

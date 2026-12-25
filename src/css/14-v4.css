@@ -15,3 +15,16 @@
 .fld .chip[disabled]{opacity:.45}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:340px){.two{grid-template-columns:1fr}}
+
+/* ---- prescriptions: status of each dose, course progress ---- */
+.dose.on.late{background:#d97706}.dose.on.early{background:#0284c7}
+.dose.overdue{border-color:#d97706;color:#b45309;background:rgba(217,119,6,.12)}
+.dose.due{border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),.10)}
+.dose.missed{border-color:#dc2626;color:#b91c1c;background:rgba(220,38,38,.08)}
+.rx-day,.rx-st{display:block}.rx-day{color:var(--accent);font-weight:700}
+.tag.amber{background:rgba(217,119,6,.14);color:#b45309}
+.rx-bar{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.rx-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#a855f7)}.rx-bar.big{height:10px}
+.rx-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.rx-sum div{text-align:center;background:var(--card2);border-radius:12px;padding:8px 2px}.rx-sum b{display:block;font-size:1.1rem}.rx-sum span{font-size:.66rem;color:var(--tx2);display:block;line-height:1.15}
+.rx-strip{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.rx-d{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.68rem;font-weight:700;border:1.5px solid var(--line);color:var(--tx2);background:var(--card2)}
+.rx-d i{font-style:normal}.rx-d.ok{background:var(--ok,#10b981);border-color:transparent;color:#fff}.rx-d.late{background:#d97706;border-color:transparent;color:#fff}.rx-d.miss{background:#dc2626;border-color:transparent;color:#fff}.rx-d.now{border-color:var(--accent);color:var(--accent)}.rx-d.today{outline:2px solid var(--accent);outline-offset:1px}
+.rx-promo h3{margin:0 0 6px}

@@ -197,19 +197,20 @@ const Sheet = (() => {
 A.sheetClose = el => { const w = el.closest('.sheet-wrap'); const s = w && Sheet.top(); if (s && s.el === w) s.close(); else if (s) s.close(); };
 
 /* ---------- top bar & navigation ---------- */
-const TABS = [['today', 'Today', 'today'], ['calendar', 'Calendar', 'calendar'], ['insights', 'Insights', 'insights'], ['log', 'Log', 'plus'], ['health', 'Health', 'heart'], ['more', 'More', 'more']];
+const TABS = [['today', 'Today', 'today'], ['calendar', 'Calendar', 'calendar'], ['log', 'Log', 'plus'], ['insights', 'Insights', 'insights'], ['more', 'More', 'more']];
 function renderNav() {
+  const cur = UI.tab === 'health' ? 'more' : UI.tab;      /* My readings is a page inside More, not a tab */
   $('#nav').innerHTML = TABS.map(t => t[0] === 'log'
     ? `<button class="nav-log" data-a="openToday" aria-label="Log today"><span>${ic('plus', 26)}</span></button>`
-    : `<button class="nav-b${UI.tab === t[0] ? ' on' : ''}" data-a="tab" data-t="${t[0]}" ${UI.tab === t[0] ? 'aria-current="page"' : ''}>${ic(t[2], 22)}<small>${t[1]}</small></button>`).join('');
+    : `<button class="nav-b${cur === t[0] ? ' on' : ''}" data-a="tab" data-t="${t[0]}" ${cur === t[0] ? 'aria-current="page"' : ''}>${ic(t[2], 22)}<small>${t[1]}</small></button>`).join('');
 }
 function renderTop() {
   if (Lock.locked) return;
   const p = Store.active(), S = Store.settings, T = Store.today();
-  const titles = { today: 'Today', calendar: 'Calendar', insights: 'Insights', health: 'Health', more: 'More' };
+  const titles = { today: 'Today', calendar: 'Calendar', insights: 'Insights', health: 'My readings', more: 'More' };
   const hr = new Date().getHours(), greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const sim = S.refDate ? `<span class="sim" title="Simulated date">⏱ ${esc(fShort(T))}</span>` : '';
-  $('#top').innerHTML = `<div class="top-in"><div class="brand"><div class="logo">${S.discreet ? '📝' : 'LC'}</div><div><h1>${UI.tab === 'today' && p ? esc(greet + (p.name && p.name !== 'Me' ? ', ' + p.name.split(' ')[0] : '')) : esc(titles[UI.tab] || '')}</h1><p>${esc(UI.tab === 'today' ? fLong(T) : brandName())} ${sim}</p></div></div>
+  $('#top').innerHTML = `<div class="top-in"><div class="brand">${UI.tab === 'health' ? `<button class="icon-btn" data-a="tab" data-t="more" aria-label="Back to More">${ic('chevL', 20)}</button>` : `<div class="logo">${S.discreet ? '📝' : 'LC'}</div>`}<div><h1>${UI.tab === 'today' && p ? esc(greet + (p.name && p.name !== 'Me' ? ', ' + p.name.split(' ')[0] : '')) : esc(titles[UI.tab] || '')}</h1><p>${esc(UI.tab === 'today' ? fLong(T) : UI.tab === 'health' ? 'Plans, charts and export' : brandName())} ${sim}</p></div></div>
     <div class="top-act">${Store.canUndo() ? `<button class="icon-btn" data-a="undoNow" aria-label="Undo last change">${ic('undo', 19)}</button>` : ''}
     <button class="icon-btn" data-a="shieldNow" aria-label="Hide screen">${ic('eyeOff', 19)}</button>${S.lock.on || Store.vaultOn ? `<button class="icon-btn" data-a="lockNow" aria-label="Lock app">${ic('lock', 19)}</button>` : ''}
     ${p ? `<button class="avatar" data-a="openProfiles" aria-label="Profile: ${esc(p.name)}">${esc(p.avatar)}</button>` : ''}</div></div>`;

@@ -13,10 +13,10 @@ const iso = o => new Date(Date.now() + o * 864e5).toISOString().slice(0, 10);
   const toastText = () => page.locator('.toast').allInnerTexts().then(a => a.join(' | '));
   const adult = { name: 'B', stage: 'cycle', age: { v: 30, on: iso(0) }, ht: 165, days: { [iso(-20)]: { weight: 64 }, [iso(-2)]: { weight: 60 } },
     meas: [{ d: iso(-30), waist: 84, hip: 100, neck: 32, bust: 92 }, { d: iso(-2), waist: 78, hip: 99, neck: 32, bust: 92 }] };
-  /* Health tab entry */
-  await setup(adult); await page.evaluate(() => { window.__LC.UI.tab = 'health'; window.__LC.render(); }); await page.waitForTimeout(300);
-  ok(/60 kg · BMI 22\.0 · Healthy range/.test(await page.locator('#view').innerText()), 'Health tab row shows weight, BMI and category');
-  await page.evaluate(() => { window.__LC.UI.tab = 'more'; window.__LC.render(); }); await page.waitForTimeout(250); ok(await page.locator('#view [data-a=openBody]').count() === 1, 'More tab has a My body row');
+  /* More tab entry (the Health tab is gone; My body and My details are one row) */
+  await setup(adult); await page.evaluate(() => { window.__LC.UI.tab = 'more'; window.__LC.render(); }); await page.waitForTimeout(300);
+  ok(/BMI 22\.0/.test(await page.locator('#view').innerText()), 'More tab row shows BMI');
+  ok(await page.locator('#view [data-a=openBody]').count() === 1 && await page.locator('#view [data-a=openDetails]').count() === 0, 'More tab has one “My details & body” row');
   /* BMI card */
   await body(); let t = await sb();
   ok(/22\.0/.test(t) && /Healthy range/.test(t) && /Body mass index/.test(t), 'BMI 22.0, healthy range');
@@ -102,9 +102,9 @@ const iso = o => new Date(Date.now() + o * 864e5).toISOString().slice(0, 10);
   await body(); t = await sb(); ok(/Healthy range/.test(t) && /postpartum or breastfeeding/.test(t) && await page.locator('.sheet-body [data-a=goalEdit]').count() === 0, 'postpartum: ranges shown but no weight goal'); await closeAll();
   /* age unknown */
   await setup({ name: 'NoAge', stage: 'cycle', ht: 160, days: { [iso(-3)]: { weight: 62 } } });
-  await body(); t = await sb(); ok(/Add your age in My details/.test(t) && !/Healthy range|Underweight/.test(t), 'no age: number only and a prompt'); await closeAll();
+  await body(); t = await sb(); ok(/Add your age under About me/.test(t) && !/Healthy range|Underweight/.test(t), 'no age: number only and a prompt'); await closeAll();
   /* empty */
-  await setup({ name: 'Empty', stage: 'cycle', age: { v: 30, on: iso(0) } }); await body(); t = await sb(); ok(/Start with your height and weight/.test(t) && await page.locator('.sheet-body [data-a=openDetails]').count() === 1, 'empty state invites height and weight'); 
+  await setup({ name: 'Empty', stage: 'cycle', age: { v: 30, on: iso(0) } }); await body(); t = await sb(); ok(/Start with your height and weight/.test(t) && await page.locator('.sheet-body [data-a=openDetails]').count() >= 1, 'empty state invites height and weight'); 
   await clickSheet('[data-a=openDetails]'); await page.waitForTimeout(200); await closeAll();
   await page.evaluate(() => { window.__LC.Sheet.closeAll(); });
   /* layout at 320 and 360 for a full profile */
