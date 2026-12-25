@@ -1,5 +1,5 @@
 # luminacycle-pro
-# LuminaCycle Pro 3.0
+# LuminaCycle Pro 5.0
 
 > **LuminaCycle Pro 5.0.** `index.html` + `sw.js` are the production build of the sources in `src/`. The text further down is the original v3 description; v4 and v5 add the following.
 >
@@ -14,7 +14,7 @@
 > **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each (41 suites). Working notes: `NOTES.md`. The v5.0 file is about 1.2 MB because it carries the guides, 3D models, Lumi's library and two language packs.
 
 
-A private, offline-first period, fertility and wellbeing tracker in **one HTML file** (about 300 KB). No build step, no libraries, no accounts, no servers. Every number stays on the device.
+A private, offline-first period, fertility and wellbeing tracker in **one HTML file** (about 1.2 MB). Nothing to install, no libraries, no accounts, no servers. Every number stays on the device.
 
 ## Files
 
