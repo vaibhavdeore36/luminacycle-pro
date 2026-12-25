@@ -2,7 +2,7 @@
    01 · CORE — constants, helpers, catalogs, sanitizers, crypto
    (DOM-free so it can be unit-tested in Node)
    ===================================================================== */
-const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '4.3.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
+const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.0.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
 const DAY = 86400000;
 
 /* ---------- generic helpers ---------- */
@@ -335,6 +335,17 @@ function cleanDay(raw, ctx) {
     const m = {}; for (const k of Object.keys(raw.meds)) { if (!(okId(k) && raw.meds[k] && (!ctx || !ctx.meds || ctx.meds.has(k)))) continue; const n = raw.meds[k] === true ? 1 : num(raw.meds[k], 0, 12, 0); if (n >= 1) m[k] = n; }
     if (hasKeys(m)) o.meds = m;
   }
+  if (raw.mtk && typeof raw.mtk === 'object') {            /* when each scheduled dose was ticked: "HH:MM", or "*" when the time is not known */
+    const t = {}, mm = o.meds || {};
+    for (const k of Object.keys(raw.mtk)) {
+      if (!(okId(k) && Array.isArray(raw.mtk[k]) && (!ctx || !ctx.meds || ctx.meds.has(k)))) continue;
+      const a = raw.mtk[k].slice(0, 12).map(x => x === '*' ? '*' : (timeOk(x) || ''));
+      while (a.length && !a[a.length - 1]) a.pop();
+      if (a.some(Boolean)) t[k] = a;
+    }
+    for (const k of Object.keys(t)) mm[k] = t[k].filter(Boolean).length;
+    if (hasKeys(t)) { o.mtk = t; o.meds = mm; }
+  }
   /* water is stored in mL; an older log that counted glasses is converted at 250 mL a glass */
   const wm = num(raw.waterMl, 0, 20000, 0), wg = num(raw.water, 0, 40, 0), wt0 = wm > 0 ? wm : (wg > 0 ? wg * 250 : 0); if (wt0 > 0) o.waterMl = wt0;
   const lst = (a, max, f) => (Array.isArray(a) ? a.slice(0, max).map(f).filter(Boolean) : []);
@@ -371,6 +382,8 @@ function cleanMed(m) {
   const amt = cleanStr(m.amt, 30).trim(); if (amt) r.amt = amt;
   const st = num(m.stock, 0, 10000, 0); if (st !== undefined) r.stock = st;
   if (isoOk(m.pk)) r.pk = m.pk;
+  if (typeof m.rx === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(m.rx)) { r.rx = m.rx; const rn = cleanStr(m.rxn, 60).trim(); if (rn) r.rxn = rn; }   /* a prescription: medicines from one visit share rx */
+  if ([15, 30, 120].indexOf(+m.ot) >= 0) r.ot = +m.ot;                                                                                             /* minutes that count as "on time" (default 60) */
   return r;
 }
 function cleanVit(v) {

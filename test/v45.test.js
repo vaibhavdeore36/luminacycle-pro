@@ -48,7 +48,7 @@ const DEV = /[\u0900-\u097F]/, ARAB = /[\u0600-\u06FF]/;
   ok(DEV.test(await page.locator('.sheet .sheet-t').last().innerText()), 'the open sheet is translated at once: ' + await page.locator('.sheet .sheet-t').last().innerText());
   ok(/बीटा/.test(await row('hi')) && /अभी अनुवाद नहीं हुआ/.test(await row('ta')), 'tags are translated: ' + (await row('ta')).replace(/\n/g, ' '));
   await closeAll();
-  const tb = await tabs(); ok(tb.length === 5 && tb.every(t => DEV.test(t)), 'bottom navigation in Hindi: ' + tb.join(','));
+  const tb = await tabs(); ok(tb.length === 4 && tb.every(t => DEV.test(t)), 'bottom navigation in Hindi: ' + tb.join(','));
   const ml = await leaks(); const mlx = ml.filter(t => !/^(LuminaCycle Pro|Asha|[A-Z]{2,5}|Lumi)$/.test(t)); ok(mlx.length <= 2, 'More screen has almost no English left: ' + mlx.join(' | '));
   ok(/हिन्दी · भारत/.test(await page.locator('[data-a=openLang]').innerText()), 'More row in Hindi: ' + (await page.locator('[data-a=openLang]').innerText()).replace(/\n/g, ' | '));
   await go('today');
@@ -80,11 +80,11 @@ const DEV = /[\u0900-\u097F]/, ARAB = /[\u0600-\u06FF]/;
   /* ---------- back to English ---------- */
   await openLang(); await pick('en'); ok(await html() === 'en/ltr/en', 'English again'); await closeAll(); await go('today');
   const eng1 = await page.evaluate(() => document.getElementById('app').innerText); ok(eng0 === eng1, 'switching back restores every English word' + (eng0 === eng1 ? '' : ' (differs)'));
-  ok((await tabs()).join() === 'Today,Calendar,Insights,Health,More', 'English navigation: ' + (await tabs()).join());
+  ok((await tabs()).join() === 'Today,Calendar,Insights,More', 'English navigation: ' + (await tabs()).join());
 
   /* ---------- Marathi ---------- */
   await openLang(); await pick('mr'); ok(await html() === 'mr/ltr/mr', 'Marathi: ' + await html()); await closeAll();
-  const tbm = await tabs(); ok(tbm.length === 5 && tbm.every(t => DEV.test(t)) && tbm[0] === 'आज', 'Marathi navigation: ' + tbm.join(','));
+  const tbm = await tabs(); ok(tbm.length === 4 && tbm.every(t => DEV.test(t)) && tbm[0] === 'आज', 'Marathi navigation: ' + tbm.join(','));
   await go('calendar'); const monm = await page.evaluate(() => new Intl.DateTimeFormat('mr-IN-u-nu-latn', { month: 'long' }).format(new Date())); ok((await page.evaluate(() => document.getElementById('app').innerText)).includes(monm), 'calendar month in Marathi (' + monm + ')');
   await go('today'); const mt = await page.evaluate(() => document.getElementById('app').innerText); ok(/शुभ (प्रभात|दुपार|संध्या|रात्री), Asha/.test(mt), 'Marathi greeting: ' + mt.slice(0, 40).replace(/\n/g, ' | '));
   await openLang(); ok(/Beta|बीटा/.test(await row('mr')) && /अजून भाषांतर नाही/.test(await row('as')), 'Marathi sheet tags: ' + (await row('as')).replace(/\n/g, ' '));
@@ -106,7 +106,7 @@ const DEV = /[\u0900-\u097F]/, ARAB = /[\u0600-\u06FF]/;
   ok(ARAB.test(await page.locator('.sheet .sheet-t').last().innerText()), 'open sheet title now in Urdu');
   ok(/Added by you/.test(await row('ur')) && !/Reviewed/.test(await row('ur')), 'an added pack is labelled "Added by you", never "Reviewed", even though the file claimed a clinician: ' + (await row('ur')).replace(/\n/g, ' '));
   ok(/Translation by <img/.test(await page.locator('.sheet').last().innerText()), 'the translator line is shown as text');
-  await closeAll(); const tbu = await tabs(); ok(tbu[0] === 'آج' && tbu[4] === 'مزید' && tbu[1] === 'کیلنڈر', 'Urdu navigation: ' + tbu.join(','));
+  await closeAll(); const tbu = await tabs(); ok(tbu[0] === 'آج' && tbu[3] === 'مزید' && tbu[1] === 'کیلنڈر', 'Urdu navigation: ' + tbu.join(','));
   for (const t of ['today', 'calendar', 'more']) { await go(t); const o = await overflow(); ok(o.length === 0, 'right-to-left ' + t + ' fits: ' + o.join(' | ')); } await go('today'); await shot('today-rtl');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('lcp_pack_ur') || 'null')); ok(stored && stored.lang === 'ur' && Object.keys(stored.strings).length === 9 && stored.version === 1, 'the pack is kept on this phone only');
   await page.reload(); await page.waitForTimeout(700); ok(await html() === 'ur/rtl/ur', 'the pack and the choice survive a reload: ' + await html());
@@ -122,7 +122,7 @@ const DEV = /[\u0900-\u097F]/, ARAB = /[\u0600-\u06FF]/;
   await importJson(JSON.stringify(tpl)); ok(/fewer than 5/.test(await toastText()), 'a blank pack is refused: ' + await toastText());
   ['Today', 'Calendar', 'Insights', 'Health', 'More', 'Save'].forEach((k, i) => { tpl.strings[k] = 'த' + i; }); tpl.translator = 'Priya'; await importJson(JSON.stringify(tpl));
   ok(/6 translations by Priya/.test(await page.locator('.dlg').innerText()), 'filled pack: 6 translations by Priya'); await page.locator('.dlg .btn.primary').click(); await page.waitForTimeout(900);
-  ok(await html() === 'ta/ltr/ta', 'Tamil pack in use'); await closeAll(); ok((await tabs()).join() === 'த0,த1,த2,த3,த4', 'Tamil navigation: ' + (await tabs()).join());
+  ok(await html() === 'ta/ltr/ta', 'Tamil pack in use'); await closeAll(); ok((await tabs()).join() === 'த0,த1,த2,த4', 'Tamil navigation: ' + (await tabs()).join());
   await openLang(); await page.locator('[data-a=packRemove][data-v=ta]').click(); await page.waitForTimeout(300); await page.locator('.dlg .btn.danger').click(); await page.waitForTimeout(900); ok(await html() === 'en/ltr/en', 'Tamil removed'); await closeAll();
   /* improving a built-in language keeps the rest of it, and removing the improvement restores the built-in pack */
   await openLang(); const hiPack = { format: 'luminacycle-language-pack', version: 1, lang: 'hi', translator: 'Reviewer', strings: { Today: 'आज (परीक्षण)', Calendar: 'कैलेंडर', Insights: 'विश्लेषण', Health: 'सेहत', More: 'और' } }; await importJson(JSON.stringify(hiPack)); await page.locator('.dlg .btn.primary').click(); await page.waitForTimeout(900);

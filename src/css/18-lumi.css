@@ -33,3 +33,6 @@
 .lumi-form .btn{flex:none;width:52px;padding:0}
 .src-l{font-size:.84rem}.src-l a{color:var(--info)}
 ul.plain{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+
+.lm-chips .chip.act{border-color:var(--accent,#e11d74);color:var(--accent,#e11d74);font-weight:600}
+.lm.bot.k-mine{border-left:4px solid var(--info)}

@@ -43,7 +43,7 @@ function readingsTodayHTML(P, T) {
   }).join('');
 }
 
-/* ---------- Health tab ---------- */
+/* ---------- My readings page (opened from More) ---------- */
 function planCardHTML(P, pl, T) {
   const kk = kindOf(pl.k), pr = Rd.progress(pl, T), run = pr.state === 'on' && pl.on;
   const when = !pl.on ? 'Paused' : pr.state === 'soon' ? 'Starts in ' + plural(pr.startsIn, 'day') : pr.state === 'done' ? 'Finished · ' + plural(pr.total, 'day') : `Day ${pr.day}${pr.total ? ' of ' + pr.total + ' · ' + plural(pr.left, 'day') + ' left' : ''}`;
@@ -74,9 +74,7 @@ Views.health = function () {
       return `<button class="li" data-a="openReadings" data-k="${v[0]}"><span class="li-i">${v[2]}</span><span class="li-t"><b>${esc(v[1])}</b><small>${esc(vitText(last))} · ${esc(relDate(last.d, T))}${esc(avg)}</small></span>${ic('chevR', 18)}</button>`;
     }).join('')}</section><button class="btn soft" data-a="rdNow" data-k="${UI.rdK}">${ic('plus', 17)} Add a reading</button>`;
   }
-  h += `<div class="sec-h"><h2>My body</h2></div><section class="card list"><button class="li" data-a="openBody"><span class="li-i pink">${ic('users', 19)}</span><span class="li-t"><b>Weight, BMI &amp; measurements</b><small>${esc(bodyLine(P, T))}</small></span>${ic('chevR', 18)}</button></section>`;
   h += `<div class="sec-h"><h2>Share with my doctor</h2></div><section class="card list"><button class="li" data-a="openReadingsExport"><span class="li-i red">${ic('download', 19)}</span><span class="li-t"><b>Export my readings</b><small>Spreadsheet or printable report · readings only, nothing from your cycle log</small></span>${ic('chevR', 18)}</button></section>`;
-  h += `<div class="sec-h"><h2>More</h2></div><section class="card list"><button class="li" data-a="openMeds"><span class="li-i violet">${ic('pill', 19)}</span><span class="li-t"><b>My medicines</b><small>${P.meds.length ? plural(P.meds.filter(m => Meds.isActive(m, T)).length, 'medicine') + ' now' : 'Add medicines, vitamins and pills'}</small></span>${ic('chevR', 18)}</button><button class="li" data-a="openLabs"><span class="li-i blue">${ic('file', 19)}</span><span class="li-t"><b>Lab results</b><small>${esc(labLine(P))}</small></span>${ic('chevR', 18)}</button><button class="li" data-a="openAlarms"><span class="li-i amber">${ic('bell', 19)}</span><span class="li-t"><b>Alarms</b><small>Medicines, water and readings, rung by your phone calendar</small></span>${ic('chevR', 18)}</button></section>`;
   h += `<p class="tiny faint c" style="padding:6px 12px">Readings are kept apart from your women’s-health log. Exporting one never includes the other. Lumi shows your numbers; only your doctor can tell you what they mean for you.</p>`;
   return h;
 };

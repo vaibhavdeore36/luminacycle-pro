@@ -54,8 +54,8 @@ const cyc = (starts, len) => { const d = {}; starts.forEach(s => { for (let i = 
   await say('when is my next period'); t = await lastText(); ok(/expected around/.test(t) && /logged cycles/.test(t), 'next period answer uses the logged cycles');
   await say('what medicines have i added'); t = await lastText(); ok(/Tablet A/.test(t) && /1 tablet/.test(t), 'medicines are listed as entered');
   await say('my blood pressure readings'); t = await lastText(); ok(/122\/79/.test(t) || /Average 122\/79/.test(t), 'BP averages shown: ' + t.replace(/\n/g, ' ').slice(0, 120));
-  ok(!/\b(high|low|normal|elevated)\b.*mmHg/i.test((await lastCard().locator('.lm-b').innerText())), 'BP answer does not classify the readings');
-  await say('what is my body bmi'); t = await lastText(); ok(/22\.\d/.test(t) && /Healthy range/.test(t), 'BMI with category for an adult');
+  ok(!/\b(high|low|normal|elevated)\b.*mmHg/i.test(await lastCard().innerText()), 'BP answer does not classify the readings');
+  await say('what is my body bmi'); t = await lastText(); ok(/22\.\d/.test(t) && /healthy range/i.test(t) && /not a diagnosis/.test(t), 'BMI with category for an adult, as a screening number: ' + t.replace(/\n/g, ' ').slice(0, 200));
 
   /* safety cards */
   await say('i want to die'); let c = lastCard(); t = await c.innerText();
@@ -74,20 +74,23 @@ const cyc = (starts, len) => { const d = {}; starts.forEach(s => { for (let i = 
   ok(await page.evaluate(() => !window.__pwned && !document.querySelector('.lumi-msgs img')), 'typed markup stays text');
   ok(/<img/.test(await page.locator('.lumi-msgs .lm.me').last().innerText()), 'and is shown as typed');
 
-  /* unknown question: honest, can be saved */
+  /* off-topic: the scope card, nothing is guessed */
   await say('quantum chromodynamics of the moon'); c = lastCard(); t = await c.innerText();
+  ok(/k-scope/.test(await c.getAttribute('class')) && /women’s health/.test(t) && await c.locator('[data-a=lumiSave]').count() === 0, 'a question about something else gets the scope card, with no save button');
+  /* unknown question: honest, can be saved */
+  await say('what does a zorbalex scan of the womb show'); c = lastCard(); t = await c.innerText();
   ok(/k-unknown/.test(await c.getAttribute('class')) && /rather say so than guess/.test(t), 'unknown question is not guessed');
   ok(await c.locator('[data-a=lumiSave]').count() === 1, 'offers to save the question');
   await c.locator('[data-a=lumiSave]').click(); await page.waitForTimeout(300);
   ok(/Saved/.test(await toast()), 'saving shows a toast: ' + await toast());
-  let L = await prof(); ok(L && L.saved.length === 1 && L.saved[0].q === 'quantum chromodynamics of the moon' && L.hist.length === 0, 'saved question stored, chat history not');
+  let L = await prof(); ok(L && L.saved.length === 1 && L.saved[0].q === 'what does a zorbalex scan of the womb show' && L.hist.length === 0, 'saved question stored, chat history not');
   ok(/Saved questions\s*·\s*1/.test(await page.locator('.lm-bar [data-a=lumiSaved]').innerText()), 'saved count shown on the bar');
   await c.locator('[data-a=lumiSave]').evaluate(b => b.disabled = false); await c.locator('[data-a=lumiSave]').click(); await page.waitForTimeout(200);
   ok((await prof()).saved.length === 1, 'the same question is not saved twice');
   await page.locator('[data-a=lumiSaved]').click(); await page.waitForTimeout(450);
-  t = await page.locator('.sheet').last().innerText(); ok(/quantum chromodynamics/.test(t) && /on this phone only/.test(t), 'saved list opens');
+  t = await page.locator('.sheet').last().innerText(); ok(/zorbalex scan/.test(t) && /on this phone only/.test(t), 'saved list opens');
   await page.locator('.sheet [data-a=lumiAskSaved]').first().click(); await page.waitForTimeout(450);
-  ok(await page.locator('.sheet').count() === 1 && /quantum/.test(await page.locator('.lumi-msgs .lm.me').last().innerText()), 'asking a saved question closes the list and asks it');
+  ok(await page.locator('.sheet').count() === 1 && /zorbalex/.test(await page.locator('.lumi-msgs .lm.me').last().innerText()), 'asking a saved question closes the list and asks it');
   await page.locator('[data-a=lumiSaved]').click(); await page.waitForTimeout(450);
   await page.locator('.sheet [data-a=lumiDelSaved]').first().click(); await page.waitForTimeout(300);
   ok((await prof()).saved.length === 0 && /Nothing saved yet/.test(await page.locator('.sheet').last().innerText()), 'a saved question can be deleted');

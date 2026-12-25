@@ -101,6 +101,50 @@ const Health = (() => {
       return { exp, got, pct: exp ? Math.round(100 * got / exp) : null };
     },
     isActive(m, T) { if (m.active === false) return false; const e = m.end && validISO(m.end) ? dnOf(m.end) : Infinity, s = m.start && validISO(m.start) ? dnOf(m.start) : -Infinity; return T >= s && T <= e; },
+    /* ---- doses one by one: when each was ticked and whether that was on time ---- */
+    toMin: t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; },
+    win: m => ([15, 30, 120].indexOf(m.ot) >= 0 ? m.ot : 60),
+    slots(log, m) {
+      const n = Meds.perDay(m), tk = log && log.mtk && log.mtk[m.id], c = (log && log.meds && log.meds[m.id]) || 0, ts = Meds.times(m), out = [];
+      for (let i = 0; i < n; i++) out.push({ t: ts[i] || '', st: tk ? (tk[i] || '') : (c > i ? '*' : '') });
+      return out;
+    },
+    /* taken: 'ontime' | 'late' | 'early' | 'taken' (time not recorded) · not taken: 'missed' | 'overdue' | 'due' | 'later' */
+    slotState(m, slot, d, T, nowMin) {
+      const w = Meds.win(m), sch = Meds.toMin(slot.t);
+      if (slot.st) { if (slot.st === '*' || sch == null) return 'taken'; const df = Meds.toMin(slot.st) - sch; return Math.abs(df) <= w ? 'ontime' : df > 0 ? 'late' : 'early'; }
+      if (d < T) return 'missed'; if (d > T || sch == null || nowMin == null) return 'later';
+      return nowMin > sch + w ? 'overdue' : nowMin >= sch - w ? 'due' : 'later';
+    },
+    /* a course = a medicine with a first and a last day (a prescription). Counts every dose from the first day to the last. */
+    course(P, m, T, nowMin) {
+      const s = m.start && validISO(m.start) ? dnOf(m.start) : null, e = m.end && validISO(m.end) ? dnOf(m.end) : null;
+      if (s == null || e == null || e < s || Meds.perDay(m) < 1) return null;
+      const mm = Object.assign({}, m, { active: true }), r = { s, e, days: 0, day: 0, total: 0, taken: 0, ontime: 0, late: 0, early: 0, unk: 0, missed: 0, overdue: 0 };
+      for (let d = s; d <= e; d++) {
+        if (!Meds.onDay(mm, d)) continue;
+        r.days++; if (d <= T) r.day = r.days;
+        const log = P.days[isoOf(d)] || null;
+        Meds.slots(log, m).forEach(sl => {
+          r.total++;
+          const st = Meds.slotState(m, sl, d, T, nowMin);
+          if (st === 'ontime') { r.taken++; r.ontime++; } else if (st === 'late') { r.taken++; r.late++; } else if (st === 'early') { r.taken++; r.early++; } else if (st === 'taken') { r.taken++; r.unk++; }
+          else if (st === 'missed') r.missed++; else if (st === 'overdue') r.overdue++;
+        });
+      }
+      r.due = r.taken + r.missed + r.overdue;            /* doses that should have been taken by now */
+      r.left = r.total - r.taken - r.missed;             /* doses still to take (including any that are due or overdue now) */
+      r.pct = r.due ? Math.round(100 * r.taken / r.due) : null;
+      r.status = m.active === false ? 'stopped' : T < s ? 'upcoming' : T > e ? 'done' : 'running';
+      return r;
+    },
+    /* prescriptions: medicines that share an rx id, newest first, running ones before finished ones */
+    rxGroups(P, T) {
+      const g = new Map();
+      (P.meds || []).forEach(m => { if (m.rx) { if (!g.has(m.rx)) g.set(m.rx, { id: m.rx, name: m.rxn || '', by: m.by || '', meds: [] }); g.get(m.rx).meds.push(m); } });
+      const out = [...g.values()].map(x => { x.s = Math.min(...x.meds.map(m => dnOf(m.start) || 0)); x.e = Math.max(...x.meds.map(m => dnOf(m.end) || 0)); x.live = x.meds.some(m => m.active !== false && Meds.isActive(m, T)); x.future = x.meds.some(m => m.active !== false && dnOf(m.start) > T); return x; });
+      return out.sort((a, b) => ((b.live || b.future) - (a.live || a.future)) || (b.s - a.s));
+    },
     /* parse "Metformin 500 mg + Glimepiride 1 mg" into [{n,s,u}] */
     parseIng(str) {
       return String(str || '').split(/\s*(?:\+|\/|,|;|\band\b)\s*/i).map(x => {

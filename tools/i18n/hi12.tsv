@@ -1,0 +1,124 @@
+{#0} overdue	{#0} देर से बाकी
+{#0} overdue now	{#0} अभी देर से बाकी
+overdue	देर से बाकी
+due now	अभी लेनी है
+on time	समय पर
+{#0} on time	{#0} समय पर
+late	देर से
+{#0} late	{#0} देर से
+early	जल्दी
+{#0} early	{#0} जल्दी
+taken	ली गई
+{#0} taken	{#0} ली गईं
+{#0} missed	{#0} छूटीं
+day {#0} of {#1}	दिन {#0}/{#1}
+Day {#0} of {#1}	दिन {#0}/{#1}
+{#0} of {#1} doses taken	{#1} में से {#0} खुराक ली गईं
+{#0}% of the course taken	कोर्स का {#0}% पूरा हुआ
+{#0} dose	{#0} खुराक
+{#0} doses	{#0} खुराकें
+over {#0} day: first day {1}, last day	{#0} दिन में: पहला दिन {1}, आख़िरी दिन
+over {#0} days: first day {1}, last day	{#0} दिन में: पहला दिन {1}, आख़िरी दिन
+. Each dose gets its own circle on Today. You only tick it when you take it.	। आज वाले पन्ने पर हर खुराक का अलग गोला होता है। दवाई लेने पर ही आप उस पर टिक करते हैं।
+{#0} prescription running	{#0} पर्चा चल रहा है
+{#0} prescriptions running	{#0} पर्चे चल रहे हैं
+Prescription from your doctor?	डॉक्टर ने पर्चा दिया है?
+Enter each medicine once: the strength, how many times a day and for how many days. LuminaCycle lays out every dose for the whole course, so each day you only tick a dose when you take it. Type exactly what your doctor or pharmacist wrote. LuminaCycle never suggests a dose.	हर दवाई सिर्फ़ एक बार दर्ज करें: ताकत, दिन में कितनी बार और कितने दिन। पूरे कोर्स की हर खुराक LuminaCycle में पहले से सजी रहती है, इसलिए रोज़ आपको दवाई लेते समय बस खुराक पर टिक करना होता है। डॉक्टर या दवाई-दुकानदार ने जैसा लिखा है, ठीक वैसा ही लिखें। LuminaCycle की ओर से कोई खुराक कभी नहीं सुझाई जाती।
+Add a prescription	पर्चा जोड़ें
+Prescription	पर्चा
+Edit prescription medicine	पर्चे की दवाई बदलें
+Add prescription medicine	पर्चे की दवाई जोड़ें
+Running	चल रहा है
+Starts soon	जल्द शुरू होगा
+Finished	पूरा हुआ
+Stopped	बंद
+Scan	स्कैन करें
+Course progress	कोर्स की प्रगति
+on time or taken	समय पर या ली गईं
+late or early	देर से या जल्दी
+missed	छूटीं
+still to take	लेनी बाकी
+Green: every dose taken · amber: taken late · red: a dose missed · outlined: today.	हरा: हर खुराक ली गई · पीला: देर से ली गई · लाल: कोई खुराक छूटी · बाहरी रेखा: आज।
+A dose counts as on time when you tick it within {0} of its time. Ticking a past day shows “taken” without a time.	जब आप खुराक के समय के {0} के भीतर टिक करते हैं, तो वह समय पर गिनी जाती है। बीते दिन पर टिक करने से सिर्फ़ “ली गई” दिखता है, समय नहीं।
+Phone alarms for this course	इस कोर्स के लिए फ़ोन अलार्म
+Medicine name	दवाई का नाम
+As written on the prescription	पर्चे पर जैसा लिखा है
+How much each time	हर बार कितनी
+Form	रूप
+Tablet	गोली
+Capsule	कैप्सूल
+Syrup / liquid	सिरप / तरल
+Ring	रिंग
+IUD / implant	आईयूडी / इम्प्लांट
+Cream / gel	क्रीम / जेल
+Drops	बूँदें
+Inhaler	इन्हेलर
+Sachet / powder	सैशे / पाउडर
+Times a day	दिन में कितनी बार
+Once	एक बार
+Twice	दो बार
+3 times	3 बार
+4 times	4 बार
+Time of dose {#0}	खुराक {#0} का समय
+With food?	खाने के साथ?
+Any time	कभी भी
+Before food	खाने से पहले
+After food	खाने के बाद
+With food	खाने के साथ
+Empty stomach	खाली पेट
+For how many days?	कितने दिनों के लिए?
+Number of days	दिनों की संख्या
+Up to 365 days.	ज़्यादा से ज़्यादा 365 दिन।
+1 month	1 महीना
+Count a dose as on time if taken within	खुराक को समय पर तभी गिनें जब वह इतने समय के भीतर ली जाए
+30 minutes	30 मिनट
+1 hour	1 घंटा
+2 hours	2 घंटे
+Prescribed by	पर्चा किसने दिया
+Doctor or clinic (optional)	डॉक्टर या क्लिनिक (वैकल्पिक)
+What is it for?	यह किसलिए है?
+Notes	नोट्स
+Instructions from your doctor, side effects…	डॉक्टर के निर्देश, साइड इफ़ेक्ट…
+Each day of the course	कोर्स का हर दिन
+three times a day	दिन में तीन बार
+twice a day	दिन में दो बार
+once a day	दिन में एक बार
+four times a day	दिन में चार बार
+Medicine added	दवाई जुड़ गई
+Add another	एक और जोड़ें
+Please enter the medicine name.	कृपया दवाई का नाम लिखें।
+Please choose how many days.	कृपया दिनों की संख्या चुनें।
+Please choose the first day.	कृपया पहला दिन चुनें।
+Could not save this medicine.	यह दवाई सहेजी नहीं जा सकी।
+Delete medicine	दवाई हटाएँ
+Delete this medicine?	यह दवाई हटाएँ?
+Its past ticks stay in your day logs. To keep a record, stop it instead.	इसके पुराने टिक आपके दिन के लॉग में रहेंगे। रिकॉर्ड रखना हो तो हटाने की जगह इसे बंद कर दें।
+Medicine deleted	दवाई हटा दी गई
+Start a plan in My readings (under More) to get reading alarms	रीडिंग के अलार्म पाने के लिए “मेरी रीडिंग” (और में) में योजना शुरू करें
+If you change a time later, delete the old events in your calendar and create a new file. If your calendar doesn’t ring for imported events, set that calendar’s default reminder to “At time of event”. These alarms are reminders, not medical advice: follow the schedule your doctor or pharmacist gave you.	बाद में कोई समय बदलें तो अपने कैलेंडर से पुराने इवेंट हटाएँ और नई फ़ाइल बनाएँ। अगर आपका कैलेंडर इम्पोर्ट किए इवेंट पर नहीं बजता, तो उस कैलेंडर का डिफ़ॉल्ट रिमाइंडर “इवेंट के समय” पर रखें। ये अलार्म सिर्फ़ याद दिलाते हैं, चिकित्सा सलाह नहीं हैं: वही समय-सारणी मानें जो आपके डॉक्टर या दवाई-दुकानदार ने बताई है।
+My details & body	मेरी जानकारी और शरीर
+Plans, charts and export	योजनाएँ, चार्ट और एक्सपोर्ट
+Back to More	“और” पर वापस
+About me	मेरे बारे में
+Age	उम्र
+Height	ऊँचाई
+Not added	जोड़ा नहीं गया
+Allergies	एलर्जी
+Edit about me	“मेरे बारे में” बदलें
+Weight and measurements are in	वज़न और माप यहाँ हैं:
+Add your age under About me to see where your BMI falls.	आपका BMI कहाँ आता है, यह देखने के लिए “मेरे बारे में” में अपनी उम्र जोड़ें।
+Lumi is a small helper made for this app. It looks up what you have logged, a library of reviewed answers and the guides in this app. It uses rules and searching, not a cloud AI or a chat model. Nothing you type or log leaves this device.	Lumi इसी ऐप के लिए बनी एक छोटी सहायक है। वह आपके लॉग, जाँचे हुए जवाबों की लाइब्रेरी और इस ऐप की गाइड में खोजकर जवाब देती है। वह नियमों और खोज से काम करती है, क्लाउड AI या चैट मॉडल से नहीं। आप जो लिखते या लॉग करते हैं, वह इस डिवाइस से बाहर नहीं जाता।
+What Lumi covers	Lumi किन विषयों पर बात करती है
+Periods and cycles, PCOS and other conditions (such as endometriosis, fibroids, thyroid problems and anaemia), pregnancy and birth, contraception, sexual health and infections, menopause, cancer screening and vaccines, tests, and your own logs.	माहवारी और चक्र, PCOS और दूसरी स्थितियाँ (जैसे एंडोमेट्रियोसिस, फ़ाइब्रॉइड, थायरॉइड की समस्याएँ और एनीमिया), गर्भावस्था और प्रसव, गर्भनिरोध, यौन स्वास्थ्य और संक्रमण, रजोनिवृत्ति, कैंसर की जाँच और टीके, मेडिकल जाँचें, और आपके अपने लॉग।
+Questions about other subjects get a polite “I can only help with women’s health”.	दूसरे विषयों के सवाल पर विनम्रता से कहा जाता है: “मैं सिर्फ़ महिलाओं के स्वास्थ्य में मदद कर सकती हूँ।”
+When Lumi has no reviewed answer it says so and offers to save your question for your doctor. It never guesses and never makes up medical text, so it cannot answer every question a gynaecologist can.	जब Lumi के पास जाँचा हुआ जवाब नहीं होता, तो वह यह साफ़ कह देती है और आपका सवाल डॉक्टर के लिए सहेजने का सुझाव देती है। वह अंदाज़ा नहीं लगाती और चिकित्सा की बातें खुद नहीं गढ़ती, इसलिए स्त्री-रोग विशेषज्ञ जिन सवालों का जवाब दे सकते हैं, उन सबका जवाब वह नहीं दे सकती।
+Find out or choose a baby’s sex (against the law in India), or give ways to end a pregnancy.	बच्चे का लिंग पता करना या चुनना (भारत में कानून के खिलाफ़), या गर्भ समाप्त करने के तरीके बताना।
+Replace emergency care. In an emergency call {#0}.	आपातकालीन इलाज की जगह लेना। आपातकाल में {#0} पर कॉल करें।
+Find out or choose a baby’s sex, or give ways to end a pregnancy.	बच्चे का लिंग पता करना या चुनना, या गर्भ समाप्त करने के तरीके बताना।
+Answers are matched to your age. Some topics are best talked through with a parent, a doctor or another adult you trust. Add your age under About me (in My details & body) so Lumi can do this. If your age is missing, Lumi uses the safer 13 to 17 rules.	जवाब आपकी उम्र के हिसाब से दिए जाते हैं। कुछ विषयों पर माता-पिता, डॉक्टर या किसी भरोसेमंद बड़े से बात करना बेहतर है। Lumi ऐसा कर सके, इसके लिए “मेरी जानकारी और शरीर” में “मेरे बारे में” के तहत अपनी उम्र जोड़ें। उम्र न होने पर Lumi 13 से 17 साल वाले ज़्यादा सुरक्षित नियम अपनाती है।
+Each answer lists its sources. They were checked against these official pages in Dec 2026. A review by a named clinician is still pending, and the app says so rather than pretending otherwise.	हर जवाब के साथ उसके स्रोत दिए जाते हैं। इन्हें दिसंबर 2026 में इन आधिकारिक पन्नों से मिलाकर जाँचा गया था। किसी नामित चिकित्सक की समीक्षा अभी बाकी है, और ऐप यह बात छिपाने की जगह साफ़ बताता है।
+Medicine strength	दवाई की ताकत
+As printed on the pack	पैक पर जैसा छपा है
+As written by your doctor	जैसा डॉक्टर ने लिखा
+As on the label	जैसा लेबल पर है
+Amount each time	हर बार की मात्रा
