@@ -2,7 +2,7 @@
    01 · CORE — constants, helpers, catalogs, sanitizers, crypto
    (DOM-free so it can be unit-tested in Node)
    ===================================================================== */
-const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.0.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
+const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.1.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
 const DAY = 86400000;
 
 /* ---------- generic helpers ---------- */
@@ -484,7 +484,9 @@ function cleanSettings(raw, base) {
   if (raw.bmiScale === 'who' || raw.bmiScale === 'asia') s.bmiScale = raw.bmiScale;
   if (COUNTRIES.includes(raw.cc)) s.cc = raw.cc;
   if (raw.lang === '' || LANGS.includes(raw.lang)) s.lang = raw.lang;
-  ['haptics', 'reduceMotion', 'discreet', 'lumiKeep'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  ['haptics', 'reduceMotion', 'discreet', 'lumiKeep', 'quickExit'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  if (raw.disguise === 'calc' || raw.disguise === 'off') s.disguise = raw.disguise;
+  if (raw.safety && typeof raw.safety === 'object') s.safety = Safe.cleanSafety(raw.safety);
   if (raw.brand && typeof raw.brand === 'object') s.brand = { name: cleanStr(raw.brand.name, 40), tagline: cleanStr(raw.brand.tagline, 80), clinic: cleanStr(raw.brand.clinic, 80) };
   if (raw.reminders && typeof raw.reminders === 'object') {
     const r = raw.reminders, b = s.reminders || {};

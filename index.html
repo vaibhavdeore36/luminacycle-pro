@@ -530,6 +530,44 @@ ul.plain{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap
 .gs-l{display:flex;flex-direction:column;gap:2px;padding:0 0 6px}.gs-l>a,.gs-l>span{display:inline-flex;align-items:center;gap:4px;min-height:32px;overflow-wrap:anywhere}
 .art .g-h{font-size:1.3rem;font-weight:800;line-height:1.25;margin:2px 0 0}
 .gtbl .tel{display:flex;align-items:baseline;gap:10px;min-height:40px;color:var(--accent)}.gtbl .tel b{font-size:1.15rem;font-weight:800;color:var(--accent)}.gtbl .tel .tiny{color:var(--tx3);font-weight:600}
+
+/* ============ Safe space · calculator lock, quick-exit button, safety card ============ */
+.calc{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;user-select:none;-webkit-user-select:none}
+.calc-disp{min-height:112px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:8px 10px 4px;touch-action:manipulation}
+.calc-trail{min-height:1.3em;font-size:.95rem;color:var(--tx3);font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;white-space:nowrap}
+.calc-val{font-size:3.4rem;line-height:1.1;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;white-space:nowrap;color:var(--tx)}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calc-keys button{aspect-ratio:1/1;width:100%;border-radius:50%;font-size:1.5rem;font-weight:500;display:grid;place-items:center;background:var(--card2);color:var(--tx);border:1px solid var(--line);transition:filter .12s,transform .1s var(--ease);touch-action:manipulation}
+.calc-keys button:active{transform:scale(.94);filter:brightness(1.25)}
+.calc-keys button.fn{background:var(--card);color:var(--tx2)}
+.calc-keys button.op{background:#f59e0b;color:#fff;border-color:transparent;font-size:1.7rem}
+.calc-keys button.eq{background:#f59e0b;color:#fff;border-color:transparent;font-size:1.7rem}
+@media (max-height:700px){.calc{width:min(280px,100%)}.calc-keys{gap:8px}.calc-keys button{font-size:1.3rem}.calc-disp{min-height:84px}.calc-val{font-size:2.8rem}}
+
+/* quick-exit: a small round button that locks the app at once (only when the user turned it on) */
+.qx{position:fixed;z-index:150;right:14px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 18px);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;line-height:1;background:var(--card2);color:var(--tx2);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:.8;transition:opacity .15s,transform .12s var(--ease)}
+.qx:active{opacity:1;transform:scale(.92)}
+@media (min-width:900px){.qx{bottom:22px}}
+
+/* safety card */
+.sf-call{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.sf-num{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:.01em}
+.sf-ct{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sf-ct:last-child{border-bottom:0}
+a.btn{text-decoration:none}
+.sf-msg{white-space:pre-wrap;word-break:break-word;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:.9rem}
+
+/* ============ Say how you feel ============ */
+.sy-ta{min-height:92px;resize:vertical;line-height:1.45}
+.sy-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sy-it{display:flex;align-items:center;gap:8px}
+.sy-it .chip{flex:1 1 auto;min-width:0;min-height:42px;height:auto;padding:8px 14px;border-radius:16px;justify-content:flex-start;text-align:left;line-height:1.3;white-space:normal}
+.sy-x{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--tx3);background:var(--card2);border:1px solid var(--line)}
+.sy-ex{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.sy-ex button{text-align:left;font-size:.86rem;line-height:1.35;padding:10px 12px;border-radius:14px;background:var(--card2);color:var(--tx2);border:1px solid var(--line)}
+.sy-day{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sy-day label.chip{position:relative;cursor:pointer}
+.sy-date{background:transparent;border:0;color:inherit;font:inherit;width:9.5em;min-height:32px}
 </style>
 </head>
 <body>
@@ -543,6 +581,7 @@ ul.plain{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="lock" class="overlay" hidden></div>
 <div id="shield" class="overlay" hidden></div>
+<button id="qx" class="qx" type="button" data-a="lockNow" aria-label="Calculator" hidden></button>
 <noscript><p style="font:16px system-ui;padding:24px">LuminaCycle Pro needs JavaScript to run. Everything stays on your device.</p></noscript>
 <script>(function(){
 'use strict';
@@ -730,7 +769,7 @@ const Locale = {
    01 · CORE — constants, helpers, catalogs, sanitizers, crypto
    (DOM-free so it can be unit-tested in Node)
    ===================================================================== */
-const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.0.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
+const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.1.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
 const DAY = 86400000;
 
 /* ---------- generic helpers ---------- */
@@ -1212,7 +1251,9 @@ function cleanSettings(raw, base) {
   if (raw.bmiScale === 'who' || raw.bmiScale === 'asia') s.bmiScale = raw.bmiScale;
   if (COUNTRIES.includes(raw.cc)) s.cc = raw.cc;
   if (raw.lang === '' || LANGS.includes(raw.lang)) s.lang = raw.lang;
-  ['haptics', 'reduceMotion', 'discreet', 'lumiKeep'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  ['haptics', 'reduceMotion', 'discreet', 'lumiKeep', 'quickExit'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  if (raw.disguise === 'calc' || raw.disguise === 'off') s.disguise = raw.disguise;
+  if (raw.safety && typeof raw.safety === 'object') s.safety = Safe.cleanSafety(raw.safety);
   if (raw.brand && typeof raw.brand === 'object') s.brand = { name: cleanStr(raw.brand.name, 40), tagline: cleanStr(raw.brand.tagline, 80), clinic: cleanStr(raw.brand.clinic, 80) };
   if (raw.reminders && typeof raw.reminders === 'object') {
     const r = raw.reminders, b = s.reminders || {};
@@ -5280,6 +5321,406 @@ const FIG = (() => {
   return { hpg, cycle, steroid, html, ids: Object.keys(MAP), smooth };
 })();
 
+/* ===== 02s-safe.js ===== */
+/* =====================================================================
+   02s · SAFE SPACE (pure: no DOM, no network, no storage)
+   · Calc — a real calculator. When only digits were typed and "=" is pressed it reports them (state.unlock) so the
+            lock screen can test them as a PIN; in every other case "=" simply calculates.
+   · Safe — the decoy profile for the decoy PIN, checks for trusted contacts, call / SMS links, the help message.
+   For women who cannot be open about this app at home. Contacts live only in this browser's settings.
+   ===================================================================== */
+const Calc = (() => {
+  const MAXD = 12, OPS = ['+', '−', '×', '÷'];
+  const KEYS = [['C', '±', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+'], ['⌫', '0', '.', '=']];
+  const init = () => ({ acc: null, op: null, cur: '0', raw: '', pin: false, fresh: true, err: false, unlock: '' });
+  const bad = () => Object.assign(init(), { err: true, cur: 'Error' });
+  const fmt = x => { if (!isFinite(x)) return 'Error'; const s = String(+x.toPrecision(12)); return /e/i.test(s) ? Number(x).toExponential(6).replace(/\.?0+e/, 'e') : s; };
+  const calc = (a, op, b) => op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : op === '÷' ? (b === 0 ? NaN : a / b) : b;
+
+  /* one key press → the next state (the previous state is never changed) */
+  function press(prev, k) {
+    let s = Object.assign({}, prev || init(), { unlock: '' });
+    if (s.err) { if (k === 'C') return init(); s = init(); }
+    if (/^\d$/.test(k)) {
+      if (s.fresh) { s.cur = k; s.raw = k; s.pin = s.op === null && s.acc === null; s.fresh = false; }
+      else if (s.cur.replace(/[-.]/g, '').length < MAXD) { s.cur = s.cur === '0' ? k : s.cur === '-0' ? '-' + k : s.cur + k; s.raw = s.pin ? s.raw + k : ''; }
+      return s;
+    }
+    if (k === 'C') return init();
+    if (k === '.') { if (s.fresh) { s.cur = '0.'; s.fresh = false; } else if (!s.cur.includes('.')) s.cur += '.'; s.pin = false; s.raw = ''; return s; }
+    if (k === '⌫') { if (s.fresh) return s; s.cur = s.cur.slice(0, -1); if (s.cur === '' || s.cur === '-') s.cur = '0'; s.raw = s.pin ? s.raw.slice(0, -1) : ''; return s; }
+    if (k === '±') { if (s.cur !== '0' && s.cur !== '0.') s.cur = s.cur[0] === '-' ? s.cur.slice(1) : '-' + s.cur; s.pin = false; s.raw = ''; return s; }
+    if (k === '%') { const v = parseFloat(s.cur); s.cur = fmt(s.acc !== null && (s.op === '+' || s.op === '−') ? s.acc * v / 100 : v / 100); s.fresh = true; s.pin = false; s.raw = ''; return s; }
+    if (OPS.includes(k)) {
+      const v = parseFloat(s.cur);
+      if (s.acc !== null && s.op && !s.fresh) { const r = calc(s.acc, s.op, v); if (!isFinite(r)) return bad(); s.acc = r; s.cur = fmt(r); }
+      else if (s.acc === null || !s.op) s.acc = v;
+      s.op = k; s.fresh = true; s.pin = false; s.raw = ''; return s;
+    }
+    if (k === '=') {
+      if (s.op === null && s.acc === null && s.pin && s.raw) { const u = s.raw; s.fresh = true; s.pin = false; s.raw = ''; s.unlock = u; return s; }
+      if (s.op !== null && s.acc !== null) { const r = calc(s.acc, s.op, parseFloat(s.cur)); if (!isFinite(r)) return bad(); s.cur = fmt(r); }
+      s.acc = null; s.op = null; s.fresh = true; s.pin = false; s.raw = ''; return s;
+    }
+    return s;
+  }
+  const shown = s => s.err ? 'Error' : (s.cur.length > 14 ? fmt(parseFloat(s.cur)) : s.cur);
+  const trail = s => s.acc !== null && s.op ? fmt(s.acc) + ' ' + s.op : '';
+  return { init, press, shown, trail, KEYS };
+})();
+
+const Safe = (() => {
+  const DEFAULT_MSG = 'I need help. Please call me or come to me as soon as you can.';
+  const phoneClean = s => { const t = String(s == null ? '' : s).trim(); return (t[0] === '+' ? '+' : '') + t.replace(/\D/g, ''); };
+  const phoneOk = s => /^\+?\d{5,15}$/.test(phoneClean(s));
+  const telLink = p => 'tel:' + phoneClean(p);
+  const smsLink = (p, body) => 'sms:' + phoneClean(p) + '?&body=' + encodeURIComponent(body || '');
+  const mapLink = (lat, lon) => isNum(lat) && isNum(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? 'https://maps.google.com/?q=' + lat.toFixed(5) + ',' + lon.toFixed(5) : '';
+  const helpText = (msg, link) => (String(msg || '').trim() || DEFAULT_MSG) + (link ? ' My location: ' + link : '');
+  const cleanContacts = a => (Array.isArray(a) ? a : []).slice(0, 20).map(c => c && typeof c === 'object' ? { n: cleanStr(c.n, 30).trim(), p: phoneClean(cleanStr(c.p, 24)) } : null).filter(c => c && c.n && phoneOk(c.p)).slice(0, 3);
+  const cleanSafety = raw => { const r = raw && typeof raw === 'object' ? raw : {}; return { contacts: cleanContacts(r.contacts), msg: cleanStr(r.msg, 200).trim() }; };
+
+  /* A plain, believable tracker for the decoy PIN: six regular periods, a few everyday symptoms and nothing
+     sensitive (no sex, medicines, tests or conditions). todayN = day number of today; seed makes it repeatable. */
+  function decoyDays(todayN, seed) {
+    let x = (seed >>> 0) || 1; const rnd = () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const cyc = 28 + Math.floor(rnd() * 3), days = {}, starts = [], flow = [3, 4, 3, 2, 1];
+    let st = todayN - (4 + Math.floor(rnd() * 14));
+    for (let i = 0; i < 6; i++) { starts.push(st); st -= cyc + Math.floor(rnd() * 3) - 1; }
+    starts.forEach(s0 => {
+      const len = 4 + Math.floor(rnd() * 2);
+      for (let d = 0; d < len; d++) {
+        if (s0 + d > todayN) break;
+        const o = { flow: flow[d] || 1 };
+        if (d <= 1 && rnd() < 0.7) o.sym = { cramps: 1 + Math.floor(rnd() * 2) };
+        if (d === 0 && rnd() < 0.5) o.moods = ['tired'];
+        days[isoOf(s0 + d)] = o;
+      }
+    });
+    return { days, cycleLen: cyc, periodLen: 5 };
+  }
+  return { DEFAULT_MSG, phoneClean, phoneOk, telLink, smsLink, mapLink, helpText, cleanContacts, cleanSafety, decoyDays };
+})();
+
+/* ===== 02t-sayit.js ===== */
+/* =====================================================================
+   02t · SAY HOW YOU FEEL (pure: no DOM, no network, no storage)
+   Turns one free sentence (English, Hinglish in Roman letters, Hindi or Marathi in Devanagari) into log entries that
+   the person confirms before anything is saved. It only matches words against a fixed word list. It never guesses a
+   diagnosis, never invents values, and says so when a value is only assumed.
+   SayIt.parse(text, {today, dmy, glassMl, bottleMl}) → {date, dateNote, items, negated, unknown, red, notes, n}
+   items: {k:'flow'|'pads'|'sym'|'mood'|'sleep'|'water'|'ex', …, assumed?}      SayIt.apply(day, items) merges them into a day.
+   ===================================================================== */
+const SayIt = (() => {
+  const DEV = '०१२३४५६७८९';
+  /* lower-case, drop apostrophes, and drop the Devanagari dots (anusvara, chandrabindu, nukta) that people spell inconsistently */
+  const norm = s => String(s == null ? '' : s).normalize('NFC').replace(/[\u0901\u0902\u093C]/g, '').replace(/[०-९]/g, c => DEV.indexOf(c)).replace(/['’‘`´]/g, '').toLowerCase();
+  const TOK = /(\d+(?:[.,]\d+)?)|([\p{L}\p{M}]+)|([,;.!?\n:()&+\u2013\u2014\/\-]+)/gu;
+  const set = a => new Set(a.split('|').map(norm));
+  const CONJ = set('and|aur|but|lekin|magar|phir|then|also|plus|ani|aani|और|आणि|पण|लेकिन|मगर|फिर|तसेच|आणखी|तर');
+  const NUMW = Object.create(null);
+  '0 zero|1 one ek एक|2 two do दो दोन|3 three teen तीन|4 four char चार|5 five paanch panch पांच पाच|6 six chhe che छह छे सहा|7 seven saat सात|8 eight aath आठ|9 nine nau नौ नऊ|10 ten das दस दहा|11 eleven|12 twelve|0.5 half aadha adha आधा अर्धा|1.5 dedh डेढ़ डेढ|2.5 dhai ढाई'
+    .split('|').forEach(g => { const p = g.split(' '); p.slice(1).forEach(w => { NUMW[norm(w)] = parseFloat(p[0]); }); });
+  const MONTHS = Object.assign(Object.create(null), { jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12 });
+  const WDAYS = Object.assign(Object.create(null), { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 });
+  const UNIT = Object.create(null);
+  [['h', 'hour|hours|hr|hrs|h|ghanta|ghante|ghantey|घंटा|घंटे|घण्टे|घंटों|तास'], ['m', 'minute|minutes|min|mins|minit|मिनट|मिनिट|मिनिटे|मिनिटं|मिनटों'], ['l', 'l|lt|ltr|litre|litres|liter|liters|लीटर|लिटर'], ['ml', 'ml|millilitre|millilitres'],
+    ['glass', 'glass|glasses|gilas|glas|ग्लास|गिलास|ग्लासेस|पेला'], ['bottle', 'bottle|bottles|botal|बोतल|बाटली|बाटल्या'], ['pad', 'pad|pads|napkin|napkins|tampon|tampons|पैड|पॅड|नैपकिन|नॅपकिन|पैड्स|पॅड्स'],
+    ['day', 'day|days|din|dino|दिन|दिनों|दिवस|दिवसां|दिवसांपूर्वी']].forEach(([u, l]) => set(l).forEach(w => { UNIT[w] = u; }));
+  const AGO = set('ago|pehle|pahle|पहले|पूर्वी|आधी|पूर्व|purvi');
+  const SLEEPW = set('sleep|slept|sleeping|soya|soyi|soyee|neend|nind|नींद|सोई|सोयी|सोया|झोप|झोपले|झोपलो|झोपलेय');
+  const WATERW = set('water|paani|pani|paanee|पानी|पाणी|drank|drink|drinking|piya|piye|piyi|पिया|पिए|पी|प्यायले|प्यायलो|प्यायली|पिलं');
+  const STOP = set('the|and|with|that|this|have|has|had|feel|feeling|felt|feels|been|being|just|some|very|much|many|from|about|really|today|since|morning|evening|night|afternoon|again|still|more|less|only|even|there|here|what|when|where|which|while|will|would|could|should|them|they|their|than|then|also|into|onto|over|after|before|mujhe|mujhko|mera|meri|mere|hai|hain|hoon|hun|raha|rahi|rahe|hua|hui|hue|gaya|gayi|gaye|lag|laga|lagi|lagta|lagti|kuch|bhi|abhi|thi|tha|the|kiya|kiye|liya|mein|aaj|subah|shaam|raat|dopahar|apne|apna|apni|lower|upper|left|right|side|इसके|मुझे|मेरा|मेरी|मेरे|है|हैं|हूं|हूँ|रहा|रही|रहे|हुआ|हुई|गया|गई|गयी|लग|लगा|लगी|कुछ|भी|अभी|था|थी|थे|किया|को|का|की|के|से|मे|पर|आज|सुबह|शाम|रात|मला|माझा|माझी|माझे|आहे|आहेत|होतंय|वाटतंय|वाटत|होत|होते|होती|झाला|झाली|झाले|आज|काल|सकाळी|सध्या|आता|थोडं|असे|तसे|म्हणून|कारण|तुमचे|करत|करतेय|आहोत|आलं|आलो|आली|नंतर|पासून|मध्ये|च्या|ची|चा|चे|ला|ना|ही|मी|मैं|तो|ये|यह|वो|वह|हो|कर|कि|कि');
+
+  /* ---------- word list: [kind, id, 'phrase|phrase', value] — "~" allows up to 3 other words in between, "*" ends a word start, "!" marks a phrase that already carries its own "no" ---------- */
+  const LEX = [];
+  const add = (k, id, str, v) => str.split('|').forEach(p => {
+    p = p.trim(); if (!p) return; let self = false; if (p[0] === '!') { self = true; p = p.slice(1); }
+    const P = norm(p).split(/\s+/).filter(Boolean); if (P.length) LEX.push({ k, id, v, P, self, n: P.filter(x => x !== '~').length });
+  });
+  const SYM_W = {
+    cramps: 'cramp|cramps|cramping|cramped|period pain|periods pain|menstrual pain|menstrual cramps|stomach ~ pain|stomach ~ pains|stomach ~ ache|stomachache|stomach ~ hurts|stomach ~ paining|tummy ~ pain|tummy ~ ache|tummy ~ hurts|pain ~ stomach|pain ~ abdomen|pain ~ belly|pain ~ tummy|belly ~ pain|belly ~ hurts|abdominal ~ pain|abdomen ~ pain|pet ~ dard|pait ~ dard|pet ~ dukh*|aithan|ainthan|marod|मरोड|ऐंठन|पेट ~ दर्द|पेट ~ दुख*|पेट ~ मरोड|पोटात ~ दुख*|पोट ~ दुख*|पोटदुखी|पोटात ~ कळ*|पोटात ~ कळा|पोटात ~ मुरड*|मुरडा|pot ~ dukh*|potat ~ dukh*|potdukhi|potat ~ kal*',
+    head: 'headache|headaches|head ~ ache|head ~ pain|head ~ hurts|head ~ paining|head ~ aching|pain ~ head|sir ~ dard|sar ~ dard|sirdard|sardard|sir ~ dukh*|सिर ~ दर्द|सर ~ दर्द|सिरदर्द|सरदर्द|डोकेदुखी|डोके ~ दुख*|डोकं ~ दुख*|डोक ~ दुख*|doke ~ dukh*|dokedukhi|doka ~ dukh*|dokyat ~ dukh*|डोक्यात ~ दुख*',
+    migraine: 'migraine|migraines|माइग्रेन|मायग्रेन',
+    back: 'backache|back ~ ache|back ~ pain|back ~ hurts|back ~ paining|kamar ~ dard|kamar ~ dukh*|kamardard|कमर ~ दर्द|कमर ~ दुख*|कमरदर्द|पीठ ~ दर्द|पीठ ~ दुख*|पाठदुखी|पाठ ~ दुख*|पाठीत ~ दुख*|कंबर ~ दुख*|कंबरदुखी|kambar ~ dukh*|pith ~ dard|pain ~ back|leg ~ pain|legs ~ pain|leg ~ ache|legs ~ ache|pair ~ dard|pairon ~ dard|पैर ~ दर्द|पैरों ~ दर्द|पाय ~ दुख*|पायात ~ दुख*|taang ~ dard|टांग ~ दर्द|thigh ~ pain|जांघ ~ दर्द',
+    breast: 'pain ~ breast|pain ~ breasts|breast ~ pain|breast ~ pains|breast ~ tender*|breasts ~ hurt*|breast ~ sore|sore ~ breasts|sore ~ breast|tender ~ breasts|breast ~ heavy|breast ~ swollen|breasts ~ swollen|stan ~ dard|स्तन ~ दर्द|स्तनों ~ दर्द|स्तन ~ दुख*|स्तनात ~ दुख*|स्तनांमध्ये ~ दुख*',
+    pelvic: 'ovulation ~ pain|ovulation ~ twinge|ovulation ~ cramps|ovulatory ~ pain',
+    joint: 'joint ~ pain|joints ~ pain|joint ~ ache|joints ~ ache|muscle ~ pain|muscle ~ pains|muscle ~ ache|muscles ~ ache|body ~ ache|body ~ aches|body ~ pain|bodyache|body ~ pains|knee ~ pain|knees ~ pain|badan ~ dard|badan ~ dukh*|jodo ~ dard|jodon ~ dard|जोड़ों ~ दर्द|जोड़ ~ दर्द|बदन ~ दर्द|शरीर ~ दर्द|शरीर ~ दुख*|घुटने ~ दर्द|अंगदुखी|अंग ~ दुख*|सांधे ~ दुख*|सांधेदुखी|गुडघे ~ दुख*',
+    dizzy: 'dizzy|dizziness|giddy|giddiness|light ~ headed|lightheaded|vertigo|chakkar|चक्कर|भोवळ',
+    bloat: 'bloat|bloated|bloating|bloatedness|gassy|gas ~ problem|gas ~ trouble|gas|pet ~ phool*|pet ~ phul*|पेट ~ फूल*|पेट ~ फुल*|पेट ~ फुग*|पोट ~ फुग*|गैस|गॅस',
+    nausea: 'nausea|nauseous|nauseated|queasy|feel ~ sick|feeling ~ sick|felt ~ sick|ji ~ michl*|ji ~ machl*|jee ~ michl*|जी ~ मिचल*|मिचली|मितली|उबकाई|मळमळ|मळमळत*|ulti ~ jaisa|उलटी ~ जैसा|उल्टी ~ जैसा',
+    vomit: 'vomit|vomited|vomiting|vomitting|threw ~ up|throwing ~ up|throw ~ up|puke|puked|ulti|उल्टी|उलटी|उल्टियां|उलट्या|ओकारी|वांती',
+    crave: 'craving|cravings|crave|craved|meetha ~ khane|मीठा ~ खाने|मीठा ~ खाणे|गोड ~ खाय*|गोड ~ खावं*',
+    appetite: '!no ~ appetite|!low ~ appetite|!loss ~ of ~ appetite|!not ~ hungry|!dont ~ feel ~ like ~ eating|!no ~ hunger|!bhook ~ nahi|!bhookh ~ nahi|!भूख ~ नहीं|!भूख ~ कम|!भूक ~ नाही|!भूक ~ कमी|!भूक ~ लागत ~ नाही|!खाने ~ का ~ मन ~ नहीं|!खायची ~ इच्छा ~ नाही|!bhook ~ kam',
+    constip: 'constipation|constipated|kabz|kabj|कब्ज|बद्धकोष्ठता|बद्धकोष्ठ|मलावरोध|!पोट ~ साफ ~ होत ~ नाही|!पेट ~ साफ ~ नहीं',
+    diarr: 'diarrhea|diarrhoea|loose ~ motion|loose ~ motions|loose ~ stool|loose ~ stools|dast|दस्त|लूज ~ मोशन|जुलाब|पातळ ~ संडास',
+    skin: 'acne|pimple|pimples|breakout|breakouts|zits|muhase|मुहासे|पिंपल*|पुरळ',
+    oily: 'oily ~ skin|oily ~ hair|oily ~ face|greasy ~ hair|greasy ~ skin|तेलकट ~ त्वचा|तेलकट ~ केस',
+    hairfall: 'hair ~ fall|hairfall|hair ~ loss|hair ~ shedding|hair ~ falling|baal ~ jhad*|baal ~ gir*|बाल ~ झड*|बाल ~ गिर*|केस ~ गळ*|केसगळती',
+    fatigue: 'tired|tiredness|exhausted|exhaustion|fatigue|fatigued|drained|worn ~ out|no ~ energy|low ~ energy|lethargic|lethargy|sluggish|weak|weakness|thak*|kamzori|kamjori|थक*|कमजोरी|अशक्त*|त्राण|आलस|सुस्ती|सुस्त',
+    sleep: '!cant ~ sleep|!cannot ~ sleep|!couldnt ~ sleep|!could ~ not ~ sleep|!unable ~ to ~ sleep|!not ~ sleeping|!not ~ sleeping ~ well|!didnt ~ sleep|!did ~ not ~ sleep|!sleep ~ badly|!slept ~ badly|!slept ~ poorly|!sleeping ~ badly|!trouble ~ sleeping|!difficulty ~ sleeping|!hard ~ to ~ sleep|insomnia|poor ~ sleep|bad ~ sleep|sleepless|restless ~ night|!neend ~ nahi|!nind ~ nahi|!neend ~ nhi|!नींद ~ नहीं|!नींद ~ कम|अनिद्रा|!झोप ~ येत ~ नाही|!झोप ~ लागत ~ नाही|!झोप ~ लागली ~ नाही|!झोप ~ कमी|!झोप ~ नाही|!jhop ~ nahi|!zop ~ nahi|!soya ~ nahi|!soyi ~ nahi|!सो ~ नहीं ~ पाई|!सो ~ नहीं ~ पाया',
+    vivid: 'vivid ~ dream*|bad ~ dream*|nightmare*|weird ~ dream*|strange ~ dream*|scary ~ dream*|बुरे ~ सपने|डरावने ~ सपने|अजीब ~ सपने|वाईट ~ स्वप्न*',
+    hot: 'hot ~ flash*|hot ~ flush*|sweating|sweats|sweaty|feeling ~ hot|feel ~ hot|felt ~ hot|garmi ~ lag*|गर्मी ~ लग*|गरम ~ वाट*|उकाडा|पसीना|घाम ~ येत*',
+    nightsweat: 'night ~ sweat*|night ~ sweating|raat ~ ko ~ pasina|रात ~ को ~ पसीना|रात्री ~ घाम',
+    chills: 'chills|chilly|shivering|shivers|feeling ~ cold|feel ~ cold|felt ~ cold|kapkapi|कंपकंपी|कांप*|थंडी ~ वाज*|ठंड ~ लग*|thand ~ lag*|thandi ~ vaj*',
+    cold: 'always ~ cold|always ~ feeling ~ cold|hamesha ~ thand*|हमेशा ~ ठंड*|नेहमी ~ थंडी',
+    mood: 'mood ~ swing*|moody|mood ~ kharab|mood ~ off|mood ~ bad|मूड ~ स्विंग*|मूड ~ खराब|मूड ~ ऑफ|मूड ~ बदल*|मूड ~ बिघड*|mood ~ bigad*|mood ~ badal*',
+    irritable: 'irritable|irritated|irritation|irritability|annoyed|annoying|short ~ tempered|cranky|snappy|chidchid*|चिडचिड*|चिढ*|झल्ल*',
+    anxious: 'anxious|anxiety|nervous|nervousness|worried|worry|worries|worrying|overthinking|over ~ thinking|ghabrahat|ghabra*|घबराहट|घबरा*|घबराट|बेचैन*|चिंता|चिन्ता|चिंतित|काळजी|काळजीत|अस्वस्थ*|bechain*|chinta|kalji|uneasy|restless|घाबर*',
+    restless: 'restless ~ leg*|restless ~ legs|पैरों ~ में ~ बेचैनी',
+    panic: 'panic|panicking|panic ~ attack|dread|scared|afraid|frightened|terrified|dar ~ lag*|डर ~ लग*|भीती',
+    sad: 'sad|sadness|unhappy|feeling ~ low|feel ~ low|felt ~ low|low ~ mood|mood ~ low|feeling ~ down|feel ~ down|felt ~ down|depressed|depression|hopeless|crying|cried|teary|tearful|cry|tears|rona ~ aa*|udaas|udas|udasi|उदास|उदासी|निराश*|नैराश्य|दुखी|दुःखी|रोना ~ आ*|रोने ~ का ~ मन|रडू ~ येत*|रडावं*|dukhi|radu ~ yet*',
+    foggy: 'brain ~ fog|foggy|fogginess|!cant ~ concentrate|!cant ~ focus|!unable ~ to ~ concentrate|!difficulty ~ concentrating|!trouble ~ concentrating|forgetful|!ध्यान ~ नहीं ~ लग*|!concentration ~ nahi|!dhyan ~ nahi|!लक्ष ~ लागत ~ नाही',
+    discharge: 'discharge|white ~ discharge|yellow ~ discharge|vaginal ~ discharge|safed ~ pani|safed ~ paani|white ~ water|leucorrhoea|leucorrhea|सफेद ~ पानी|सफ़ेद ~ पानी|डिस्चार्ज|पांढरे ~ पाणी|पांढरा ~ स्राव|पांढरं ~ पाणी|स्राव',
+    itchvag: 'vaginal ~ itch*|itching ~ down ~ there|private ~ part ~ itch*|intimate ~ itch*|योनि ~ खुजली|योनी ~ खुजली|योनी ~ खाज',
+    uti: 'burning ~ urine|burning ~ pee|burning ~ urinat*|burning ~ while ~ peeing|painful ~ urination|pain ~ while ~ peeing|pain ~ while ~ urinating|urine ~ burning|pee ~ burning|peshab ~ jalan|पेशाब ~ जलन|लघवी ~ जळजळ|लघवीला ~ जळजळ|लघवीत ~ जळजळ|mutra ~ jalan',
+    freqpee: 'frequent ~ urination|urinating ~ frequently|peeing ~ often|peeing ~ a ~ lot|pee ~ a ~ lot|baar ~ baar ~ peshab|बार ~ बार ~ पेशाब|वारंवार ~ लघवी|सतत ~ लघवी',
+    leak: 'urine ~ leak*|leaking ~ urine|bladder ~ leak*|wet ~ myself|पेशाब ~ निकल*|लघवी ~ गळ*',
+    fever: 'fever|feverish|high ~ temperature|bukhar|bukhaar|बुखार|ताप|तापलो|तापली',
+    chestpain: 'chest ~ pain|chest ~ pains|chest ~ tightness|chest ~ hurts|pain ~ chest|tightness ~ in ~ chest|seene ~ dard|seene ~ me ~ dard|सीने ~ दर्द|सीने ~ जकड़न|छाती ~ दर्द|छाती ~ दुख*|छातीत ~ दुख*|छातीत ~ वेदना|chhati ~ dard|chaati ~ dard|chhatit ~ dukh*',
+    faint: 'faint|fainted|fainting|passed ~ out|blacked ~ out|collapsed|behosh|बेहोश*|बेशुद्ध*|बेहोशी',
+    lump: 'breast ~ lump|lump ~ in ~ breast|lump ~ in ~ my ~ breast|lump ~ on ~ breast|lump ~ in ~ my ~ breasts|stan ~ me ~ ganth|स्तन ~ गांठ|स्तन ~ गाँठ|स्तनात ~ गाठ|स्तनामध्ये ~ गाठ',
+    vision: 'blurred ~ vision|blurry ~ vision|blur ~ vision|vision ~ blurred|vision ~ blurry|flashing ~ lights|flashing ~ spots|seeing ~ spots|seeing ~ stars|double ~ vision|धुंधला ~ दिख*|धुंधली ~ नजर|नजर ~ धुंधली|धूसर ~ दिसत*|डोळ्यांसमोर ~ अंधारी|डोळ्यासमोर ~ अंधारी',
+    swelling: 'swelling|swollen ~ feet|swollen ~ hands|swollen ~ face|swollen ~ legs|feet ~ swelling|legs ~ swelling|सूजन',
+    palpit: 'palpitation|palpitations|racing ~ heart|heart ~ racing|heart ~ pounding|heart ~ beating ~ fast|heart ~ fluttering|dhadkan|धड़कन|धडधड*|दिल ~ तेज',
+    breathless: 'breathless|breathlessness|short ~ of ~ breath|shortness ~ of ~ breath|difficulty ~ breathing|trouble ~ breathing|cant ~ breathe|saans ~ phool*|सांस ~ फूल*|दम ~ लाग*|धाप ~ लाग*|दम ~ फूल*',
+    thirst: 'excess ~ thirst|extreme ~ thirst|too ~ much ~ thirst|always ~ thirsty|very ~ thirsty|बहुत ~ प्यास|ज्यादा ~ प्यास|खूप ~ तहान|जास्त ~ तहान',
+    legcramp: 'leg ~ cramp*|legs ~ cramp*|calf ~ cramp*|पैरों ~ में ~ ऐंठन|पायात ~ गोळे',
+    heartburn: 'heartburn|acid ~ reflux|acidity|reflux|sour ~ burps|सीने ~ जलन|छातीत ~ जळजळ|एसिडिटी|ऍसिडिटी|अॅसिडिटी|खट्टी ~ डकार|आंबट ~ ढेकर|पित्त',
+    itch: 'itching ~ all ~ over|whole ~ body ~ itch*|body ~ itch*',
+    braxton: 'braxton|practice ~ contractions|false ~ labour|false ~ labor|false ~ contractions',
+    reducedmove: 'baby ~ moving ~ less|baby ~ not ~ moving|reduced ~ movement*|less ~ fetal ~ movement*|!बच्चा ~ कम ~ हिल*|!बाळ ~ कमी ~ हलत*|!बाळ ~ हलत ~ नाही',
+    leakfluid: 'water ~ broke|waters ~ broke|fluid ~ leaking|leaking ~ fluid',
+    nipple: 'sore ~ nipples|nipple ~ pain|cracked ~ nipples'
+  };
+  const MOOD_W = {
+    happy: 'happy|good ~ mood|great ~ mood|joyful|cheerful|excited|khush|khushi|खुश|खुशी|आनंदी|आनंद|मजेत|मस्त',
+    calm: 'calm|relaxed|peaceful|at ~ peace|shant|shaant|शांत|निवांत|relax|रिलैक्स',
+    confident: 'confident|confidence|आत्मविश्वास*',
+    loving: 'loving|affectionate|romantic',
+    hopeful: 'hopeful|optimistic|आशावादी',
+    grateful: 'grateful|thankful|blessed|आभारी|कृतज्ञ',
+    motivated: 'motivated|driven|productive|उत्साही|प्रेरित',
+    focused: 'focused|focussed',
+    energetic: 'energetic|full ~ of ~ energy|energized|energised|high ~ energy|फुर्तीला|फुर्तीली|ऊर्जावान|उत्साह',
+    cozy: 'cozy|cosy|comfy',
+    sensitive: 'sensitive|emotional|touchy|oversensitive|इमोशनल|भावुक|संवेदनशील',
+    stressed: 'stressed|stress|tension|tensed|टेंशन|तनाव|स्ट्रेस|स्ट्रेस्ड|ताण',
+    lonely: 'lonely|alone|akela|akeli|अकेली|अकेला|एकटी|एकटेपणा|एकाकी',
+    angry: 'angry|anger|furious|gussa|gusse|गुस्सा|गुस्से|क्रोध|राग',
+    overwhelmed: 'overwhelmed'
+  };
+  Object.keys(SYM_W).forEach(id => add('sym', id, SYM_W[id]));
+  Object.keys(MOOD_W).forEach(id => add('mood', id, MOOD_W[id]));
+  add('flow', 'f5', 'very ~ heavy ~ flow|very ~ heavy ~ bleeding|flooding|soaking ~ through|soaked ~ through|pad ~ soaked', 5);
+  add('flow', 'f4', 'bleeding ~ heavy|flow ~ heavy|bleeding ~ zyada|bleeding ~ jyada|bleeding ~ bahut|flow ~ bahut|flow ~ zyada|ब्लीडिंग ~ ज्यादा|ब्लीडिंग ~ बहुत|ब्लीडिंग ~ खूप|ब्लीडिंग ~ जास्त|रक्तस्त्राव ~ जास्त|रक्तस्त्राव ~ खूप|रक्तस्त्राव ~ ज्यादा|फ्लो ~ ज्यादा|फ्लो ~ जास्त|heavy ~ flow|heavy ~ bleeding|heavy ~ period|heavy ~ periods|bahut ~ bleeding|zyada ~ bleeding|jyada ~ bleeding|bahut ~ zyada ~ bleeding|bahut ~ flow|zyada ~ flow|jyada ~ flow|ज्यादा ~ ब्लीडिंग|ज्यादा ~ फ्लो|बहुत ~ ब्लीडिंग|बहुत ~ फ्लो|ज्यादा ~ रक्तस्त्राव|बहुत ~ रक्तस्त्राव|खूप ~ ब्लीडिंग|खूप ~ रक्तस्त्राव|खूप ~ रक्तस्राव|जास्त ~ ब्लीडिंग|जास्त ~ रक्तस्त्राव|जास्त ~ फ्लो', 4);
+  add('flow', 'f3', 'medium ~ flow|normal ~ flow|moderate ~ flow|medium ~ bleeding|normal ~ bleeding|regular ~ flow|सामान्य ~ ब्लीडिंग|सामान्य ~ फ्लो|नॉर्मल ~ फ्लो|मीडियम ~ फ्लो|मध्यम ~ ब्लीडिंग', 3);
+  add('flow', 'f2', 'bleeding ~ light|bleeding ~ kam|flow ~ light|flow ~ kam|ब्लीडिंग ~ कम|ब्लीडिंग ~ हल्की|फ्लो ~ कम|light ~ flow|light ~ bleeding|light ~ period|low ~ flow|less ~ bleeding|kam ~ bleeding|kam ~ flow|halka ~ flow|halki ~ bleeding|हल्की ~ ब्लीडिंग|हल्का ~ फ्लो|कम ~ ब्लीडिंग|कम ~ फ्लो|हलका ~ फ्लो|हलकी ~ ब्लीडिंग|थोडी ~ ब्लीडिंग|thodi ~ bleeding|thoda ~ flow|कमी ~ ब्लीडिंग', 2);
+  add('flow', 'f1', 'spotting|spotted|light ~ spotting|thoda ~ daag|daag|हल्का ~ दाग|दाग|डाग|स्पॉटिंग|स्पॉटींग', 1);
+  add('start', 'start', 'period ~ started|periods ~ started|period ~ start|period ~ began|period ~ begin|got ~ my ~ period|got ~ period|period ~ came|periods ~ came|period ~ aaya|period ~ aa ~ gaya|period ~ aa ~ gayi|periods ~ aa ~ gaye|periods ~ aaye|period ~ shuru|periods ~ shuru|period ~ today|periods ~ today|on ~ my ~ period|on ~ period|having ~ my ~ period|period ~ chalu|period ~ chal ~ raha|mc ~ start|mc ~ started|mc ~ shuru|mc ~ aa ~ gaya|mc ~ aaya|dates ~ aa ~ gayi|mahwari ~ shuru|mahawari ~ shuru|mahavari ~ shuru|माहवारी ~ शुरू|मासिक ~ धर्म ~ शुरू|पीरियड ~ शुरू|पीरियड्स ~ शुरू|पीरियड ~ आ ~ गया|पीरियड्स ~ आ ~ गए|पीरियड ~ आया|पीरियड ~ चालू|पीरियड ~ चल ~ रहा|पाळी ~ आली|पाळी ~ सुरू|पाळी ~ सुरु|पाळी ~ चालू|मासिक ~ पाळी ~ आली|मासिक ~ पाळी ~ सुरू|पीरियड्स ~ आले|पीरियड ~ सुरू|bleeding ~ started|bleeding ~ shuru|ब्लीडिंग ~ शुरू|ब्लीडिंग ~ सुरू|paali ~ aali|pali ~ aali|pali ~ suru|paali ~ suru');
+  [['yest', 'yesterday|yday|kal|कल|काल|बीते ~ कल'], ['two', 'day ~ before ~ yesterday|parso|parson|परसों|परसो|परवा'], ['today', 'today|aaj|आज|आजच|this ~ morning'], ['ign', 'kal ~ raat|kal ~ rat|कल ~ रात|काल ~ रात्री|last ~ night|last ~ evening|रात ~ को']].forEach(([id, s]) => add('date', id, s));
+  add('ex', 'walk', 'walk|walked|walking|walks|morning ~ walk|evening ~ walk|टहल*|सैर|sair|tahal*|चालायला|चालणे|चालले', 0);
+  add('ex', 'run', 'run|ran|running|jog|jogging|daud|दौड*|धावले|धावणे|धावायला', 0);
+  add('ex', 'yoga', 'yoga|योग|योगा|योगासन*|pranayam|प्राणायाम|surya ~ namaskar|सूर्यनमस्कार', 0);
+  add('ex', 'gym', 'gym|workout|work ~ out|weights|weight ~ training|strength|जिम|वर्कआउट', 0);
+  add('ex', 'cycle', 'cycling|cycled|biking|साइकलिंग|सायकलिंग|सायकल ~ चालवली', 0);
+  add('ex', 'swim', 'swim|swam|swimming|तैर*|तैराकी|पोहणे|पोहायला|पोहले', 0);
+  add('ex', 'dance', 'dance|danced|dancing|zumba|नाच*|नृत्य|डान्स|झुम्बा', 0);
+  add('ex', 'sport', 'badminton|tennis|cricket|football|volleyball|basketball|kabaddi|kho ~ kho|कबड्डी|क्रिकेट|बॅडमिंटन|बैडमिंटन|खो ~ खो', 0);
+  add('ex', 'other', 'exercise|exercised|vyayam|व्यायाम|stretching|pilates|aerobics|एरोबिक्स', 0);
+  add('int', 'int', 'severe|severely|very ~ bad|terrible|unbearable|extreme|extremely|intense|awful|horrible|worst|excruciating|agonizing|agonising|really ~ bad|a ~ lot|too ~ much|bahut|bohot|bohat|bhot|bahot|behad|zyada|jyada|jada|tez|tej|tivra|बहुत|बहोत|बेहद|ज्यादा|जादा|तेज|तीव्र|असह्य|भयानक|भयंकर|जबरदस्त|खूप|खुप|जास्त|प्रचंड|अतिशय|khup|khoop|jaast|jast', 3);
+  add('int', 'int', 'moderate|moderately|quite|fairly|pretty ~ bad|kaafi|kafi|kaphi|काफी|मध्यम|बऱ्यापैकी', 2);
+  add('int', 'int', 'mild|mildly|slight|slightly|little|a ~ little|a ~ bit|bit|light|lightly|minor|thoda ~ sa|thodi ~ si|thoda ~ bahut|thoda|thodi|thora|thori|halka|halki|हल्का|हल्की|हलका|हलकी|थोडा|थोडी|थोडा ~ सा|थोडेसे|थोडासा|थोडे|किंचित|जरा|जरासा|थोड्या', 1);
+  add('neg', 'fwd', 'no|not|never|without|dont|doesnt|didnt|isnt|arent|wasnt|werent|cant|cannot|wont|havent|hasnt|hadnt|none|nothing|nil|zero');
+  add('neg', 'back', 'nahi|nahin|nahee|nhi|नहीं|नही|नाही|नाहीत|नहि|nahiye');
+  add('imp', 'imp', 'better|improved|improving|gone|vanished|relief|relieved|settled|resolved|theek|thik|ठीक|कम ~ हो|कम ~ झाल*|बरं|बरे|बरा|गेला|गेली|राहत|सुधार');
+
+  const PERIODW = set('period|periods|पीरियड|पीरियड्स|पाळी|mc|माहवारी|paali|pali');
+  const ENDW = set('ended|end|over|finished|stopped|done|khatam|band|बंद|संपली|संपले|खत्म|समाप्त');
+  const PAINW = set('pain|pains|ache|aches|painful|hurts|hurt|dard|दर्द|दुखतंय|दुखत|वेदना|dukhtay|dukhta');
+  const RED = new Set(['fever', 'chestpain', 'faint', 'lump', 'vision', 'reducedmove', 'leakfluid']);
+
+  /* does the phrase P match the tokens T starting at i? → list of the token positions it used, or null */
+  const wordEq = (w, q) => q.endsWith('*') ? w.startsWith(q.slice(0, -1)) : w === q;
+  function matchAt(T, i, P, p, out) {
+    if (p === P.length) return out;
+    if (P[p] === '~') {
+      for (let g = 0; g <= 3; g++) {
+        let okGap = true; for (let k = 0; k < g; k++) if (!T[i + k] || T[i + k].c !== (T[out.length ? out[0] : i].c)) { okGap = false; break; }
+        if (!okGap) break;
+        const r = matchAt(T, i + g, P, p + 1, out); if (r) return r;
+      }
+      return null;
+    }
+    const t = T[i]; if (!t || t.num || !wordEq(t.w, P[p])) return null;
+    if (out.length && t.c !== T[out[0]].c) return null;
+    return matchAt(T, i + 1, P, p + 1, out.concat(i));
+  }
+
+  /* ---------- dates ---------- */
+  const shift = (today, n) => isoOf(dnOf(today) - n);
+  function dateOf(s, T, spans, today, dmy) {
+    const found = [];
+    // dd/mm or dd/mm/yyyy
+    s = s.replace(/(^|[^\d])(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?!\d)/g, (m, lead, a, b, y) => {
+      let d = +a, mo = +b; if (!dmy) { d = +b; mo = +a; }
+      let yy = y ? (+y < 100 ? 2000 + +y : +y) : +today.slice(0, 4);
+      const iso = yy + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && validISO(iso)) { if (!y && dnOf(iso) - dnOf(today) > 45) { const iso2 = (yy - 1) + iso.slice(4); if (validISO(iso2)) { found.push({ iso: iso2, why: 'last year' }); return lead + ' '; } } found.push({ iso, why: '' }); }
+      return lead + ' ';
+    });
+    spans.forEach(sp => { if (sp.e.k === 'date' && sp.e.id !== 'ign' && sp.e.id !== 'today') found.push({ iso: shift(today, sp.e.id === 'yest' ? 1 : 2), why: sp.e.id }); });
+    T.forEach((t, i) => {
+      if (t.num && t.v >= 1 && t.v <= 60 && T[i + 1] && UNIT[T[i + 1].w] === 'day' && T[i + 2] && AGO.has(T[i + 2].w)) found.push({ iso: shift(today, t.v), why: 'ago', at: [i, i + 1, i + 2] });
+      else if (t.num && t.v >= 1 && t.v <= 60 && T[i + 1] && UNIT[T[i + 1].w] === 'day' && T[i + 2] && T[i + 2].c === t.c && T[i + 3] && AGO.has(T[i + 3].w)) found.push({ iso: shift(today, t.v), why: 'ago', at: [i, i + 1, i + 2, i + 3] });
+      if (!t.num && MONTHS[t.w] != null) {
+        let d = null, at = [i];
+        if (T[i - 1] && T[i - 1].num && T[i - 1].v >= 1 && T[i - 1].v <= 31) { d = T[i - 1].v; at = [i - 1, i]; }
+        else if (T[i - 2] && T[i - 2].num && /^(th|st|nd|rd)$/.test(T[i - 1].w) && T[i - 2].v >= 1 && T[i - 2].v <= 31) { d = T[i - 2].v; at = [i - 2, i - 1, i]; }
+        else if (T[i + 1] && T[i + 1].num && T[i + 1].v >= 1 && T[i + 1].v <= 31) { d = T[i + 1].v; at = [i, i + 1]; }
+        if (d != null) { let yy = +today.slice(0, 4), iso = yy + '-' + String(MONTHS[t.w]).padStart(2, '0') + '-' + String(d).padStart(2, '0'); if (validISO(iso) && dnOf(iso) - dnOf(today) > 45) iso = (yy - 1) + iso.slice(4); if (validISO(iso)) found.push({ iso, why: 'date', at }); }
+      }
+      if (!t.num && WDAYS[t.w] != null) { const wd = WDAYS[t.w], cur = wdOf(dnOf(today)); found.push({ iso: shift(today, (cur - wd + 7) % 7), why: 'weekday', at: [i] }); }
+    });
+    return found;
+  }
+
+  /* ---------- the parser ---------- */
+  function parse(text, ctx) {
+    ctx = ctx || {};
+    const today = validISO(ctx.today) ? ctx.today : localToday(), dmy = ctx.dmy !== false;
+    const out = { date: today, dateNote: '', items: [], negated: [], unknown: [], red: [], notes: [], n: 0 };
+    const s = String(text == null ? '' : text).normalize('NFC').replace(/[०-९]/g, c => DEV.indexOf(c)).replace(/['’‘`´]/g, '').toLowerCase().slice(0, 600); if (!s.trim()) return out;
+    const dd = []; let clause = 0;
+    const T = [];
+    const s2 = s.replace(/(^|\s)-\d+(?:[.,]\d+)?/g, '$1 ').replace(/(^|[^\d])(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?!\d)/g, (m, lead) => { dd.push(m); return lead + ' '; });
+    s2.replace(TOK, (m, num, word) => {
+      if (num) T.push({ w: num, r: num, v: parseFloat(num.replace(',', '.')), c: clause, num: true });
+      else if (word) { const w = word.replace(/[\u0901\u0902\u093C]/g, ''); if (CONJ.has(w)) clause++; else T.push({ w, r: word, v: NUMW[w] != null ? NUMW[w] : null, c: clause }); }
+      else clause++;
+      return m;
+    });
+    if (!T.length && !dd.length) return out;
+
+    /* 1. every phrase that matches, longest first, no word used twice */
+    const all = [];
+    for (let i = 0; i < T.length; i++) for (const e of LEX) { const m = matchAt(T, i, e.P, 0, []); if (m) all.push({ ix: m, e, a: m[0], z: m[m.length - 1], size: m.length }); }
+    all.sort((x, y) => y.size - x.size || x.a - y.a);
+    const own = new Array(T.length).fill(null), spans = [];
+    all.forEach(sp => { if (sp.ix.every(k => own[k] === null)) { sp.ix.forEach(k => { own[k] = sp; }); spans.push(sp); } });
+    const covered = new Set(); spans.forEach(sp => { for (let k = sp.a; k <= sp.z; k++) covered.add(k); });
+
+    /* 2. date (one day per message) */
+    const days = dateOf(s, T, spans, today, dmy);
+    if (days.length) {
+      const d0 = days[0]; days.forEach(d => (d.at || []).forEach(k => covered.add(k)));
+      const uniq = [...new Set(days.map(d => d.iso))];
+      if (dnOf(d0.iso) > dnOf(today)) { out.dateNote = 'That date is in the future, so today is used.'; }
+      else { out.date = d0.iso; if (uniq.length > 1) out.notes.push('I can log one day at a time. I used the first date you mentioned; type the rest again for another day.'); }
+    }
+
+    /* 3. which words are negated, improved or intensified */
+    const near = (sp, kinds, before, after) => {
+      const hits = [];
+      for (let k = sp.a - before; k <= sp.z + after; k++) { if (k < 0 || k >= T.length || sp.ix.includes(k)) continue; if (T[k].c !== T[sp.a].c) continue; const o = own[k]; if (o && kinds.includes(o.e.k)) hits.push({ k, o, d: k < sp.a ? sp.a - k : k - sp.z, pre: k < sp.a }); }
+      return hits;
+    };
+    const absent = sp => {
+      if (sp.e.self) return false;
+      const taken = new Set(); let imp = false;
+      near(sp, ['imp'], 3, 3).forEach(h => {
+        const ng = []; for (let k = h.o.a - 2; k <= h.o.z + 2; k++) { const o = own[k]; if (o && o.e.k === 'neg' && T[k].c === T[h.o.a].c && ((o.e.id === 'fwd' && k < h.o.a) || (o.e.id === 'back' && k > h.o.z))) ng.push(o); }
+        if (ng.length) ng.forEach(o => taken.add(o)); else imp = true;
+      });
+      const neg = near(sp, ['neg'], 3, 3).some(h => !taken.has(h.o) && ((h.o.e.id === 'fwd' && h.pre) || (h.o.e.id === 'back' && !h.pre)));
+      return (neg ? 1 : 0) + (imp ? 1 : 0) === 1;
+    };
+    const level = sp => { const h = near(sp, ['int'], 3, 3).sort((x, y) => x.d - y.d || (y.pre ? 1 : 0) - (x.pre ? 1 : 0))[0]; return h ? { v: h.o.e.v, assumed: false } : { v: 2, assumed: true }; };
+    const lab = (k, id) => k === 'sym' ? SYM[id].l : MOOD[id].l;
+
+    const syms = {}, moods = [];
+    spans.forEach(sp => {
+      if (sp.e.k === 'sym') {
+        if (absent(sp)) { out.negated.push({ k: 'sym', id: sp.e.id, l: lab('sym', sp.e.id) }); return; }
+        const L = level(sp), cur = syms[sp.e.id];
+        if (!cur || L.v > cur.sev) syms[sp.e.id] = { k: 'sym', id: sp.e.id, sev: L.v, assumed: L.assumed, red: RED.has(sp.e.id) };
+      } else if (sp.e.k === 'mood') {
+        if (absent(sp)) { out.negated.push({ k: 'mood', id: sp.e.id, l: lab('mood', sp.e.id) }); return; }
+        if (!moods.includes(sp.e.id)) moods.push(sp.e.id);
+      }
+    });
+
+    /* 4. period flow */
+    let flow = null, flowNeg = false;
+    spans.filter(sp => sp.e.k === 'flow').forEach(sp => { if (absent(sp)) flowNeg = true; else if (!flow || sp.e.v > flow.v) flow = { k: 'flow', v: sp.e.v, assumed: false }; });
+    if (!flow) spans.filter(sp => sp.e.k === 'start').forEach(sp => { if (absent(sp)) flowNeg = true; else flow = { k: 'flow', v: 3, assumed: true }; });
+    if (!flow && flowNeg) out.negated.push({ k: 'flow', id: 'flow', l: 'Bleeding' });
+
+    /* 5. numbers with a unit next to them: sleep, water, exercise, pads */
+    const q = [];
+    T.forEach((t, i) => {
+      if (t.v == null || own[i]) return;
+      let j = i + 1; if (T[j] && !T[j].num && /^(an|a|of)$/.test(T[j].w) && T[j].c === t.c) j++;
+      const u = T[j] && T[j].c === t.c && !T[j].num && own[j] === null ? UNIT[T[j].w] : null;
+      q.push({ i, j, v: t.v, u: u || '' });
+    });
+    const nearW = (i, W, r) => { for (let k = i - r; k <= i + r; k++) if (k >= 0 && k < T.length && T[k].c === T[i].c && !T[k].num && W.has(T[k].w) && own[k] === null) return k; return -1; };
+    let sleep = null, water = 0, pads = null; const exMin = [];
+    q.forEach(x => {
+      const used = () => { covered.add(x.i); if (x.u) covered.add(x.j); };
+      if (x.u === 'h' && x.v > 0 && x.v <= 24) { const k = nearW(x.i, SLEEPW, 4); if (k >= 0 && sleep == null) { sleep = x.v; used(); covered.add(k); } else exMin.push({ i: x.i, m: x.v * 60, used }); }
+      else if (x.u === 'm' && x.v > 0 && x.v <= 720) exMin.push({ i: x.i, m: x.v, used });
+      else if (x.u === 'glass' || x.u === 'bottle' || x.u === 'l' || x.u === 'ml') {
+        const k = nearW(x.i, WATERW, 4);
+        if (k >= 0) { const ml = x.u === 'glass' ? x.v * (ctx.glassMl || 250) : x.u === 'bottle' ? x.v * (ctx.bottleMl || 500) : x.u === 'l' ? x.v * 1000 : x.v; if (ml > 0 && ml <= 10000) { water += ml; used(); covered.add(k); } }
+      }
+      else if (x.u === 'pad' && x.v >= 1 && x.v <= 40 && pads == null) { pads = Math.round(x.v); used(); }
+      else if (!x.u && x.v >= 1 && x.v <= 14) { const k = nearW(x.i, SLEEPW, 1); if (k >= 0 && k < x.i && sleep == null && /^(slept|soya|soyi|soyee|सोई|सोयी|सोया|झोपले|झोपलो)$/.test(T[k].w)) { sleep = x.v; used(); covered.add(k); } }
+    });
+    const ex = spans.filter(sp => sp.e.k === 'ex' && !absent(sp));
+    let exItem = null;
+    if (ex.length) {
+      const sp = ex[0], pick = exMin.map(m => ({ m, d: Math.abs(m.i - sp.a) })).filter(x => x.d <= 5 && T[x.m.i].c === T[sp.a].c).sort((a, b) => a.d - b.d)[0];
+      exItem = { k: 'ex', type: sp.e.id, min: pick ? Math.round(pick.m.m) : 0 }; if (pick) pick.m.used();
+      if (new Set(ex.map(x => x.e.id)).size > 1) out.notes.push('I can save one kind of exercise per day, so I kept ' + sp.e.id + '.');
+    }
+
+    /* 6. put it together, most important first */
+    if (flow) out.items.push(flow);
+    if (pads != null) out.items.push({ k: 'pads', v: pads });
+    Object.keys(syms).map(k => syms[k]).sort((a, b) => b.sev - a.sev).forEach(x => { out.items.push(x); if (x.red) out.red.push(x.id); });
+    moods.forEach(id => out.items.push({ k: 'mood', id }));
+    if (sleep != null) out.items.push({ k: 'sleep', v: sleep });
+    if (water > 0) out.items.push({ k: 'water', ml: Math.round(water) });
+    if (exItem) out.items.push(exItem);
+    if (T.some((t, i) => PERIODW.has(t.w) && T.slice(Math.max(0, i - 4), i + 5).some(x => x.c === t.c && ENDW.has(x.w)))) out.notes.push('A period ends on the last day you log bleeding, so there is nothing to save for “period ended”.');
+    if (!out.items.length && T.some((t, i) => PAINW.has(t.w) && !own[i])) out.hint = 'pain';
+    out.n = out.items.length;
+
+    /* 7. words that were not understood (long ones only, so small filler words never show) */
+    const seen = new Set(), shown = [];
+    T.forEach((t, i) => { if (t.num || own[i] || covered.has(i) || t.w.length < 4 || STOP.has(t.w) || UNIT[t.w] || AGO.has(t.w) || SLEEPW.has(t.w) || WATERW.has(t.w) || NUMW[t.w] != null || MONTHS[t.w] != null || WDAYS[t.w] != null || seen.has(t.w)) return; seen.add(t.w); shown.push(t.r); });
+    out.unknown = shown.slice(0, 4);
+    return out;
+  }
+
+  /* merge the confirmed items into one day (the caller passes the day object that Store.setDay gives it) */
+  function apply(d, items) {
+    (items || []).forEach(it => {
+      if (it.k === 'flow') { if (!(it.assumed && d.flow > 0)) d.flow = it.v; }
+      else if (it.k === 'pads') d.pads = it.v;
+      else if (it.k === 'sym') { d.sym = Object.assign({}, d.sym); d.sym[it.id] = it.sev; }
+      else if (it.k === 'mood') { const m = new Set(d.moods || []); m.add(it.id); d.moods = [...m]; }
+      else if (it.k === 'sleep') d.sleepH = it.v;
+      else if (it.k === 'water') d.waterMl = Math.min(10000, (d.waterMl || 0) + it.ml);
+      else if (it.k === 'ex') { d.exType = it.type; if (it.min) d.exMin = it.min; }
+    });
+    return d;
+  }
+  const lexIds = () => ({ sym: Object.keys(SYM_W), mood: Object.keys(MOOD_W) });
+  return { parse, apply, norm, lexIds, _lex: () => LEX, EXAMPLES: ['bahut cramps aur thoda headache, slept 5 hours, period started', 'tired and irritable, drank 3 glasses of water, walked 20 minutes', 'पेट दर्द और थकान, नींद नहीं आई', 'मला खूप थकवा आहे आणि डोकेदुखी', 'yesterday heavy bleeding, 3 pads, cramps severe'] };
+})();
+
 /* ===== 03-io.js ===== */
 /* =====================================================================
    03 · IO — backup packages, validated import, merge, CSV, ICS, report
@@ -5550,7 +5991,7 @@ table{border-collapse:collapse;width:100%;font-size:9.6pt;margin:6px 0}th{backgr
     add('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
   }
   function icsEvents(model, st, goal, today) {
-    const R = st.reminders || {}, disc = st.discreet, ev = [];
+    const R = st.reminders || {}, disc = !!(st.discreet || st.disguise === 'calc'), ev = [];
     const T = (a, b) => disc ? '🗓️ Reminder' : a + b;
     model.blocks.filter(b => b.predicted && b.k <= 6).forEach(b => {
       if (b.s >= today) ev.push({ uid: 'p' + b.s, s: b.s, e: b.s + b.pLen, title: T('🩸 Period expected', ' (estimate)'), desc: disc ? '' : 'Predicted by LuminaCycle Pro from your logged cycles. Estimates only.', lead: R.period && R.period.on ? R.period.lead : null });
@@ -5675,8 +6116,9 @@ ${topSym.length ? `<table><tr><th>Symptom</th><th>Days logged</th><th>% of logge
 const Store = (() => {
   const SNAP_KEY = 'lc_snapshots_v1';
   const mem = {};
-  const status = { persistent: true, quota: false, savedAt: 0, error: '', vault: false };
+  const status = { persistent: true, quota: false, savedAt: 0, error: '', vault: false, decoy: false };
   let DB = null, vault = null, vaultPkg = null, saveT = null, saving = Promise.resolve(), modelCache = null, erased = false;
+  let KEY = APP.key, SNAPK = SNAP_KEY;      /* where this session reads/writes; the decoy PIN switches both to separate keys */
   const listeners = [], hist = [];
 
   /* ---- safe storage ---- */
@@ -5694,8 +6136,8 @@ const Store = (() => {
 
   /* ---- defaults & normalisation ---- */
   const defSettings = () => ({
-    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false,
-    brand: { name: '', tagline: '', clinic: '' }, refDate: '', lock: { on: false, salt: '', hash: '', len: 4, timeout: 60, blur: true },
+    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false, disguise: 'off', quickExit: false, safety: { contacts: [], msg: '' },
+    brand: { name: '', tagline: '', clinic: '' }, refDate: '', lock: { on: false, salt: '', hash: '', len: 4, timeout: 60, blur: true, dSalt: '', dHash: '' },
     reminders: { period: { on: true, lead: 2 }, fertile: { on: false, lead: 1 }, log: { on: false, time: '21:00' }, pill: { on: false, time: '08:00' }, water: { on: false, from: '08:00', to: '21:00', every: 2 }, notif: false }, introSeen: false
   });
   function normSettings(raw) {
@@ -5703,7 +6145,8 @@ const Store = (() => {
     if (raw && typeof raw === 'object') {
       if (raw.lock && typeof raw.lock === 'object') {
         const l = raw.lock;
-        s.lock = { on: !!l.on && typeof l.hash === 'string' && l.hash.length > 0, salt: cleanStr(l.salt, 64), hash: cleanStr(l.hash, 100), len: clamp(Math.round(Number(l.len) || 4), 4, 8), timeout: clamp(Math.round(Number(l.timeout) || 0), 0, 3600), blur: l.blur !== false };
+        s.lock = { on: !!l.on && typeof l.hash === 'string' && l.hash.length > 0, salt: cleanStr(l.salt, 64), hash: cleanStr(l.hash, 100), len: clamp(Math.round(Number(l.len) || 4), 4, 8), timeout: clamp(Math.round(Number(l.timeout) || 0), 0, 3600), blur: l.blur !== false, dSalt: '', dHash: '' };
+        if (s.lock.on && typeof l.dHash === 'string' && l.dHash && typeof l.dSalt === 'string' && l.dSalt) { s.lock.dSalt = cleanStr(l.dSalt, 64); s.lock.dHash = cleanStr(l.dHash, 100); }
       }
       if (typeof raw.refDate === 'string' && validISO(raw.refDate)) s.refDate = raw.refDate;
       s.introSeen = !!raw.introSeen;
@@ -5767,8 +6210,8 @@ const Store = (() => {
   }
   function queueSave() { clearTimeout(saveT); saveT = setTimeout(flush, 350); }
   function writeNow(text) {
-    let ok = ls.set(APP.key, text);
-    if (!ok && status.quota) { ls.del(SNAP_KEY); ok = ls.set(APP.key, text); }
+    let ok = ls.set(KEY, text);
+    if (!ok && status.quota) { ls.del(SNAPK); ok = ls.set(KEY, text); }
     if (ok) { status.savedAt = Date.now(); status.error = status.error === 'repaired' || status.error === 'migrated' ? status.error : ''; }
     else status.error = status.quota ? 'quota' : 'unavailable';
   }
@@ -5871,13 +6314,13 @@ const Store = (() => {
   }
 
   /* ---- snapshots (safety net before destructive actions) ---- */
-  const snapList = () => { try { return JSON.parse(ls.get(SNAP_KEY) || '[]'); } catch (e) { return []; } };
+  const snapList = () => { try { return JSON.parse(ls.get(SNAPK) || '[]'); } catch (e) { return []; } };
   async function snapshot(reason) {
     try {
       const text = await serialize(); if (text.length > 2.5e6) return false;
       const arr = snapList(); arr.unshift({ id: uid(), t: Date.now(), reason: cleanStr(reason, 60), days: Object.values(DB.profiles).reduce((n, p) => n + Object.keys(p.days).length, 0), sealed: status.vault, text });
       while (arr.length > 3) arr.pop();
-      if (!ls.set(SNAP_KEY, JSON.stringify(arr))) { arr.length = 1; ls.set(SNAP_KEY, JSON.stringify(arr)); }
+      if (!ls.set(SNAPK, JSON.stringify(arr))) { arr.length = 1; ls.set(SNAPK, JSON.stringify(arr)); }
       return true;
     } catch (e) { return false; }
   }
@@ -5896,20 +6339,41 @@ const Store = (() => {
     if (!Crypt.can()) throw new Error('Encryption is not available in this browser context.');
     const salt = Crypt.randSalt(), iter = 250000;
     vault = { key: await Crypt.key(pass, fromB64(salt), iter), salt, iter }; status.vault = true;
-    ls.del(SNAP_KEY); ls.del(APP.legacyKey); DB.meta.log.unshift({ t: Date.now(), type: 'security', msg: 'Encryption vault enabled' });
+    ls.del(SNAPK); if (!status.decoy) ls.del(APP.legacyKey); DB.meta.log.unshift({ t: Date.now(), type: 'security', msg: 'Encryption vault enabled' });
     await flush();
   }
   async function disableVault() { vault = null; status.vault = false; DB.meta.log.unshift({ t: Date.now(), type: 'security', msg: 'Encryption vault disabled' }); await flush(); }
+  /* Decoy PIN: switch to a separate, believable tracker. The real data stays untouched under its own storage key and is
+     never read, written, snapshotted or erased while the decoy is open (a full reload is the only way back to it). */
+  function enterDecoy() {
+    const L = DB.settings.lock; if (!L.dHash || !L.dSalt) return false;
+    const real = DB.settings, dk = APP.key + '_decoy'; let db = null;
+    try { const raw = ls.get(dk); db = raw ? normalizeDB(JSON.parse(raw)) : null; } catch (e) { db = null; }
+    if (!db || !db.activeId) {
+      db = blankDB();
+      const d = Safe.decoyDays(localToday(), (Date.now() & 0x7fffffff) | 1), p = newProfile({ name: 'Me', goal: 'track', cycleLen: d.cycleLen, periodLen: d.periodLen, days: d.days });
+      db.profiles[p.id] = p; db.activeId = p.id;
+    }
+    /* it must look like an ordinary app: same language, region and look, and a PIN that is "on" (the decoy PIN itself) */
+    const keep = ['cc', 'lang', 'theme', 'accent', 'textScale', 'units', 'weekStart', 'haptics', 'reduceMotion', 'discreet', 'disguise', 'quickExit', 'bmiScale'];
+    keep.forEach(k => { db.settings[k] = deep(real[k]); });
+    db.settings.introSeen = true; db.settings.safety = { contacts: [], msg: '' };
+    db.settings.lock = { on: true, salt: L.dSalt, hash: L.dHash, len: L.len, timeout: L.timeout, blur: L.blur, dSalt: '', dHash: '' };
+    KEY = dk; SNAPK = SNAP_KEY + '_decoy'; DB = db; vault = null; vaultPkg = null; status.vault = false; status.decoy = true;
+    hist.length = 0; modelCache = null; queueSave(); return true;
+  }
+  function dropDecoy() { if (status.decoy) return; ls.del(APP.key + '_decoy'); ls.del(SNAP_KEY + '_decoy'); }
   async function eraseAll() {
     erased = true; clearTimeout(saveT); saveT = null;
+    if (status.decoy) { [KEY, SNAPK].forEach(k => ls.del(k)); return; }   /* asked from inside the decoy: wipe only the decoy */
     [APP.key, APP.legacyKey, SNAP_KEY].forEach(k => ls.del(k));
     try { const ks = []; for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.filter(k => /^(luminacycle_pro|lc_)/.test(k || '')).forEach(k => ls.del(k)); } catch (e) { /* ignore */ }
     Object.keys(mem).forEach(k => delete mem[k]);
   }
-  const usage = () => { let n = 0; try { Object.keys(localStorage).filter(k => /^(luminacycle_pro_v3|lc_)/.test(k)).forEach(k => { n += (localStorage.getItem(k) || '').length * 2; }); } catch (e) { n = (mem[APP.key] || '').length * 2; } return n; };
+  const usage = () => { let n = 0; try { Object.keys(localStorage).filter(k => /^(luminacycle_pro_v3|lc_)/.test(k) && (!status.decoy || /_decoy$/.test(k))).forEach(k => { n += (localStorage.getItem(k) || '').length * 2; }); } catch (e) { n = (mem[APP.key] || '').length * 2; } return n; };
 
   return {
-    init, unlock, flush, on: f => listeners.push(f), emit, status, get db() { return DB; }, active, today, model, ctxOf,
+    init, unlock, enterDecoy, dropDecoy, flush, on: f => listeners.push(f), emit, status, get decoy() { return status.decoy; }, get db() { return DB; }, active, today, model, ctxOf,
     mutate, setDay, undo, canUndo, setSettings, logEvent, markBackup, backupDue, addProfile, switchProfile, deleteProfile, newProfile,
     snapshot, snapList, restoreSnapshot, replaceAll, importProfiles, enableVault, disableVault, eraseAll, usage, defSettings, normalizeDB, blankDB, get settings() { return DB.settings; }, get vaultOn() { return status.vault; }
   };
@@ -5934,6 +6398,8 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   chevR: '<path d="M9 5l7 7-7 7"/>', chevL: '<path d="M15 5l-7 7 7 7"/>', chevD: '<path d="M5 9l7 7 7-7"/>', chevU: '<path d="M5 15l7-7 7 7"/>',
   drop: '<path d="M12 3c3.6 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.400 8.400 7.200 12 3z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',
   lock: '<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   unlock: '<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 7.500-1.900"/>',
   shield: '<path d="M12 3l7 3v5.500c0 4.500-3 7.700-7 9.500-4-1.800-7-5-7-9.500V6z"/>',
@@ -5965,7 +6431,9 @@ const ic = (n, s) => `<svg class="ic" viewBox="0 0 24 24" width="${s || 20}" hei
 /* ---------- small helpers ---------- */
 const buzz = ms => { try { if (Store.db && Store.settings.haptics && navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) { /* ignore */ } };
 const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(','); };
-const brandName = () => Store.settings.discreet ? 'Daily Notes' : (Store.settings.brand.name || APP.name);
+const brandName = () => Store.settings.disguise === 'calc' ? 'Calculator' : Store.settings.discreet ? 'Daily Notes' : (Store.settings.brand.name || APP.name);
+/* a quiet app: the calculator disguise and discreet mode both use plain names and generic reminder titles */
+const hush = S => !!(S && (S.discreet || S.disguise === 'calc'));
 const tempOut = c => Store.settings.units.temp === 'F' ? cToF(c) : c;
 const tempIn = v => Store.settings.units.temp === 'F' ? fToC(v) : v;
 const tempU = () => '°' + Store.settings.units.temp;
@@ -6014,7 +6482,7 @@ function applyTheme() {
   const acc = ACCENTS[s.accent] || ACCENTS.rose; r.style.setProperty('--accent', acc); r.style.setProperty('--accent-rgb', hexRgb(acc)); r.style.setProperty('--fs', s.textScale);
   r.classList.toggle('rm', !!s.reduceMotion);
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = { dark: '#0b0e14', light: '#f6f3f8', amoled: '#000000' }[mode];
-  document.title = brandName() + (s.discreet ? '' : ' — Private cycle intelligence');
+  document.title = brandName() + (hush(s) ? '' : ' — Private cycle intelligence');
 }
 if (mqDark && mqDark.addEventListener) mqDark.addEventListener('change', () => { if (Store.db && Store.settings.theme === 'auto') applyTheme(); });
 function applyPhaseTheme() {
@@ -6128,10 +6596,11 @@ function renderTop() {
   const titles = { today: 'Today', calendar: 'Calendar', insights: 'Insights', health: 'My readings', more: 'More' };
   const hr = new Date().getHours(), greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const sim = S.refDate ? `<span class="sim" title="Simulated date">⏱ ${esc(fShort(T))}</span>` : '';
-  $('#top').innerHTML = `<div class="top-in"><div class="brand">${UI.tab === 'health' ? `<button class="icon-btn" data-a="tab" data-t="more" aria-label="Back to More">${ic('chevL', 20)}</button>` : `<div class="logo">${S.discreet ? '📝' : 'LC'}</div>`}<div><h1>${UI.tab === 'today' && p ? esc(greet + (p.name && p.name !== 'Me' ? ', ' + p.name.split(' ')[0] : '')) : esc(titles[UI.tab] || '')}</h1><p>${esc(UI.tab === 'today' ? fLong(T) : UI.tab === 'health' ? 'Plans, charts and export' : brandName())} ${sim}</p></div></div>
+  $('#top').innerHTML = `<div class="top-in"><div class="brand">${UI.tab === 'health' ? `<button class="icon-btn" data-a="tab" data-t="more" aria-label="Back to More">${ic('chevL', 20)}</button>` : `<div class="logo">${brandMark()}</div>`}<div><h1>${UI.tab === 'today' && p ? esc(greet + (p.name && p.name !== 'Me' ? ', ' + p.name.split(' ')[0] : '')) : esc(titles[UI.tab] || '')}</h1><p>${esc(UI.tab === 'today' ? fLong(T) : UI.tab === 'health' ? 'Plans, charts and export' : brandName())} ${sim}</p></div></div>
     <div class="top-act">${Store.canUndo() ? `<button class="icon-btn" data-a="undoNow" aria-label="Undo last change">${ic('undo', 19)}</button>` : ''}
     <button class="icon-btn" data-a="shieldNow" aria-label="Hide screen">${ic('eyeOff', 19)}</button>${S.lock.on || Store.vaultOn ? `<button class="icon-btn" data-a="lockNow" aria-label="Lock app">${ic('lock', 19)}</button>` : ''}
     ${p ? `<button class="avatar" data-a="openProfiles" aria-label="Profile: ${esc(p.name)}">${esc(p.avatar)}</button>` : ''}</div></div>`;
+  syncQx();
 }
 A.tab = el => { const v = $('#view'); UI.scroll[UI.tab] = v.scrollTop; UI.tab = el.dataset.t; buzz(6); render(); };
 A.undoNow = () => { const l = Store.undo(); if (l) { buzz(8); toast('Undid: ' + l.replace(/^Edit /, 'edit of ')); } };
@@ -6471,6 +6940,7 @@ function quickLogHTML(M, T, P) {
   const symChips = ids.map(id => { const i = symInfo(id, P), v = (log.sym && log.sym[id]) || 0; return symChip(i, v, 'qSym'); }).join('');
   const moods = MOODS.slice(0, 8).map(m => `<button class="chip${log.moods && log.moods.includes(m.id) ? ' on' : ''}" data-a="qMood" data-id="${m.id}"><span class="e">${m.e}</span>${m.l}</button>`).join('');
   return `<section class="card pad"><div class="row sp"><h3>Quick log</h3><button class="link" data-a="openToday">Full log ${ic('chevR', 14)}</button></div>
+    <button type="button" class="btn soft block mt8" data-a="sayOpen">${ic('mic', 18)} Say how you feel</button>
     <p class="tiny faint mt4">Tap a symptom again to raise its intensity; a fourth tap clears it.</p>
     <div class="chips mt8">${symChips}</div><div class="divider mt12"></div><div class="chips mt12">${moods}</div><div class="divider mt12"></div><div class="chips mt12"><button class="chip" data-a="qVit"><span class="e">🩺</span>Add a reading</button><button class="chip" data-a="qEv"><span class="e">📝</span>Add a life event</button><button class="chip" data-a="medAdd"><span class="e">💊</span>Add a medicine</button></div></section>`;
 }
@@ -6566,6 +7036,113 @@ A.shareHeads = async () => {
   const M = Store.model(), P = Store.active(), text = IO.shareText(M, P, {});
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   toast((await copyText(text)) ? 'Heads-up copied — paste it anywhere' : 'Could not copy', { kind: 'ok' });
+};
+
+/* ===== 07b-sayit.js ===== */
+/* =====================================================================
+   07b · SAY HOW YOU FEEL
+   One sentence in, a short list of what was understood out. Nothing is saved until the person taps Save.
+   The words are read on this phone only (see 02t-sayit.js). Lumi's safety check runs on the same words, so a message about
+   self-harm, abuse or an emergency is answered with help first and is never just filed away as a symptom.
+   ===================================================================== */
+const SAYST = { text: '', date: '', off: new Set(), sev: {}, flow: 0, sheet: null, t: 0 };
+const emNum = () => { const H = LOCAL_HELP[Locale.cc()]; return H ? H.em : '112'; };
+const syKey = it => it.k === 'sym' || it.k === 'mood' ? it.k + ':' + it.id : it.k;
+const syWhen = iso => { const d = dnOf(iso), T = Store.today(); return d === T ? 'today' : d === T - 1 ? 'yesterday' : fShort(d); };
+
+function syRes() {
+  const S = Store.settings, today = isoOf(Store.today());
+  const r = SayIt.parse(SAYST.text, { today, dmy: Locale.cc() !== 'US', glassMl: S.glassMl, bottleMl: S.bottleMl });
+  if (SAYST.date && validISO(SAYST.date) && dnOf(SAYST.date) <= dnOf(today)) r.date = SAYST.date;
+  r.items = r.items.filter(it => !SAYST.off.has(syKey(it))).map(it => {
+    if (it.k === 'sym' && SAYST.sev[it.id]) return Object.assign({}, it, { sev: SAYST.sev[it.id], assumed: false });
+    if (it.k === 'flow' && SAYST.flow) return Object.assign({}, it, { v: SAYST.flow, assumed: false });
+    return it;
+  });
+  r.red = r.red.filter(id => r.items.some(it => it.k === 'sym' && it.id === id));
+  r.screen = null;
+  if (SAYST.text.trim().length > 3) {
+    try { const lr = Lumi.ask(SAYST.text, lumiCtx()); if (/^(crisis|emergency|abuse|urgent|ed)$/.test(lr.k)) r.screen = lr; } catch (e) { /* the list still works without the safety check */ }
+  }
+  return r;
+}
+
+function syChip(it, R) {
+  const k = syKey(it), P = Store.active();
+  let lab, cls = 'chip on', cyc = '';
+  if (it.k === 'flow') { lab = `🩸 Period flow: ${FLOW[it.v]}${it.assumed ? ' (assumed, tap to change)' : ''}`; cyc = 1; }
+  else if (it.k === 'pads') lab = `🩹 ${it.v} ${it.v === 1 ? 'pad' : 'pads'} used`;
+  else if (it.k === 'sym') { const s = SYM[it.id]; lab = `${s.e || ''} ${s.l} · ${SEV[it.sev]}${it.assumed ? ' (assumed, tap to change)' : ''}`; cyc = 1; if (it.red) cls += ' s3'; }
+  else if (it.k === 'mood') { const m = MOOD[it.id]; lab = `${m.e || ''} ${m.l}`; }
+  else if (it.k === 'sleep') lab = `🌙 Sleep: ${it.v} h`;
+  else if (it.k === 'water') { const have = (P && P.days[R.date] && P.days[R.date].waterMl) || 0; lab = `💧 Water: +${it.ml} mL${have ? ` (adds to ${have} mL)` : ''}`; }
+  else { const x = EXTYPES.find(e => e.id === it.type) || EXTYPES[8]; lab = `${x.e} ${x.l}${it.min ? ' · ' + it.min + ' min' : ''}`; }
+  return `<div class="sy-it"><${cyc ? 'button type="button" data-a="syCycle"' : 'span'} class="${cls}" data-k="${esc(k)}">${esc(lab)}</${cyc ? 'button' : 'span'}><button type="button" class="sy-x" data-a="syOff" data-k="${esc(k)}" aria-label="Remove ${esc(lab)}">${ic('close', 16)}</button></div>`;
+}
+
+function syOutHTML(R) {
+  if (R.screen && R.screen.k === 'crisis') return lmCard(R.screen);
+  let h = R.screen ? lmCard(R.screen) : '';
+  if (R.red.length) h += `<div class="note bad">${ic('alert', 18)}<div><b>You mentioned a warning sign (${esc(R.red.map(id => SYM[id].l.toLowerCase()).join(', '))}).</b> If it is severe, sudden or getting worse, contact your doctor or go to the nearest hospital now. Emergency number: <b>${esc(emNum())}</b>.</div></div>`;
+  if (!SAYST.text.trim()) {
+    return h + `<p class="tiny faint mt8">Try one of these (tap to fill it in):</p><div class="sy-ex">${SayIt.EXAMPLES.map((x, i) => `<button type="button" data-a="syEx" data-n="${i}">${esc(x)}</button>`).join('')}</div>`;
+  }
+  if (!R.items.length) h += `<div class="note info">${ic('info', 18)}<div>I did not find anything to log in that. Try words like “cramps”, “headache”, “tired”, “period started”, “slept 6 hours” or “drank 3 glasses of water”.</div></div>`;
+  else h += `<p class="tiny faint mt8">This is what I understood. Tap a flow or symptom to change how strong it is, or tap × to remove it.</p><div class="sy-list">${R.items.map(it => syChip(it, R)).join('')}</div>`;
+  if (R.negated.length) h += `<p class="tiny faint mt8">Left out, because you said you do not have it or it is better: ${esc(R.negated.map(n => n.l).join(', '))}.</p>`;
+  if (R.unknown.length) h += `<p class="tiny faint">Not understood: ${esc(R.unknown.join(', '))}</p>`;
+  if (R.hint === 'pain') h += `<p class="tiny faint">Say where it hurts, for example “head”, “back” or “stomach”.</p>`;
+  R.notes.forEach(n => { h += `<p class="tiny faint">${esc(n)}</p>`; });
+  if (R.dateNote) h += `<p class="tiny faint">${esc(R.dateNote)}</p>`;
+  const T = Store.today(), d = dnOf(R.date);
+  h += `<div class="sy-day mt12"><span class="tiny muted">Day:</span><button type="button" class="chip${d === T ? ' on' : ''}" data-a="syDay" data-d="0">Today</button><button type="button" class="chip${d === T - 1 ? ' on' : ''}" data-a="syDay" data-d="1">Yesterday</button><label class="chip${d !== T && d !== T - 1 ? ' on' : ''}">${ic('calendar', 15)}<input type="date" class="sy-date" data-i="syDate" max="${esc(isoOf(T))}" value="${esc(R.date)}" aria-label="Pick another day"></label></div>`;
+  return h;
+}
+
+function syFoot(R) {
+  if (R.screen && R.screen.k === 'crisis') return '';
+  return `<button type="button" class="btn primary block" data-a="sySave"${R.items.length ? '' : ' disabled'}>${R.items.length ? `Save to ${esc(syWhen(R.date))} (${R.items.length})` : 'Save'}</button>`;
+}
+
+function syHTML() {
+  const R = syRes();
+  return `<div class="note info">${ic('mic', 18)}<div><b>Type, or tap the microphone on your keyboard to speak.</b> The words are read on this phone only. Nothing is sent anywhere, and nothing is saved until you tap Save.</div></div>
+    <label class="fld mt12"><span>How are you feeling?</span><textarea id="sy-t" class="inp sy-ta" rows="3" maxlength="600" data-i="syText" autocomplete="off" autocapitalize="sentences" placeholder="For example: bahut cramps, thoda headache, slept 5 hours">${esc(SAYST.text)}</textarea></label>
+    <p class="tiny faint">Works in English, Hinglish, हिन्दी and मराठी. Hindi and Marathi are still being improved, so check the list before you save.</p>
+    <div id="sy-out" aria-live="polite">${syOutHTML(R)}</div>`;
+}
+
+function syPaint() {
+  const out = $('#sy-out'); if (!out || !SAYST.sheet) return;
+  const R = syRes(); out.innerHTML = syOutHTML(R); SAYST.sheet.setFoot(syFoot(R));
+}
+
+INP.syText = el => {
+  SAYST.text = el.value.slice(0, 600); SAYST.off = new Set(); SAYST.sev = {}; SAYST.flow = 0;
+  clearTimeout(SAYST.t); SAYST.t = setTimeout(syPaint, 160);
+};
+INP.syDate = el => { if (validISO(el.value) && dnOf(el.value) <= Store.today()) { SAYST.date = el.value; syPaint(); } };
+
+A.sayOpen = () => {
+  Object.assign(SAYST, { text: '', date: '', off: new Set(), sev: {}, flow: 0 });
+  SAYST.sheet = Sheet.open({ cls: 'tall', title: 'Say how you feel', render: syHTML, foot: () => syFoot(syRes()), onClose: () => { clearTimeout(SAYST.t); SAYST.sheet = null; SAYST.text = ''; } });
+  setTimeout(() => { const t = $('#sy-t'); if (t) t.focus(); }, 380);
+};
+A.syEx = el => { SAYST.text = SayIt.EXAMPLES[+el.dataset.n] || ''; SAYST.off = new Set(); SAYST.sev = {}; SAYST.flow = 0; const t = $('#sy-t'); if (t) t.value = SAYST.text; syPaint(); };
+A.syOff = el => { SAYST.off.add(el.dataset.k); syPaint(); };
+A.syDay = el => { SAYST.date = isoOf(Store.today() - (+el.dataset.d || 0)); syPaint(); };
+A.syCycle = el => {
+  const k = el.dataset.k, R = syRes(), it = R.items.find(x => syKey(x) === k); if (!it) return;
+  if (it.k === 'flow') SAYST.flow = (it.v % 5) + 1;
+  else if (it.k === 'sym') SAYST.sev[it.id] = (it.sev % 3) + 1;
+  buzz(8); syPaint();
+};
+A.sySave = () => {
+  const R = syRes(); if (!R.items.length || (R.screen && R.screen.k === 'crisis')) return;
+  const done = Store.setDay(R.date, d => SayIt.apply(d, R.items));
+  if (!done) { toast('That day could not be saved.', { kind: 'bad' }); return; }
+  buzz(12); toast(`Saved to ${syWhen(R.date)}: ${R.items.length} ${R.items.length === 1 ? 'thing' : 'things'}`, { kind: 'ok' });
+  if (SAYST.sheet) SAYST.sheet.close();
 };
 
 /* ===== 08-log.js ===== */
@@ -7828,33 +8405,80 @@ A.openDetails = el => openDetails(!!(el && el.dataset && el.dataset.keep));
 /* =====================================================================
    10 · LOCK — PIN pad, vault passphrase screen, privacy shield
    ===================================================================== */
-const Lock = { pin: '', until: 0, fails: 0, hiddenAt: 0, manual: false, locked: false, mode: 'pin' };
+const Lock = { pin: '', until: 0, fails: 0, hiddenAt: 0, manual: false, locked: false, mode: 'pin', calc: null };
 const lockEl = () => $('#lock');
+/* Safe space: with a PIN, the lock screen can be a working calculator (PIN + "=" opens the app) and the app can carry a quick-exit button */
+const calcOn = () => !!(Store.db && Store.settings.disguise === 'calc' && Store.settings.lock.on && !Store.vaultOn);
+const brandMark = () => Store.settings.disguise === 'calc' ? '🧮' : Store.settings.discreet ? '📝' : 'LC';
+function syncQx() {
+  const q = $('#qx'); if (!q) return;
+  const on = !!(Store.db && Store.settings.quickExit && Store.settings.lock.on && !Store.vaultOn && !Lock.locked);
+  q.hidden = !on; if (on && !q.firstChild) q.innerHTML = ic('calc', 22);
+}
 
 function drawPin(msg) {
-  const L = Store.settings.lock, el = lockEl(); Lock.locked = true; Lock.mode = 'pin'; Lock.pin = '';
+  if (calcOn()) { drawCalc(); return; }
+  const L = Store.settings.lock, el = lockEl(); Lock.locked = true; Lock.mode = 'pin'; Lock.pin = ''; syncQx();
   ['#view', '#top', '#nav'].forEach(q => { const n = $(q); if (n) { n.innerHTML = ''; delete n.dataset.tab; } }); /* keep personal data out of the DOM while locked */
-  el.hidden = false; el.innerHTML = `<div class="lock-card"><div class="logo">${Store.settings.discreet ? '📝' : 'LC'}</div><h2>${esc(brandName())}</h2><p class="muted" id="lk-m">${esc(msg || 'Enter your PIN')}</p><div class="dots" id="lk-d">${'<i></i>'.repeat(L.len)}</div>
+  el.hidden = false; el.innerHTML = `<div class="lock-card"><div class="logo">${brandMark()}</div><h2>${esc(brandName())}</h2><p class="muted" id="lk-m">${esc(msg || 'Enter your PIN')}</p><div class="dots" id="lk-d">${'<i></i>'.repeat(L.len)}</div>
     <div class="pad-grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button data-a="pk" data-k="${k}" aria-label="${k}">${k}</button>`).join('')}<button class="ghost" data-a="pForgot">Forgot?</button><button data-a="pk" data-k="0" aria-label="0">0</button><button class="ghost" data-a="pDel" aria-label="Delete">${ic('chevL', 22)}</button></div></div>`;
 }
 function paintDots() { const d = $('#lk-d'); if (d) $$('i', d).forEach((i, n) => i.classList.toggle('on', n < Lock.pin.length)); }
+/* which PIN was it? 'real', 'decoy' (opens a separate harmless tracker) or '' — the same work is done either way */
+async function pinKind(pin) {
+  const L = Store.settings.lock; let real = false, decoy = false;
+  try { real = (await Crypt.pinHash(pin, L.salt)) === L.hash; } catch (e) { real = false; }
+  try { if (L.dHash) decoy = (await Crypt.pinHash(pin, L.dSalt)) === L.dHash; else await Crypt.pinHash(pin, L.salt); } catch (e) { decoy = false; }
+  return real ? 'real' : decoy ? 'decoy' : '';
+}
+function openWith(kind) {
+  if (kind === 'decoy' && !Store.enterDecoy()) return false;
+  Lock.fails = 0; Lock.locked = false; Lock.calc = null; lockEl().hidden = true; lockEl().innerHTML = ''; Lock.hiddenAt = 0; enterApp(); return true;
+}
 async function pinTry() {
-  const L = Store.settings.lock; let ok = false;
-  try { ok = (await Crypt.pinHash(Lock.pin, L.salt)) === L.hash; } catch (e) { ok = false; }
-  if (ok) { Lock.fails = 0; Lock.locked = false; lockEl().hidden = true; lockEl().innerHTML = ''; Lock.hiddenAt = 0; enterApp(); return; }
+  const kind = await pinKind(Lock.pin);
+  if (kind && openWith(kind)) return;
   Lock.fails++; buzz(60); const d = $('#lk-d'); if (d) { d.classList.add('shake'); setTimeout(() => d.classList.remove('shake'), 400); }
   Lock.pin = ''; paintDots();
   const m = $('#lk-m'); if (Lock.fails >= 5) { const s = Math.min(300, 30 * (Lock.fails - 4)); Lock.until = Date.now() + s * 1000; if (m) m.textContent = `Too many attempts. Try again in ${s} seconds.`; } else if (m) m.textContent = `Incorrect PIN (${5 - Lock.fails} tries before a delay)`;
 }
 A.pk = el => { if (Date.now() < Lock.until) return; const n = Store.settings.lock.len; if (Lock.pin.length >= n) return; Lock.pin += el.dataset.k; buzz(5); paintDots(); if (Lock.pin.length === n) pinTry(); };
 A.pDel = () => { Lock.pin = Lock.pin.slice(0, -1); paintDots(); };
+const CALC_KEYS = { '/': '÷', '*': '×', '-': '−', '+': '+', Enter: '=', '=': '=', Backspace: '⌫', Escape: 'C', Delete: 'C', '.': '.', ',': '.', '%': '%' };
 document.addEventListener('keydown', e => {
-  if (!Lock.locked || Lock.mode !== 'pin' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^\d$/.test(e.key)) A.pk({ dataset: { k: e.key } }); else if (e.key === 'Backspace') A.pDel();
+  if (!Lock.locked || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (Lock.mode === 'pin') { if (/^\d$/.test(e.key)) A.pk({ dataset: { k: e.key } }); else if (e.key === 'Backspace') A.pDel(); }
+  else if (Lock.mode === 'calc') { const k = /^\d$/.test(e.key) ? e.key : CALC_KEYS[e.key]; if (k) { e.preventDefault(); calcKey(k); } }
 });
 
+/* ---------- calculator disguise: a real calculator; PIN digits + "=" open the app, nothing else gives it away ---------- */
+const CALC_NAMES = { C: 'Clear', '±': 'Plus or minus', '%': 'Percent', '÷': 'Divide', '×': 'Multiply', '−': 'Minus', '+': 'Plus', '=': 'Equals', '⌫': 'Delete', '.': 'Point' };
+function drawCalc() {
+  const el = lockEl(); Lock.locked = true; Lock.mode = 'calc'; Lock.calc = Calc.init(); Lock.pin = ''; syncQx();
+  ['#view', '#top', '#nav'].forEach(q => { const n = $(q); if (n) { n.innerHTML = ''; delete n.dataset.tab; } });
+  const cls = k => /^\d$|^\.$/.test(k) ? 'n' : k === '=' ? 'eq' : /[+−×÷]/.test(k) ? 'op' : 'fn';
+  el.hidden = false; el.innerHTML = `<div class="calc" role="application" aria-label="Calculator"><div class="calc-disp" id="cd"><div class="calc-trail" id="ct"></div><div class="calc-val" id="cv">0</div></div><div class="calc-keys">${Calc.KEYS.map(r => r.map(k => `<button type="button" data-a="ck" data-k="${k}" class="${cls(k)}" aria-label="${CALC_NAMES[k] || k}">${k === 'C' ? 'AC' : k}</button>`).join('')).join('')}</div></div>`;
+  paintCalc();
+  const d = $('#cd'); let t = 0; const stop = () => clearTimeout(t);       /* press and hold the number for 2 seconds = "can't get in" */
+  d.addEventListener('pointerdown', () => { t = setTimeout(() => A.pForgot(), 2000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => d.addEventListener(ev, stop));
+}
+function paintCalc() {
+  const s = Lock.calc, v = $('#cv'), t = $('#ct'); if (!s || !v) return;
+  const x = Calc.shown(s); v.textContent = x; t.textContent = Calc.trail(s); v.style.fontSize = x.length > 11 ? '2rem' : x.length > 8 ? '2.6rem' : '';
+}
+async function calcKey(k) {
+  if (Lock.mode !== 'calc' || !Lock.locked) return;
+  const s = Calc.press(Lock.calc, k); Lock.calc = s; paintCalc();
+  if (s.unlock && s.unlock.length === Store.settings.lock.len && Date.now() >= Lock.until) {
+    const kind = await pinKind(s.unlock);
+    if (kind && openWith(kind)) return;
+    Lock.fails++; if (Lock.fails >= 5) Lock.until = Date.now() + Math.min(300, 30 * (Lock.fails - 4)) * 1000;    /* silent: a calculator never says "wrong PIN" */
+  }
+}
+A.ck = el => calcKey(el.dataset.k);
+
 function drawVault(msg) {
-  const el = lockEl(); Lock.locked = true; Lock.mode = 'vault'; el.hidden = false;
+  const el = lockEl(); Lock.locked = true; Lock.mode = 'vault'; el.hidden = false; syncQx();
   el.innerHTML = `<div class="lock-card"><div class="logo">LC</div><h2>Unlock</h2><p class="muted" id="lk-m">${esc(msg || 'Your data is encrypted. Enter your passphrase.')}</p><input class="inp" id="vp" type="password" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase"><button class="btn primary block" id="vb">Unlock</button><button class="link" data-a="pForgot">Forgot passphrase?</button></div>`;
   const go = async () => {
     const inp = $('#vp'), btn = $('#vb'), m = $('#lk-m'); if (!inp.value) return;
@@ -7889,15 +8513,17 @@ A.lockSetup = async () => {
   const v = await dialog({ title: 'Set a PIN', text: 'If you forget it, the only way back in is to erase this app’s data and restore a backup.', ok: 'Save PIN', fields: pinFields, validate: pinValidate });
   if (!v) return;
   const salt = Crypt.randSalt(), hash = await Crypt.pinHash(v.a, salt);
-  Store.setSettings({ lock: Object.assign({}, Store.settings.lock, { on: true, salt, hash, len: v.a.length }) }); Store.logEvent('security', 'PIN lock enabled'); OB.pin = true;
+  const hadDecoy = !!Store.settings.lock.dHash;
+  Store.setSettings({ lock: Object.assign({}, Store.settings.lock, { on: true, salt, hash, len: v.a.length, dSalt: '', dHash: '' }) }); Store.logEvent('security', 'PIN lock enabled'); OB.pin = true;
+  if (hadDecoy) { Store.dropDecoy(); toast('Your decoy PIN was removed. Set it again in Safe space.', { ms: 5000 }); }
   toast('PIN lock is on', { kind: 'ok' }); if ($('#ob')) drawOB();
 };
-A.lockOff = async () => { if (!(await checkPin('Turn off PIN'))) return; Store.setSettings({ lock: Object.assign({}, Store.settings.lock, { on: false, hash: '', salt: '' }) }); Store.logEvent('security', 'PIN lock disabled'); toast('PIN lock is off'); };
+A.lockOff = async () => { if (!(await checkPin('Turn off PIN'))) return; Store.setSettings({ disguise: 'off', quickExit: false, lock: Object.assign({}, Store.settings.lock, { on: false, hash: '', salt: '', dSalt: '', dHash: '' }) }); Store.dropDecoy(); Store.logEvent('security', 'PIN lock disabled'); toast('PIN lock is off'); };
 
 /* ---------- privacy shield (blur on app switch) ---------- */
 function showShield(manual) {
   const el = $('#shield'); Lock.manual = !!manual; el.hidden = false;
-  el.innerHTML = `<div class="logo" style="width:68px;height:68px;font-size:1.3rem;border-radius:22px">${Store.settings.discreet ? '📝' : 'LC'}</div><h2>${esc(brandName())}</h2>${manual ? '<p class="muted">Screen hidden — tap anywhere to continue</p>' : ''}`;
+  el.innerHTML = `<div class="logo" style="width:68px;height:68px;font-size:1.3rem;border-radius:22px">${brandMark()}</div><h2>${esc(brandName())}</h2>${manual ? '<p class="muted">Screen hidden — tap anywhere to continue</p>' : ''}`;
   el.onclick = manual ? hideShield : null;
 }
 function hideShield() { const el = $('#shield'); el.hidden = true; el.innerHTML = ''; el.onclick = null; Lock.manual = false; }
@@ -7916,6 +8542,120 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { if (Store.db && Store.settings.lock.blur && !Lock.manual) showShield(false); });
 window.addEventListener('pageshow', () => { if (!Lock.manual) hideShield(); });
+
+/* ===== 10b-safe-ui.js ===== */
+/* =====================================================================
+   10b · SAFE SPACE SCREENS — calculator disguise, decoy PIN, quick exit, safety card
+   For women who cannot be open about this app at home. Works offline; contacts never leave this phone
+   unless she taps "send" herself (an ordinary text message written by her phone's own messaging app).
+   ===================================================================== */
+const refreshSheet = () => { const s = Sheet.top(); if (s && s.refresh) s.refresh(); };
+
+/* helplines checked against official pages in Dec 2026 (the number is only shown if a government page lists it) */
+const SAFE_HELP = {
+  IN: { em: ['112', 'Emergency: police, ambulance, fire'], lines: [{ n: '181', d: '181', l: 'Women Helpline, free, 24 hours' }], tip: '',
+    src: [{ l: 'PIB · India’s Commitment to Women’s Safety (Women Helpline 181, emergency 112)', u: 'https://pib.gov.in/PressReleasePage.aspx?PRID=2116557' }, { l: 'myScheme · Women Helpline 181', u: 'https://www.myscheme.gov.in/schemes/whl-181' }] },
+  GB: { em: ['999', 'Emergency services'], lines: [{ n: '08082000247', d: '0808 2000 247', l: 'National Domestic Abuse Helpline, free, 24 hours' }], tip: 'If you cannot speak when you call 999 from a mobile, press 55 and the call is passed to the police.',
+    src: [{ l: 'GOV.UK · Domestic abuse: how to get help', u: 'https://www.gov.uk/guidance/domestic-abuse-how-to-get-help' }] },
+  US: { em: ['911', 'Emergency services'], lines: [{ n: '18007997233', d: '1-800-799-7233', l: 'National Domestic Violence Hotline, 24/7 (or text START to 88788)' }], tip: '',
+    src: [{ l: 'ACF · The National Domestic Violence Hotline', u: 'https://acf.gov/fysb/ndvh' }, { l: 'ACF · Hotlines and helplines (text START to 88788)', u: 'https://acf.gov/programs-services/acf-hotlines-helplines' }] },
+  ZZ: { em: ['', 'your local emergency number'], lines: [], tip: '', src: [] }
+};
+
+/* ---------- the "Safe space" block inside Privacy & security ---------- */
+function safeHTML() {
+  const S = Store.settings, L = S.lock;
+  if (Store.decoy) return '';                                   /* the decoy never shows these controls */
+  const pinOk = L.on && !Store.vaultOn, why = Store.vaultOn ? 'Not available with passphrase encryption yet.' : 'Turn on PIN lock first.';
+  const row = (icon, color, title, sub, btns) => `<div class="li"><span class="li-i ${color}">${ic(icon, 19)}</span><span class="li-t"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${btns || ''}</div>`;
+  const calc = S.disguise === 'calc';
+  return `<section class="card list" id="safe-space"><div class="li" style="display:block"><b>Safe space</b><div class="tiny muted mt4">For when it is not safe to be seen using this app. It all works offline and nothing is sent anywhere.</div></div>
+    ${row('calc', 'violet', 'Disguise as a calculator', !pinOk ? why : calc ? 'On: the app opens as a calculator. Type your PIN, then =' : 'The app opens as a working calculator; your PIN and = open it', pinOk ? (calc ? '<button class="btn sm ghost" data-a="disguiseOff">Turn off</button>' : '<button class="btn sm primary" data-a="disguiseOn">Turn on</button>') : '')}
+    ${row('users', 'amber', 'Decoy PIN', !pinOk ? why : L.dHash ? 'Set: a second PIN that opens a harmless, made-up tracker' : 'A second PIN for when you are forced to open the app. It shows a harmless, made-up tracker', pinOk ? (L.dHash ? '<button class="btn sm" data-a="decoySet">Change</button><button class="btn sm ghost" data-a="decoyOff">Remove</button>' : '<button class="btn sm primary" data-a="decoySet">Set</button>') : '')}
+    ${pinOk ? swRow('quickExit', 'Quick-exit button', 'A small calculator button on every screen. Double-tapping the app name does the same', S.quickExit, 'calc', 'blue') : row('calc', 'blue', 'Quick-exit button', why, '')}
+    <button class="li" data-a="openSafety"><span class="li-i green">${ic('heart', 19)}</span><span class="li-t"><b>My safety card</b><small>Helplines, trusted contacts and a one-tap help message</small></span>${ic('chevR', 18)}</button></section>`;
+}
+
+A.disguiseOn = async () => {
+  const L = Store.settings.lock; if (!L.on || Store.vaultOn || Store.decoy) return;
+  const ok = await confirmDlg('Disguise as a calculator?', 'The app will open as a working calculator. To open LuminaCycle, type your PIN and press <b>=</b>.<br><br>If you forget your PIN, press and hold the number on the calculator for 2 seconds.<br><br>To change the icon and name on your home screen, remove the app from your home screen and add it again after this.', 'Turn on');
+  if (!ok) return; Store.setSettings({ disguise: 'calc' }); toast('Calculator disguise is on', { kind: 'ok' }); refreshSheet();
+};
+A.disguiseOff = () => { Store.setSettings({ disguise: 'off' }); toast('Calculator disguise is off'); refreshSheet(); };
+
+A.decoySet = async () => {
+  const L = Store.settings.lock; if (!L.on || Store.vaultOn || Store.decoy) return;
+  if (!(await checkPin(L.dHash ? 'Change decoy PIN' : 'Set a decoy PIN'))) return;
+  const pat = new RegExp('^\\d{' + L.len + '}$');
+  const v = await dialog({
+    title: L.dHash ? 'Change decoy PIN' : 'Set a decoy PIN', ok: 'Save decoy PIN',
+    text: `If someone makes you open the app, enter this PIN instead. It opens a normal-looking tracker with made-up periods, and your real data stays hidden and untouched. Use exactly ${L.len} digits, different from your real PIN. To get back to your real data, close the app, open it again and enter your real PIN.`,
+    fields: [{ id: 'a', label: `Decoy PIN (${L.len} digits)`, type: 'password', mode: 'numeric', max: L.len, ph: '••••' }, { id: 'b', label: 'Repeat decoy PIN', type: 'password', mode: 'numeric', max: L.len, ph: '••••' }],
+    validate: async x => !pat.test(x.a) ? `Use exactly ${L.len} digits.` : x.a !== x.b ? 'The two PINs don’t match.' : (await Crypt.pinHash(x.a, L.salt)) === L.hash ? 'The decoy PIN must be different from your real PIN.' : ''
+  });
+  if (!v) return;
+  const dSalt = Crypt.randSalt(), dHash = await Crypt.pinHash(v.a, dSalt);
+  Store.setSettings({ lock: Object.assign({}, Store.settings.lock, { dSalt, dHash }) }); toast('Decoy PIN saved', { kind: 'ok' }); refreshSheet();
+};
+A.decoyOff = async () => {
+  if (Store.decoy || !(await checkPin('Remove decoy PIN'))) return;
+  Store.setSettings({ lock: Object.assign({}, Store.settings.lock, { dSalt: '', dHash: '' }) }); Store.dropDecoy(); toast('Decoy PIN removed'); refreshSheet();
+};
+
+/* quick exit: tapping the app name twice quickly hides the app at once (the button itself is #qx) */
+let lastBrandTap = 0;
+document.addEventListener('click', e => {
+  if (!Store.db || Lock.locked || !Store.settings.quickExit || !Store.settings.lock.on || Store.vaultOn) return;
+  if (!e.target.closest || !e.target.closest('.brand')) return;
+  const t = Date.now(); if (t - lastBrandTap < 450) { lastBrandTap = 0; lockNow(); } else lastBrandTap = t;
+});
+
+/* ---------- My safety card ---------- */
+A.openSafety = () => Sheet.open({ cls: 'tall', title: 'My safety card', render: safetyHTML });
+function safetyHTML() {
+  const S = Store.settings, sf = S.safety, H = SAFE_HELP[Locale.cc()] || SAFE_HELP.ZZ, hide = S.lock.on ? 'lockNow' : 'shieldNow';
+  const tel = (n, d, l) => `<a class="btn sm primary" href="${esc(Safe.telLink(n))}" data-n="${esc(Safe.phoneClean(n))}">Call ${esc(d)}</a><span class="tiny muted" style="margin-left:8px">${esc(l)}</span>`;
+  const contacts = sf.contacts.map((c, i) => `<div class="li" style="display:block"><div class="row sp"><div><b>${esc(c.n)}</b><div class="tiny muted">${esc(c.p)}</div></div><span class="row"><button class="btn sm ghost" data-a="safeEdit" data-i="${i}">Edit</button><button class="btn sm ghost" data-a="safeDel" data-i="${i}" aria-label="Remove ${esc(c.n)}">${ic('trash', 16)}</button></span></div>
+    <div class="btns mt8"><a class="btn sm primary" href="${esc(Safe.telLink(c.p))}">Call</a><button class="btn sm" data-a="safeSend" data-i="${i}" data-loc="0">Send help message</button><button class="btn sm" data-a="safeSend" data-i="${i}" data-loc="1">Send with my location</button></div></div>`).join('');
+  return `<div class="note warn">${ic('alert', 18)}<div><b>If you are in danger now</b>, call the emergency number. ${H.em[0] ? `<div class="mt8">${tel(H.em[0], H.em[0], H.em[1])}</div>` : `Call ${esc(H.em[1])}.`}</div></div>
+    ${H.lines.length ? `<section class="card pad"><h3>Helplines</h3>${H.lines.map(x => `<div class="mt8">${tel(x.n, x.d, x.l)}</div>`).join('')}${H.tip ? `<p class="tiny muted mt8">${esc(H.tip)}</p>` : ''}</section>` : `<section class="card pad"><h3>Helplines</h3><p class="muted sm mt8">Look up your country’s domestic-abuse helpline and save it as a trusted contact below.</p></section>`}
+    <section class="card list"><div class="li" style="display:block"><div class="row sp"><b>Trusted contacts (${sf.contacts.length} of 3)</b>${sf.contacts.length < 3 ? '<button class="btn sm primary" data-a="safeAdd">Add</button>' : ''}</div><div class="tiny muted mt4">Saved only on this phone and not included in backups. Sending opens your own messaging app; nothing is sent until you press send there.</div></div>${contacts}</section>
+    <section class="card pad"><div class="row sp"><div><b>Help message</b><div class="sm mt4" id="sf-msg">${esc(Safe.helpText(sf.msg, ''))}</div></div><button class="btn sm" data-a="safeMsg">Edit</button></div><p class="tiny muted mt8">“Send with my location” asks your phone for your position only at that moment and adds a map link to the message. It is never stored.</p></section>
+    <button class="btn block" data-a="${hide}">${ic('eyeOff', 17)} Hide the app now</button>
+    ${H.src.length ? `<section class="card pad"><h3>Sources</h3><ul class="tips mt8">${H.src.map(x => `<li><span>🔗</span><span>${esc(x.l)}</span></li>`).join('')}</ul></section>` : ''}`;
+}
+const safeSave = patch => { const sf = Store.settings.safety; Store.setSettings({ safety: Safe.cleanSafety(Object.assign({}, sf, patch)) }); refreshSheet(); };
+const contactFields = c => [{ id: 'n', label: 'Name', max: 30, value: c ? c.n : '', ph: 'For example: Sister' }, { id: 'p', label: 'Phone number', type: 'tel', mode: 'tel', max: 24, value: c ? c.p : '', ph: '+91 …' }];
+const contactCheck = x => !x.n.trim() ? 'Enter a name.' : !Safe.phoneOk(x.p) ? 'Enter a valid phone number (digits, with + for the country code).' : '';
+A.safeAdd = async () => {
+  const sf = Store.settings.safety; if (sf.contacts.length >= 3) { toast('You can save up to 3 contacts.'); return; }
+  const v = await dialog({ title: 'Add a trusted contact', ok: 'Save', fields: contactFields(), validate: contactCheck }); if (!v) return;
+  safeSave({ contacts: sf.contacts.concat([{ n: v.n, p: v.p }]) }); toast('Contact saved', { kind: 'ok' });
+};
+A.safeEdit = async el => {
+  const sf = Store.settings.safety, i = +el.dataset.i, c = sf.contacts[i]; if (!c) return;
+  const v = await dialog({ title: 'Edit contact', ok: 'Save', fields: contactFields(c), validate: contactCheck }); if (!v) return;
+  safeSave({ contacts: sf.contacts.map((x, j) => j === i ? { n: v.n, p: v.p } : x) });
+};
+A.safeDel = async el => {
+  const sf = Store.settings.safety, i = +el.dataset.i, c = sf.contacts[i]; if (!c) return;
+  if (!(await confirmDlg('Remove ' + c.n + '?', 'This contact is deleted from this phone.', 'Remove', true))) return;
+  safeSave({ contacts: sf.contacts.filter((x, j) => j !== i) });
+};
+A.safeMsg = async () => {
+  const sf = Store.settings.safety;
+  const v = await dialog({ title: 'Help message', ok: 'Save', text: 'The words that are filled in when you send a help message. Keep it short.', fields: [{ id: 'm', label: 'Message', max: 200, value: sf.msg || Safe.DEFAULT_MSG }] }); if (!v) return;
+  safeSave({ msg: v.m.trim() === Safe.DEFAULT_MSG ? '' : v.m });
+};
+const nav = u => { if (window.__LC && window.__LC.nav) window.__LC.nav(u); else location.href = u; };      /* __LC exists only in the test build */
+A.safeSend = el => {
+  const sf = Store.settings.safety, c = sf.contacts[+el.dataset.i]; if (!c) return;
+  const go = link => nav(Safe.smsLink(c.p, Safe.helpText(sf.msg, link)));
+  if (el.dataset.loc === '1' && navigator.geolocation) {
+    toast('Finding your location…', { ms: 3000 });
+    navigator.geolocation.getCurrentPosition(pos => go(Safe.mapLink(pos.coords.latitude, pos.coords.longitude)), () => { toast('Could not get your location, so the message goes without it.', { ms: 4000 }); go(''); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+  } else go('');
+};
 
 /* ===== 12-calendar.js ===== */
 /* =====================================================================
@@ -8201,7 +8941,7 @@ Views.more = function () {
 
 /* ---------- generic settings setter (whitelisted) ---------- */
 const SETTABLE = {
-  haptics: v => !!v, reduceMotion: v => !!v, discreet: v => !!v, lumiKeep: v => !!v, theme: v => ['auto', 'dark', 'light', 'amoled'].includes(v) ? v : null, accent: v => ACCENTS[v] ? v : null,
+  haptics: v => !!v, reduceMotion: v => !!v, discreet: v => !!v, lumiKeep: v => !!v, quickExit: v => !!v, theme: v => ['auto', 'dark', 'light', 'amoled'].includes(v) ? v : null, accent: v => ACCENTS[v] ? v : null,
   textScale: v => [0.9, 1, 1.12, 1.25].includes(+v) ? +v : null, weekStart: v => [0, 1, 6].includes(+v) ? +v : null, 'units.temp': v => v === 'F' ? 'F' : 'C', 'units.weight': v => v === 'lb' ? 'lb' : 'kg', 'units.length': v => v === 'in' ? 'in' : 'cm', bmiScale: v => v === 'who' ? 'who' : v === 'asia' ? 'asia' : null,
   'lock.blur': v => !!v, 'lock.timeout': v => [0, 30, 60, 300, 900].includes(+v) ? +v : null,
   'reminders.period.on': v => !!v, 'reminders.fertile.on': v => !!v, 'reminders.log.on': v => !!v, 'reminders.pill.on': v => !!v,
@@ -8301,7 +9041,7 @@ A.icsExport = () => {
   const M = Store.model(), P = Store.active(), S = Store.settings; if (M.empty) { toast('Add a period first so there is something to schedule', { kind: 'bad' }); return; }
   const ev = IO.icsEvents(M, S, P.goal, Store.today());
   if (!ev.length) { toast('Nothing to schedule yet — turn on a reminder above', { kind: 'bad' }); return; }
-  const ok = saveFile('luminacycle-reminders.ics', IO.ics(ev, S.discreet ? 'Reminders' : 'LuminaCycle'), 'text/calendar'); Store.logEvent('export', 'Calendar file (' + ev.length + ' events)');
+  const ok = saveFile('luminacycle-reminders.ics', IO.ics(ev, hush(S) ? 'Reminders' : 'LuminaCycle'), 'text/calendar'); Store.logEvent('export', 'Calendar file (' + ev.length + ' events)');
   toast(ok ? `Saved ${ev.length} calendar events — open the file to add them` : 'Could not create the file', { kind: ok ? 'ok' : 'bad', ms: 5000 });
 };
 /* in-app reminder banners (Today) */
@@ -8319,7 +9059,7 @@ function notifyDue() {
   try {
     if (!Store.db || !Store.active() || Lock.locked) return; const R = Store.settings.reminders; if (!R.notif || !('Notification' in window) || Notification.permission !== 'granted') return;
     const T = Store.today(), P = Store.active(), M = Store.model();
-    dueReminders(M, T, P).forEach(r => { const key = isoOf(T) + r.t; if (remFired[key]) return; remFired[key] = 1; const title = Store.settings.discreet ? 'Reminder' : brandName(), opt = { body: Store.settings.discreet ? 'Open the app' : r.t, tag: key, icon: undefined };
+    dueReminders(M, T, P).forEach(r => { const key = isoOf(T) + r.t; if (remFired[key]) return; remFired[key] = 1; const title = hush(Store.settings) ? 'Reminder' : brandName(), opt = { body: Store.settings.discreet ? 'Open the app' : r.t, tag: key, icon: undefined };
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(g => g ? g.showNotification(title, opt) : new Notification(title, opt)).catch(() => { try { new Notification(title, opt); } catch (e) { /* unsupported */ } }); else new Notification(title, opt); });
   } catch (e) { /* notifications are best-effort */ }
 }
@@ -8346,9 +9086,10 @@ function privacyHTML() {
     <section class="card list"><div class="li"><span class="li-i violet">${ic('lock', 19)}</span><span class="li-t"><b>PIN lock</b><small>${L.on ? `${L.len}-digit PIN is on` : 'Off — anyone who opens the app can see your data'}</small></span>${L.on ? `<button class="btn sm" data-a="lockSetup">Change</button><button class="btn sm ghost" data-a="lockOff">Off</button>` : `<button class="btn sm primary" data-a="lockSetup">Set PIN</button>`}</div>
     ${L.on ? `<div class="li" style="display:block"><div class="sm b mb8">Auto-lock</div>${segHTML('setV', [[0, 'Instantly'], [30, '30 s'], [60, '1 min'], [300, '5 min'], [900, '15 min']], L.timeout, 'data-k="lock.timeout"')}</div>` : ''}
     ${swRow('lock.blur', 'Hide screen in app switcher', 'Covers the app when you switch away', L.blur, 'eyeOff', 'blue')}${swRow('discreet', 'Discreet mode', 'Renames the app “Daily Notes” and uses generic reminder titles', S.discreet, 'moon', 'violet')}</section>
-    <section class="card pad"><div class="row sp"><div><b>Encryption vault</b><div class="tiny muted">${Store.vaultOn ? 'On — data at rest is AES-256-GCM encrypted' : 'Off — data is stored as readable text in browser storage'}</div></div><span class="tag ${Store.vaultOn ? 'ok' : 'warn'}">${Store.vaultOn ? 'ON' : 'OFF'}</span></div>
+    ${safeHTML()}
+    ${Store.decoy ? '' : `<section class="card pad"><div class="row sp"><div><b>Encryption vault</b><div class="tiny muted">${Store.vaultOn ? 'On — data at rest is AES-256-GCM encrypted' : 'Off — data is stored as readable text in browser storage'}</div></div><span class="tag ${Store.vaultOn ? 'ok' : 'warn'}">${Store.vaultOn ? 'ON' : 'OFF'}</span></div>
     <p class="tiny muted mt8">A PIN only blocks casual access to the app. Encryption protects the stored data itself (for example if someone copies your browser profile). You will enter the passphrase each time the app starts. A forgotten passphrase cannot be recovered.</p>
-    <div class="btns mt12">${Store.vaultOn ? `<button class="btn" data-a="vaultChange">Change passphrase</button><button class="btn ghost" data-a="vaultOff">Turn off</button>` : `<button class="btn primary" data-a="vaultOn">${ic('lock', 17)} Turn on encryption</button>`}</div></section>
+    <div class="btns mt12">${Store.vaultOn ? `<button class="btn" data-a="vaultChange">Change passphrase</button><button class="btn ghost" data-a="vaultOff">Turn off</button>` : `<button class="btn primary" data-a="vaultOn">${ic('lock', 17)} Turn on encryption</button>`}</div></section>`}
     <section class="card pad"><h3>Good to know</h3><ul class="tips mt8"><li><span>💾</span>Backups are separate files — encrypt them with a passphrase in Data &amp; backup.</li><li><span>🔄</span>Clearing site data or uninstalling the browser erases this app’s data. Export a backup first.</li><li><span>👀</span>On a shared device, set a PIN and use discreet mode.</li></ul></section>
     <button class="btn ghost block" data-a="eraseAll" style="color:var(--bad)">${ic('trash', 17)} Erase all data on this device</button>`;
 }
@@ -11454,7 +12195,18 @@ function dayRolled() {
 }
 setInterval(dayRolled, 60000);
 
+/* a plain calculator picture for the disguised home-screen icon */
+function calcIcon(size, maskable) {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), u = size / 100;
+    g.fillStyle = '#1f2937'; if (maskable) g.fillRect(0, 0, size, size); else { const r = size * .22; g.beginPath(); g.moveTo(r, 0); g.arcTo(size, 0, size, size, r); g.arcTo(size, size, 0, size, r); g.arcTo(0, size, 0, 0, r); g.arcTo(0, 0, size, 0, r); g.fill(); }
+    g.fillStyle = '#9ca3af'; g.fillRect(24 * u, 20 * u, 52 * u, 16 * u);
+    for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { g.fillStyle = q === 3 ? (r === 2 ? '#f59e0b' : '#6b7280') : '#e5e7eb'; g.beginPath(); g.arc((31 + q * 13) * u, (49 + r * 14) * u, 5 * u, 0, Math.PI * 2); g.fill(); }
+    return c.toDataURL('image/png');
+  } catch (e) { return ''; }
+}
 function makeIcon(size, maskable) {
+  if (Store.db && Store.settings.disguise === 'calc') return calcIcon(size, maskable);
   try {
     const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
     g.fillStyle = '#0b0e14'; if (maskable) g.fillRect(0, 0, size, size); else { const r = size * .22; g.beginPath(); g.moveTo(r, 0); g.arcTo(size, 0, size, size, r); g.arcTo(size, size, 0, size, r); g.arcTo(0, size, 0, 0, r); g.arcTo(0, 0, size, 0, r); g.fill(); }
@@ -11472,7 +12224,7 @@ function setupPWA() {
     const i192 = makeIcon(192, false), i512 = makeIcon(512, true);
     if (i192) { $('link[rel=icon]').href = i192; const t = document.createElement('link'); t.rel = 'apple-touch-icon'; t.href = makeIcon(180, true); document.head.appendChild(t); }
     if (/^https?:$/.test(location.protocol) && i512) {
-      const base = location.href.split('#')[0], mf = { name: 'LuminaCycle Pro', short_name: 'LuminaCycle', description: 'Private, offline cycle tracker', start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+      const calc = !!(Store.db && Store.settings.disguise === 'calc'), quiet = Store.db && hush(Store.settings), base = location.href.split('#')[0], mf = { name: calc ? 'Calculator' : quiet ? 'Daily Notes' : 'LuminaCycle Pro', short_name: calc ? 'Calculator' : quiet ? 'Notes' : 'LuminaCycle', description: quiet ? '' : 'Private, offline cycle tracker', start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
       const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(mf)); document.head.appendChild(l);
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* optional file */ });
     }
