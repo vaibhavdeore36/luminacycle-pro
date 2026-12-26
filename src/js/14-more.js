@@ -22,7 +22,7 @@ Views.more = function () {
 
 /* ---------- generic settings setter (whitelisted) ---------- */
 const SETTABLE = {
-  haptics: v => !!v, reduceMotion: v => !!v, discreet: v => !!v, lumiKeep: v => !!v, theme: v => ['auto', 'dark', 'light', 'amoled'].includes(v) ? v : null, accent: v => ACCENTS[v] ? v : null,
+  haptics: v => !!v, reduceMotion: v => !!v, discreet: v => !!v, lumiKeep: v => !!v, quickExit: v => !!v, theme: v => ['auto', 'dark', 'light', 'amoled'].includes(v) ? v : null, accent: v => ACCENTS[v] ? v : null,
   textScale: v => [0.9, 1, 1.12, 1.25].includes(+v) ? +v : null, weekStart: v => [0, 1, 6].includes(+v) ? +v : null, 'units.temp': v => v === 'F' ? 'F' : 'C', 'units.weight': v => v === 'lb' ? 'lb' : 'kg', 'units.length': v => v === 'in' ? 'in' : 'cm', bmiScale: v => v === 'who' ? 'who' : v === 'asia' ? 'asia' : null,
   'lock.blur': v => !!v, 'lock.timeout': v => [0, 30, 60, 300, 900].includes(+v) ? +v : null,
   'reminders.period.on': v => !!v, 'reminders.fertile.on': v => !!v, 'reminders.log.on': v => !!v, 'reminders.pill.on': v => !!v,
@@ -122,7 +122,7 @@ A.icsExport = () => {
   const M = Store.model(), P = Store.active(), S = Store.settings; if (M.empty) { toast('Add a period first so there is something to schedule', { kind: 'bad' }); return; }
   const ev = IO.icsEvents(M, S, P.goal, Store.today());
   if (!ev.length) { toast('Nothing to schedule yet — turn on a reminder above', { kind: 'bad' }); return; }
-  const ok = saveFile('luminacycle-reminders.ics', IO.ics(ev, S.discreet ? 'Reminders' : 'LuminaCycle'), 'text/calendar'); Store.logEvent('export', 'Calendar file (' + ev.length + ' events)');
+  const ok = saveFile('luminacycle-reminders.ics', IO.ics(ev, hush(S) ? 'Reminders' : 'LuminaCycle'), 'text/calendar'); Store.logEvent('export', 'Calendar file (' + ev.length + ' events)');
   toast(ok ? `Saved ${ev.length} calendar events — open the file to add them` : 'Could not create the file', { kind: ok ? 'ok' : 'bad', ms: 5000 });
 };
 /* in-app reminder banners (Today) */
@@ -140,7 +140,7 @@ function notifyDue() {
   try {
     if (!Store.db || !Store.active() || Lock.locked) return; const R = Store.settings.reminders; if (!R.notif || !('Notification' in window) || Notification.permission !== 'granted') return;
     const T = Store.today(), P = Store.active(), M = Store.model();
-    dueReminders(M, T, P).forEach(r => { const key = isoOf(T) + r.t; if (remFired[key]) return; remFired[key] = 1; const title = Store.settings.discreet ? 'Reminder' : brandName(), opt = { body: Store.settings.discreet ? 'Open the app' : r.t, tag: key, icon: undefined };
+    dueReminders(M, T, P).forEach(r => { const key = isoOf(T) + r.t; if (remFired[key]) return; remFired[key] = 1; const title = hush(Store.settings) ? 'Reminder' : brandName(), opt = { body: Store.settings.discreet ? 'Open the app' : r.t, tag: key, icon: undefined };
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(g => g ? g.showNotification(title, opt) : new Notification(title, opt)).catch(() => { try { new Notification(title, opt); } catch (e) { /* unsupported */ } }); else new Notification(title, opt); });
   } catch (e) { /* notifications are best-effort */ }
 }
@@ -167,9 +167,10 @@ function privacyHTML() {
     <section class="card list"><div class="li"><span class="li-i violet">${ic('lock', 19)}</span><span class="li-t"><b>PIN lock</b><small>${L.on ? `${L.len}-digit PIN is on` : 'Off — anyone who opens the app can see your data'}</small></span>${L.on ? `<button class="btn sm" data-a="lockSetup">Change</button><button class="btn sm ghost" data-a="lockOff">Off</button>` : `<button class="btn sm primary" data-a="lockSetup">Set PIN</button>`}</div>
     ${L.on ? `<div class="li" style="display:block"><div class="sm b mb8">Auto-lock</div>${segHTML('setV', [[0, 'Instantly'], [30, '30 s'], [60, '1 min'], [300, '5 min'], [900, '15 min']], L.timeout, 'data-k="lock.timeout"')}</div>` : ''}
     ${swRow('lock.blur', 'Hide screen in app switcher', 'Covers the app when you switch away', L.blur, 'eyeOff', 'blue')}${swRow('discreet', 'Discreet mode', 'Renames the app “Daily Notes” and uses generic reminder titles', S.discreet, 'moon', 'violet')}</section>
-    <section class="card pad"><div class="row sp"><div><b>Encryption vault</b><div class="tiny muted">${Store.vaultOn ? 'On — data at rest is AES-256-GCM encrypted' : 'Off — data is stored as readable text in browser storage'}</div></div><span class="tag ${Store.vaultOn ? 'ok' : 'warn'}">${Store.vaultOn ? 'ON' : 'OFF'}</span></div>
+    ${safeHTML()}
+    ${Store.decoy ? '' : `<section class="card pad"><div class="row sp"><div><b>Encryption vault</b><div class="tiny muted">${Store.vaultOn ? 'On — data at rest is AES-256-GCM encrypted' : 'Off — data is stored as readable text in browser storage'}</div></div><span class="tag ${Store.vaultOn ? 'ok' : 'warn'}">${Store.vaultOn ? 'ON' : 'OFF'}</span></div>
     <p class="tiny muted mt8">A PIN only blocks casual access to the app. Encryption protects the stored data itself (for example if someone copies your browser profile). You will enter the passphrase each time the app starts. A forgotten passphrase cannot be recovered.</p>
-    <div class="btns mt12">${Store.vaultOn ? `<button class="btn" data-a="vaultChange">Change passphrase</button><button class="btn ghost" data-a="vaultOff">Turn off</button>` : `<button class="btn primary" data-a="vaultOn">${ic('lock', 17)} Turn on encryption</button>`}</div></section>
+    <div class="btns mt12">${Store.vaultOn ? `<button class="btn" data-a="vaultChange">Change passphrase</button><button class="btn ghost" data-a="vaultOff">Turn off</button>` : `<button class="btn primary" data-a="vaultOn">${ic('lock', 17)} Turn on encryption</button>`}</div></section>`}
     <section class="card pad"><h3>Good to know</h3><ul class="tips mt8"><li><span>💾</span>Backups are separate files — encrypt them with a passphrase in Data &amp; backup.</li><li><span>🔄</span>Clearing site data or uninstalling the browser erases this app’s data. Export a backup first.</li><li><span>👀</span>On a shared device, set a PIN and use discreet mode.</li></ul></section>
     <button class="btn ghost block" data-a="eraseAll" style="color:var(--bad)">${ic('trash', 17)} Erase all data on this device</button>`;
 }

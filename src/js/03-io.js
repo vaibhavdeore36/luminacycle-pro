@@ -267,7 +267,7 @@ table{border-collapse:collapse;width:100%;font-size:9.6pt;margin:6px 0}th{backgr
     add('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
   }
   function icsEvents(model, st, goal, today) {
-    const R = st.reminders || {}, disc = st.discreet, ev = [];
+    const R = st.reminders || {}, disc = !!(st.discreet || st.disguise === 'calc'), ev = [];
     const T = (a, b) => disc ? '🗓️ Reminder' : a + b;
     model.blocks.filter(b => b.predicted && b.k <= 6).forEach(b => {
       if (b.s >= today) ev.push({ uid: 'p' + b.s, s: b.s, e: b.s + b.pLen, title: T('🩸 Period expected', ' (estimate)'), desc: disc ? '' : 'Predicted by LuminaCycle Pro from your logged cycles. Estimates only.', lead: R.period && R.period.on ? R.period.lead : null });

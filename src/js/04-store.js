@@ -5,8 +5,9 @@
 const Store = (() => {
   const SNAP_KEY = 'lc_snapshots_v1';
   const mem = {};
-  const status = { persistent: true, quota: false, savedAt: 0, error: '', vault: false };
+  const status = { persistent: true, quota: false, savedAt: 0, error: '', vault: false, decoy: false };
   let DB = null, vault = null, vaultPkg = null, saveT = null, saving = Promise.resolve(), modelCache = null, erased = false;
+  let KEY = APP.key, SNAPK = SNAP_KEY;      /* where this session reads/writes; the decoy PIN switches both to separate keys */
   const listeners = [], hist = [];
 
   /* ---- safe storage ---- */
@@ -24,8 +25,8 @@ const Store = (() => {
 
   /* ---- defaults & normalisation ---- */
   const defSettings = () => ({
-    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false,
-    brand: { name: '', tagline: '', clinic: '' }, refDate: '', lock: { on: false, salt: '', hash: '', len: 4, timeout: 60, blur: true },
+    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false, disguise: 'off', quickExit: false, safety: { contacts: [], msg: '' },
+    brand: { name: '', tagline: '', clinic: '' }, refDate: '', lock: { on: false, salt: '', hash: '', len: 4, timeout: 60, blur: true, dSalt: '', dHash: '' },
     reminders: { period: { on: true, lead: 2 }, fertile: { on: false, lead: 1 }, log: { on: false, time: '21:00' }, pill: { on: false, time: '08:00' }, water: { on: false, from: '08:00', to: '21:00', every: 2 }, notif: false }, introSeen: false
   });
   function normSettings(raw) {
@@ -33,7 +34,8 @@ const Store = (() => {
     if (raw && typeof raw === 'object') {
       if (raw.lock && typeof raw.lock === 'object') {
         const l = raw.lock;
-        s.lock = { on: !!l.on && typeof l.hash === 'string' && l.hash.length > 0, salt: cleanStr(l.salt, 64), hash: cleanStr(l.hash, 100), len: clamp(Math.round(Number(l.len) || 4), 4, 8), timeout: clamp(Math.round(Number(l.timeout) || 0), 0, 3600), blur: l.blur !== false };
+        s.lock = { on: !!l.on && typeof l.hash === 'string' && l.hash.length > 0, salt: cleanStr(l.salt, 64), hash: cleanStr(l.hash, 100), len: clamp(Math.round(Number(l.len) || 4), 4, 8), timeout: clamp(Math.round(Number(l.timeout) || 0), 0, 3600), blur: l.blur !== false, dSalt: '', dHash: '' };
+        if (s.lock.on && typeof l.dHash === 'string' && l.dHash && typeof l.dSalt === 'string' && l.dSalt) { s.lock.dSalt = cleanStr(l.dSalt, 64); s.lock.dHash = cleanStr(l.dHash, 100); }
       }
       if (typeof raw.refDate === 'string' && validISO(raw.refDate)) s.refDate = raw.refDate;
       s.introSeen = !!raw.introSeen;
@@ -97,8 +99,8 @@ const Store = (() => {
   }
   function queueSave() { clearTimeout(saveT); saveT = setTimeout(flush, 350); }
   function writeNow(text) {
-    let ok = ls.set(APP.key, text);
-    if (!ok && status.quota) { ls.del(SNAP_KEY); ok = ls.set(APP.key, text); }
+    let ok = ls.set(KEY, text);
+    if (!ok && status.quota) { ls.del(SNAPK); ok = ls.set(KEY, text); }
     if (ok) { status.savedAt = Date.now(); status.error = status.error === 'repaired' || status.error === 'migrated' ? status.error : ''; }
     else status.error = status.quota ? 'quota' : 'unavailable';
   }
@@ -201,13 +203,13 @@ const Store = (() => {
   }
 
   /* ---- snapshots (safety net before destructive actions) ---- */
-  const snapList = () => { try { return JSON.parse(ls.get(SNAP_KEY) || '[]'); } catch (e) { return []; } };
+  const snapList = () => { try { return JSON.parse(ls.get(SNAPK) || '[]'); } catch (e) { return []; } };
   async function snapshot(reason) {
     try {
       const text = await serialize(); if (text.length > 2.5e6) return false;
       const arr = snapList(); arr.unshift({ id: uid(), t: Date.now(), reason: cleanStr(reason, 60), days: Object.values(DB.profiles).reduce((n, p) => n + Object.keys(p.days).length, 0), sealed: status.vault, text });
       while (arr.length > 3) arr.pop();
-      if (!ls.set(SNAP_KEY, JSON.stringify(arr))) { arr.length = 1; ls.set(SNAP_KEY, JSON.stringify(arr)); }
+      if (!ls.set(SNAPK, JSON.stringify(arr))) { arr.length = 1; ls.set(SNAPK, JSON.stringify(arr)); }
       return true;
     } catch (e) { return false; }
   }
@@ -226,20 +228,41 @@ const Store = (() => {
     if (!Crypt.can()) throw new Error('Encryption is not available in this browser context.');
     const salt = Crypt.randSalt(), iter = 250000;
     vault = { key: await Crypt.key(pass, fromB64(salt), iter), salt, iter }; status.vault = true;
-    ls.del(SNAP_KEY); ls.del(APP.legacyKey); DB.meta.log.unshift({ t: Date.now(), type: 'security', msg: 'Encryption vault enabled' });
+    ls.del(SNAPK); if (!status.decoy) ls.del(APP.legacyKey); DB.meta.log.unshift({ t: Date.now(), type: 'security', msg: 'Encryption vault enabled' });
     await flush();
   }
   async function disableVault() { vault = null; status.vault = false; DB.meta.log.unshift({ t: Date.now(), type: 'security', msg: 'Encryption vault disabled' }); await flush(); }
+  /* Decoy PIN: switch to a separate, believable tracker. The real data stays untouched under its own storage key and is
+     never read, written, snapshotted or erased while the decoy is open (a full reload is the only way back to it). */
+  function enterDecoy() {
+    const L = DB.settings.lock; if (!L.dHash || !L.dSalt) return false;
+    const real = DB.settings, dk = APP.key + '_decoy'; let db = null;
+    try { const raw = ls.get(dk); db = raw ? normalizeDB(JSON.parse(raw)) : null; } catch (e) { db = null; }
+    if (!db || !db.activeId) {
+      db = blankDB();
+      const d = Safe.decoyDays(localToday(), (Date.now() & 0x7fffffff) | 1), p = newProfile({ name: 'Me', goal: 'track', cycleLen: d.cycleLen, periodLen: d.periodLen, days: d.days });
+      db.profiles[p.id] = p; db.activeId = p.id;
+    }
+    /* it must look like an ordinary app: same language, region and look, and a PIN that is "on" (the decoy PIN itself) */
+    const keep = ['cc', 'lang', 'theme', 'accent', 'textScale', 'units', 'weekStart', 'haptics', 'reduceMotion', 'discreet', 'disguise', 'quickExit', 'bmiScale'];
+    keep.forEach(k => { db.settings[k] = deep(real[k]); });
+    db.settings.introSeen = true; db.settings.safety = { contacts: [], msg: '' };
+    db.settings.lock = { on: true, salt: L.dSalt, hash: L.dHash, len: L.len, timeout: L.timeout, blur: L.blur, dSalt: '', dHash: '' };
+    KEY = dk; SNAPK = SNAP_KEY + '_decoy'; DB = db; vault = null; vaultPkg = null; status.vault = false; status.decoy = true;
+    hist.length = 0; modelCache = null; queueSave(); return true;
+  }
+  function dropDecoy() { if (status.decoy) return; ls.del(APP.key + '_decoy'); ls.del(SNAP_KEY + '_decoy'); }
   async function eraseAll() {
     erased = true; clearTimeout(saveT); saveT = null;
+    if (status.decoy) { [KEY, SNAPK].forEach(k => ls.del(k)); return; }   /* asked from inside the decoy: wipe only the decoy */
     [APP.key, APP.legacyKey, SNAP_KEY].forEach(k => ls.del(k));
     try { const ks = []; for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.filter(k => /^(luminacycle_pro|lc_)/.test(k || '')).forEach(k => ls.del(k)); } catch (e) { /* ignore */ }
     Object.keys(mem).forEach(k => delete mem[k]);
   }
-  const usage = () => { let n = 0; try { Object.keys(localStorage).filter(k => /^(luminacycle_pro_v3|lc_)/.test(k)).forEach(k => { n += (localStorage.getItem(k) || '').length * 2; }); } catch (e) { n = (mem[APP.key] || '').length * 2; } return n; };
+  const usage = () => { let n = 0; try { Object.keys(localStorage).filter(k => /^(luminacycle_pro_v3|lc_)/.test(k) && (!status.decoy || /_decoy$/.test(k))).forEach(k => { n += (localStorage.getItem(k) || '').length * 2; }); } catch (e) { n = (mem[APP.key] || '').length * 2; } return n; };
 
   return {
-    init, unlock, flush, on: f => listeners.push(f), emit, status, get db() { return DB; }, active, today, model, ctxOf,
+    init, unlock, enterDecoy, dropDecoy, flush, on: f => listeners.push(f), emit, status, get decoy() { return status.decoy; }, get db() { return DB; }, active, today, model, ctxOf,
     mutate, setDay, undo, canUndo, setSettings, logEvent, markBackup, backupDue, addProfile, switchProfile, deleteProfile, newProfile,
     snapshot, snapList, restoreSnapshot, replaceAll, importProfiles, enableVault, disableVault, eraseAll, usage, defSettings, normalizeDB, blankDB, get settings() { return DB.settings; }, get vaultOn() { return status.vault; }
   };

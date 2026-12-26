@@ -94,6 +94,7 @@ function quickLogHTML(M, T, P) {
   const symChips = ids.map(id => { const i = symInfo(id, P), v = (log.sym && log.sym[id]) || 0; return symChip(i, v, 'qSym'); }).join('');
   const moods = MOODS.slice(0, 8).map(m => `<button class="chip${log.moods && log.moods.includes(m.id) ? ' on' : ''}" data-a="qMood" data-id="${m.id}"><span class="e">${m.e}</span>${m.l}</button>`).join('');
   return `<section class="card pad"><div class="row sp"><h3>Quick log</h3><button class="link" data-a="openToday">Full log ${ic('chevR', 14)}</button></div>
+    <button type="button" class="btn soft block mt8" data-a="sayOpen">${ic('mic', 18)} Say how you feel</button>
     <p class="tiny faint mt4">Tap a symptom again to raise its intensity; a fourth tap clears it.</p>
     <div class="chips mt8">${symChips}</div><div class="divider mt12"></div><div class="chips mt12">${moods}</div><div class="divider mt12"></div><div class="chips mt12"><button class="chip" data-a="qVit"><span class="e">🩺</span>Add a reading</button><button class="chip" data-a="qEv"><span class="e">📝</span>Add a life event</button><button class="chip" data-a="medAdd"><span class="e">💊</span>Add a medicine</button></div></section>`;
 }

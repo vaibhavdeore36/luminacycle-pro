@@ -8,7 +8,18 @@ function dayRolled() {
 }
 setInterval(dayRolled, 60000);
 
+/* a plain calculator picture for the disguised home-screen icon */
+function calcIcon(size, maskable) {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), u = size / 100;
+    g.fillStyle = '#1f2937'; if (maskable) g.fillRect(0, 0, size, size); else { const r = size * .22; g.beginPath(); g.moveTo(r, 0); g.arcTo(size, 0, size, size, r); g.arcTo(size, size, 0, size, r); g.arcTo(0, size, 0, 0, r); g.arcTo(0, 0, size, 0, r); g.fill(); }
+    g.fillStyle = '#9ca3af'; g.fillRect(24 * u, 20 * u, 52 * u, 16 * u);
+    for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { g.fillStyle = q === 3 ? (r === 2 ? '#f59e0b' : '#6b7280') : '#e5e7eb'; g.beginPath(); g.arc((31 + q * 13) * u, (49 + r * 14) * u, 5 * u, 0, Math.PI * 2); g.fill(); }
+    return c.toDataURL('image/png');
+  } catch (e) { return ''; }
+}
 function makeIcon(size, maskable) {
+  if (Store.db && Store.settings.disguise === 'calc') return calcIcon(size, maskable);
   try {
     const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
     g.fillStyle = '#0b0e14'; if (maskable) g.fillRect(0, 0, size, size); else { const r = size * .22; g.beginPath(); g.moveTo(r, 0); g.arcTo(size, 0, size, size, r); g.arcTo(size, size, 0, size, r); g.arcTo(0, size, 0, 0, r); g.arcTo(0, 0, size, 0, r); g.fill(); }
@@ -26,7 +37,7 @@ function setupPWA() {
     const i192 = makeIcon(192, false), i512 = makeIcon(512, true);
     if (i192) { $('link[rel=icon]').href = i192; const t = document.createElement('link'); t.rel = 'apple-touch-icon'; t.href = makeIcon(180, true); document.head.appendChild(t); }
     if (/^https?:$/.test(location.protocol) && i512) {
-      const base = location.href.split('#')[0], mf = { name: 'LuminaCycle Pro', short_name: 'LuminaCycle', description: 'Private, offline cycle tracker', start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+      const calc = !!(Store.db && Store.settings.disguise === 'calc'), quiet = Store.db && hush(Store.settings), base = location.href.split('#')[0], mf = { name: calc ? 'Calculator' : quiet ? 'Daily Notes' : 'LuminaCycle Pro', short_name: calc ? 'Calculator' : quiet ? 'Notes' : 'LuminaCycle', description: quiet ? '' : 'Private, offline cycle tracker', start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
       const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(mf)); document.head.appendChild(l);
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* optional file */ });
     }

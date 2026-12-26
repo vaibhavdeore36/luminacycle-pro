@@ -16,6 +16,8 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   chevR: '<path d="M9 5l7 7-7 7"/>', chevL: '<path d="M15 5l-7 7 7 7"/>', chevD: '<path d="M5 9l7 7 7-7"/>', chevU: '<path d="M5 15l7-7 7 7"/>',
   drop: '<path d="M12 3c3.6 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.400 8.400 7.200 12 3z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',
   lock: '<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   unlock: '<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 7.500-1.900"/>',
   shield: '<path d="M12 3l7 3v5.500c0 4.500-3 7.700-7 9.500-4-1.800-7-5-7-9.500V6z"/>',
@@ -47,7 +49,9 @@ const ic = (n, s) => `<svg class="ic" viewBox="0 0 24 24" width="${s || 20}" hei
 /* ---------- small helpers ---------- */
 const buzz = ms => { try { if (Store.db && Store.settings.haptics && navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) { /* ignore */ } };
 const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(','); };
-const brandName = () => Store.settings.discreet ? 'Daily Notes' : (Store.settings.brand.name || APP.name);
+const brandName = () => Store.settings.disguise === 'calc' ? 'Calculator' : Store.settings.discreet ? 'Daily Notes' : (Store.settings.brand.name || APP.name);
+/* a quiet app: the calculator disguise and discreet mode both use plain names and generic reminder titles */
+const hush = S => !!(S && (S.discreet || S.disguise === 'calc'));
 const tempOut = c => Store.settings.units.temp === 'F' ? cToF(c) : c;
 const tempIn = v => Store.settings.units.temp === 'F' ? fToC(v) : v;
 const tempU = () => '°' + Store.settings.units.temp;
@@ -96,7 +100,7 @@ function applyTheme() {
   const acc = ACCENTS[s.accent] || ACCENTS.rose; r.style.setProperty('--accent', acc); r.style.setProperty('--accent-rgb', hexRgb(acc)); r.style.setProperty('--fs', s.textScale);
   r.classList.toggle('rm', !!s.reduceMotion);
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = { dark: '#0b0e14', light: '#f6f3f8', amoled: '#000000' }[mode];
-  document.title = brandName() + (s.discreet ? '' : ' — Private cycle intelligence');
+  document.title = brandName() + (hush(s) ? '' : ' — Private cycle intelligence');
 }
 if (mqDark && mqDark.addEventListener) mqDark.addEventListener('change', () => { if (Store.db && Store.settings.theme === 'auto') applyTheme(); });
 function applyPhaseTheme() {
@@ -210,10 +214,11 @@ function renderTop() {
   const titles = { today: 'Today', calendar: 'Calendar', insights: 'Insights', health: 'My readings', more: 'More' };
   const hr = new Date().getHours(), greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const sim = S.refDate ? `<span class="sim" title="Simulated date">⏱ ${esc(fShort(T))}</span>` : '';
-  $('#top').innerHTML = `<div class="top-in"><div class="brand">${UI.tab === 'health' ? `<button class="icon-btn" data-a="tab" data-t="more" aria-label="Back to More">${ic('chevL', 20)}</button>` : `<div class="logo">${S.discreet ? '📝' : 'LC'}</div>`}<div><h1>${UI.tab === 'today' && p ? esc(greet + (p.name && p.name !== 'Me' ? ', ' + p.name.split(' ')[0] : '')) : esc(titles[UI.tab] || '')}</h1><p>${esc(UI.tab === 'today' ? fLong(T) : UI.tab === 'health' ? 'Plans, charts and export' : brandName())} ${sim}</p></div></div>
+  $('#top').innerHTML = `<div class="top-in"><div class="brand">${UI.tab === 'health' ? `<button class="icon-btn" data-a="tab" data-t="more" aria-label="Back to More">${ic('chevL', 20)}</button>` : `<div class="logo">${brandMark()}</div>`}<div><h1>${UI.tab === 'today' && p ? esc(greet + (p.name && p.name !== 'Me' ? ', ' + p.name.split(' ')[0] : '')) : esc(titles[UI.tab] || '')}</h1><p>${esc(UI.tab === 'today' ? fLong(T) : UI.tab === 'health' ? 'Plans, charts and export' : brandName())} ${sim}</p></div></div>
     <div class="top-act">${Store.canUndo() ? `<button class="icon-btn" data-a="undoNow" aria-label="Undo last change">${ic('undo', 19)}</button>` : ''}
     <button class="icon-btn" data-a="shieldNow" aria-label="Hide screen">${ic('eyeOff', 19)}</button>${S.lock.on || Store.vaultOn ? `<button class="icon-btn" data-a="lockNow" aria-label="Lock app">${ic('lock', 19)}</button>` : ''}
     ${p ? `<button class="avatar" data-a="openProfiles" aria-label="Profile: ${esc(p.name)}">${esc(p.avatar)}</button>` : ''}</div></div>`;
+  syncQx();
 }
 A.tab = el => { const v = $('#view'); UI.scroll[UI.tab] = v.scrollTop; UI.tab = el.dataset.t; buzz(6); render(); };
 A.undoNow = () => { const l = Store.undo(); if (l) { buzz(8); toast('Undid: ' + l.replace(/^Edit /, 'edit of ')); } };

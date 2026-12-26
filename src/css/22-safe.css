@@ -1,0 +1,25 @@
+/* ============ Safe space · calculator lock, quick-exit button, safety card ============ */
+.calc{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;user-select:none;-webkit-user-select:none}
+.calc-disp{min-height:112px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:8px 10px 4px;touch-action:manipulation}
+.calc-trail{min-height:1.3em;font-size:.95rem;color:var(--tx3);font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;white-space:nowrap}
+.calc-val{font-size:3.4rem;line-height:1.1;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;white-space:nowrap;color:var(--tx)}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calc-keys button{aspect-ratio:1/1;width:100%;border-radius:50%;font-size:1.5rem;font-weight:500;display:grid;place-items:center;background:var(--card2);color:var(--tx);border:1px solid var(--line);transition:filter .12s,transform .1s var(--ease);touch-action:manipulation}
+.calc-keys button:active{transform:scale(.94);filter:brightness(1.25)}
+.calc-keys button.fn{background:var(--card);color:var(--tx2)}
+.calc-keys button.op{background:#f59e0b;color:#fff;border-color:transparent;font-size:1.7rem}
+.calc-keys button.eq{background:#f59e0b;color:#fff;border-color:transparent;font-size:1.7rem}
+@media (max-height:700px){.calc{width:min(280px,100%)}.calc-keys{gap:8px}.calc-keys button{font-size:1.3rem}.calc-disp{min-height:84px}.calc-val{font-size:2.8rem}}
+
+/* quick-exit: a small round button that locks the app at once (only when the user turned it on) */
+.qx{position:fixed;z-index:150;right:14px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 18px);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;line-height:1;background:var(--card2);color:var(--tx2);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:.8;transition:opacity .15s,transform .12s var(--ease)}
+.qx:active{opacity:1;transform:scale(.92)}
+@media (min-width:900px){.qx{bottom:22px}}
+
+/* safety card */
+.sf-call{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.sf-num{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:.01em}
+.sf-ct{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sf-ct:last-child{border-bottom:0}
+a.btn{text-decoration:none}
+.sf-msg{white-space:pre-wrap;word-break:break-word;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:.9rem}
