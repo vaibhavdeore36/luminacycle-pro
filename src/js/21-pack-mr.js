@@ -338,5 +338,12 @@ PACKS.mr = { meta: {"by":"LuminaCycle team (machine-assisted draft)","rev":"none
   "As printed on the pack": "पॅकवर छापल्याप्रमाणे",
   "As written by your doctor": "डॉक्टरांनी लिहिल्याप्रमाणे",
   "As on the label": "लेबलवर आहे तसे",
-  "Amount each time": "प्रत्येक वेळची मात्रा"
+  "Amount each time": "प्रत्येक वेळची मात्रा",
+  "Care calendar": "काळजी कॅलेंडर",
+  "Screenings, vaccines and check-ups for your age": "तुमच्या वयासाठी तपासण्या, लसी आणि चेक-अप",
+  "{#0} check to think about now": "{#0} तपासणीकडे आत्ता लक्ष द्यायचे आहे",
+  "{#0} checks to think about now": "{#0} तपासण्यांकडे आत्ता लक्ष द्यायचे आहे",
+  "{#0} coming up soon": "{#0} लवकरच येत आहेत",
+  "Cycle Lab": "चक्र लॅब",
+  "Patterns in your own logs, small experiments, bleeding table": "तुमच्या स्वतःच्या नोंदींमधील पॅटर्न, छोटे प्रयोग, रक्तस्रावाचा तक्ता"
 } };

@@ -1,0 +1,19 @@
+/* =====================================================================
+   24 · Care calendar, Cycle Lab, notes for my doctor
+   ===================================================================== */
+.care-it{margin-top:12px}
+.care-t{font-size:1.02rem;line-height:1.25;margin:0}
+.care-msg{color:var(--tx2)}
+.care-it.st-now,.care-it.st-late{border-color:rgba(245,158,11,.55)}
+.care-it.st-done{opacity:.93}
+.care-marks{display:flex;flex-wrap:wrap;gap:6px}
+.chip.mark{min-height:32px;padding:0 4px 0 11px;cursor:default;font-size:.8rem}
+.care-x{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--tx2)}
+.care-x:active{background:rgba(var(--accent-rgb),.2)}
+.lab-meter{margin-top:12px}
+.lab-opts{display:flex;flex-direction:column;gap:8px}
+.lab-opt{width:100%;justify-content:flex-start;min-height:50px;padding:0 16px;text-align:left;font-size:.95rem}
+.lab-opt.ghost{background:transparent;color:var(--tx2)}
+.lab-score b{font-size:2.5rem;line-height:1;font-weight:800}
+.lab-score span{color:var(--tx2);font-weight:650}
+.care-it .tag{white-space:nowrap;flex:none}

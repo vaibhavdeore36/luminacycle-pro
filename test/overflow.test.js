@@ -7,7 +7,7 @@ const { launch } = require('./pw.js'); const assert = require('assert');
     await page.goto(t.url); await page.waitForTimeout(300); await page.click('[data-a=obDemo]'); await page.waitForTimeout(900);
     const audit = async tag => {
       const r = await L(() => { const de = document.documentElement, W = innerWidth;
-        const off = [...document.querySelectorAll('#view *, #top *, #nav *, .sheet *')].filter(e => { if (e.closest('svg') && e.tagName !== 'svg') return false; const b = e.getBoundingClientRect(); if (!b.width || !b.height) return false; if (e.closest('.strip,.scroll-x,[data-scroll],.tl-wrap,.tl-sp,.tl-scroll,.heat,.chips.scroll,.tbl-w,table,.dcard')) return false; const cs = getComputedStyle(e); if (cs.position === 'fixed') return false; return b.right > W + 1 || b.left < -1; }).slice(0, 5).map(e => e.tagName + '.' + (typeof e.className === 'string' ? e.className : '') + ' [' + Math.round(e.getBoundingClientRect().left) + ',' + Math.round(e.getBoundingClientRect().right) + ']');
+        const off = [...document.querySelectorAll('#view *, #top *, #nav *, .sheet *')].filter(e => { if (e.closest('svg') && e.tagName !== 'svg') return false; const b = e.getBoundingClientRect(); if (!b.width || !b.height) return false; if (e.closest('.strip,.scroll-x,[data-scroll],.tl-wrap,.tl-sp,.tl-scroll,.heat,.chips.scroll,.seg.scroll,.tbl-w,table,.dcard')) return false; const cs = getComputedStyle(e); if (cs.position === 'fixed') return false; return b.right > W + 1 || b.left < -1; }).slice(0, 5).map(e => e.tagName + '.' + (typeof e.className === 'string' ? e.className : '') + ' [' + Math.round(e.getBoundingClientRect().left) + ',' + Math.round(e.getBoundingClientRect().right) + ']');
         return { scrolls: de.scrollWidth > de.clientWidth, sw: de.scrollWidth, W, off }; });
       if (r.scrolls || r.off.length) { bad++; console.log('  ✗', w + 'px', tag, JSON.stringify(r)); }
     };
@@ -24,6 +24,17 @@ const { launch } = require('./pw.js'); const assert = require('assert');
       const el = await page.$(`.page [data-a=${a}]`); if (!el) { console.log('  (no row for ' + a + ')'); continue; }
       await el.click(); await page.waitForTimeout(450); await audit('sheet ' + a);
     }
+    /* Wave 2 screens */
+    await page.evaluate(() => { window.__LC.Sheet.closeAll(); window.__LC.Store.mutate('t', P => { P.dob = '1994-03-10'; }); }); await page.waitForTimeout(250);
+    await page.click('.page [data-a=openCare]'); await page.waitForTimeout(450); await audit('care calendar (IN)');
+    await page.evaluate(() => window.__LC.A.setCC({ dataset: { v: 'US' } })); await page.waitForTimeout(450); await audit('care calendar (US)');
+    await page.evaluate(() => window.__LC.A.setCC({ dataset: { v: 'IN' } })); await page.waitForTimeout(300);
+    await page.click('.sheet [data-a=careVisit]'); await page.waitForTimeout(600); await audit('doctor notes');
+    await page.evaluate(() => window.__LC.Sheet.closeAll()); await page.waitForTimeout(250);
+    await page.click('.page [data-a=openLab]'); await page.waitForTimeout(450);
+    for (const tab of ['rhythm', 'links', 'exp', 'bleed', 'mind']) { await page.click(`.sheet [data-a=labTab][data-v=${tab}]`); await page.waitForTimeout(300); await audit('lab/' + tab); }
+    await page.click('.sheet [data-a=labStartQ][data-v=phq9]'); await page.waitForTimeout(250); await audit('questionnaire');
+    for (let i = 0; i < 9; i++) { await page.click(`.sheet [data-a=labAns][data-v="${i === 8 ? 3 : 1}"]`); await page.waitForTimeout(120); } await audit('support card');
     await page.evaluate(() => window.__LC.Sheet.closeAll()); await page.waitForTimeout(250);
     await page.evaluate(() => window.__LC.openDay(new Date().toISOString().slice(0, 10))); await page.waitForTimeout(450);
     for (const id of ['body', 'sex', 'life']) { await page.evaluate(i => { const b = document.querySelector('[data-a=secTog][data-id=' + i + ']'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, id); await page.waitForTimeout(150); }

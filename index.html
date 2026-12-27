@@ -568,6 +568,26 @@ a.btn{text-decoration:none}
 .sy-day{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .sy-day label.chip{position:relative;cursor:pointer}
 .sy-date{background:transparent;border:0;color:inherit;font:inherit;width:9.5em;min-height:32px}
+
+/* =====================================================================
+   24 · Care calendar, Cycle Lab, notes for my doctor
+   ===================================================================== */
+.care-it{margin-top:12px}
+.care-t{font-size:1.02rem;line-height:1.25;margin:0}
+.care-msg{color:var(--tx2)}
+.care-it.st-now,.care-it.st-late{border-color:rgba(245,158,11,.55)}
+.care-it.st-done{opacity:.93}
+.care-marks{display:flex;flex-wrap:wrap;gap:6px}
+.chip.mark{min-height:32px;padding:0 4px 0 11px;cursor:default;font-size:.8rem}
+.care-x{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--tx2)}
+.care-x:active{background:rgba(var(--accent-rgb),.2)}
+.lab-meter{margin-top:12px}
+.lab-opts{display:flex;flex-direction:column;gap:8px}
+.lab-opt{width:100%;justify-content:flex-start;min-height:50px;padding:0 16px;text-align:left;font-size:.95rem}
+.lab-opt.ghost{background:transparent;color:var(--tx2)}
+.lab-score b{font-size:2.5rem;line-height:1;font-weight:800}
+.lab-score span{color:var(--tx2);font-weight:650}
+.care-it .tag{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -769,7 +789,7 @@ const Locale = {
    01 · CORE — constants, helpers, catalogs, sanitizers, crypto
    (DOM-free so it can be unit-tested in Node)
    ===================================================================== */
-const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.1.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
+const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.2.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
 const DAY = 86400000;
 
 /* ---------- generic helpers ---------- */
@@ -1254,6 +1274,8 @@ function cleanSettings(raw, base) {
   ['haptics', 'reduceMotion', 'discreet', 'lumiKeep', 'quickExit'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
   if (raw.disguise === 'calc' || raw.disguise === 'off') s.disguise = raw.disguise;
   if (raw.safety && typeof raw.safety === 'object') s.safety = Safe.cleanSafety(raw.safety);
+  if (raw.care && typeof raw.care === 'object') s.care = Care.clean(raw.care);
+  if (raw.lab && typeof raw.lab === 'object') s.lab = Lab.clean(raw.lab);
   if (raw.brand && typeof raw.brand === 'object') s.brand = { name: cleanStr(raw.brand.name, 40), tagline: cleanStr(raw.brand.tagline, 80), clinic: cleanStr(raw.brand.clinic, 80) };
   if (raw.reminders && typeof raw.reminders === 'object') {
     const r = raw.reminders, b = s.reminders || {};
@@ -5721,16 +5743,529 @@ const SayIt = (() => {
   return { parse, apply, norm, lexIds, _lex: () => LEX, EXAMPLES: ['bahut cramps aur thoda headache, slept 5 hours, period started', 'tired and irritable, drank 3 glasses of water, walked 20 minutes', 'पेट दर्द और थकान, नींद नहीं आई', 'मला खूप थकवा आहे आणि डोकेदुखी', 'yesterday heavy bleeding, 3 pads, cramps severe'] };
 })();
 
+/* ===== 02u-lab.js ===== */
+/* =====================================================================
+   02u · LAB — what her own logs say, with honest limits. Pure functions.
+
+   Three kinds of finding, each with a sample-size gate and a statistical
+   gate, so that a quiet month never produces a made-up "pattern":
+     rhythm      symptoms that cluster in her period days or the 5 days
+                 before the next period, in most of her cycles
+     links       a habit (sleep, movement, water) that goes with a symptom,
+                 compared inside the same part of the cycle
+     experiment  her own "try this for a cycle" with a before / during count
+   Nothing here says one thing causes another, gives a diagnosis or
+   recommends a treatment. When there is not enough data it says so.
+   ===================================================================== */
+const Lab = (() => {
+  /* ---------- tiny statistics, no libraries ---------- */
+  const LF = [0, 0];
+  const lfact = n => { for (let i = LF.length; i <= n; i++) LF[i] = LF[i - 1] + Math.log(i); return LF[n]; };
+  const lchoose = (n, k) => lfact(n) - lfact(k) - lfact(n - k);
+  const hyp = (x, N, K, n) => Math.exp(lchoose(K, x) + lchoose(N - K, n - x) - lchoose(N, n));
+  /* Fisher exact test on [[a,b],[c,d]]; row 1 = exposed. side: 'greater' | 'less' | 'two' */
+  function fisher(a, b, c, d, side) {
+    const n1 = a + b, n2 = c + d, K = a + c, N = n1 + n2;
+    if (!(N > 0 && n1 > 0 && n2 > 0 && K > 0 && K < N)) return 1;
+    const lo = Math.max(0, K - n2), hi = Math.min(K, n1);
+    let p = 0;
+    if (side === 'greater') { for (let x = a; x <= hi; x++) p += hyp(x, N, K, n1); }
+    else if (side === 'less') { for (let x = lo; x <= a; x++) p += hyp(x, N, K, n1); }
+    else { const pa = hyp(a, N, K, n1); for (let x = lo; x <= hi; x++) { const px = hyp(x, N, K, n1); if (px <= pa * (1 + 1e-7)) p += px; } }
+    return Math.min(1, p);
+  }
+  const erfc = x => { const t = 1 / (1 + 0.3275911 * x); return Math.min(1, ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
+  /* Cochran–Mantel–Haenszel test over strata of [a,b,c,d] (compares inside each part of the cycle) */
+  function cmh(strata) {
+    let sA = 0, sE = 0, sV = 0;
+    for (const t of strata) {
+      const a = t[0], b = t[1], c = t[2], d = t[3], n = a + b + c + d; if (n < 2) continue;
+      const r1 = a + b, r2 = c + d, c1 = a + c, c2 = b + d;
+      sA += a; sE += r1 * c1 / n; sV += r1 * r2 * c1 * c2 / (n * n * (n - 1));
+    }
+    if (!(sV > 0)) return { p: 1, dir: 0 };
+    const x = Math.max(0, Math.abs(sA - sE) - 0.5);
+    return { p: erfc(Math.sqrt(x * x / sV / 2)), dir: sA > sE ? 1 : sA < sE ? -1 : 0 };
+  }
+
+  const num = v => typeof v === 'number' && isFinite(v);
+  const symOf = l => (l && l.sym) || {};
+  const defLogged = l => (typeof Engine !== 'undefined' && Engine.isLogged) ? Engine.isLogged(l) : !!l;
+
+  /* her complete, ordinary-length cycles (15–60 days) and the two windows inside each */
+  function usable(cycles) { return (cycles || []).filter(c => c && c.complete && c.nextS != null && c.len >= 15 && c.len <= 60); }
+  const pEnd = c => (c.p && num(c.p.e)) ? c.p.e : c.s + 4;
+  function windows(c) {
+    const pe = pEnd(c), b0 = c.nextS - 5;
+    return { P: [c.s, pe], B: b0 > pe ? [b0, c.nextS - 1] : null };
+  }
+
+  /* ================= 1 · rhythm ================= */
+  const R_GATE = { cycles: 3, covered: 0.6, inDays: 9, outDays: 20, hits: 3, rin: 0.3, gap: 0.2, ratio: 2, alpha: 0.005 };
+  function rhythm(rows, cycles, T, opts) {
+    const lg = (opts && opts.logged) || defLogged, syms = (opts && opts.syms) || [], by = new Map();
+    for (const r of rows) if (r.d <= T) by.set(r.d, r.l);
+    const cyc = usable(cycles), res = { nCycles: cyc.length, need: R_GATE.cycles, ready: cyc.length >= R_GATE.cycles, found: [], tested: 0 };
+    if (!res.ready) return res;
+    const days = []; for (const c of cyc) for (let d = c.s; d < c.nextS; d++) days.push({ d, c });
+    for (const wk of ['P', 'B']) {
+      const inW = new Set(), skip = new Set(), counted = [];
+      for (const c of cyc) {
+        const w = windows(c)[wk]; if (!w) continue;
+        let n = 0; const tot = w[1] - w[0] + 1, ds = [];
+        for (let d = w[0]; d <= w[1]; d++) { ds.push(d); if (by.has(d) && lg(by.get(d))) n++; }
+        if (n >= 2 && n / tot >= R_GATE.covered) { counted.push(c); ds.forEach(d => inW.add(d)); } else ds.forEach(d => skip.add(d));
+      }
+      if (counted.length < R_GATE.cycles) continue;
+      let A = 0, O = 0; const outD = [];
+      for (const x of days) { const l = by.get(x.d); if (!l || !lg(l)) continue; if (inW.has(x.d)) A++; else if (!skip.has(x.d)) { O++; outD.push(l); } }
+      if (A < R_GATE.inDays || O < R_GATE.outDays) continue;
+      for (const id of syms) {
+        let a = 0, sevN = 0, sevS = 0, k = 0;
+        for (const c of counted) {
+          const w = windows(c)[wk]; let hit = false;
+          for (let d = w[0]; d <= w[1]; d++) { const l = by.get(d); if (l && lg(l) && symOf(l)[id] >= 1) { a++; hit = true; sevN++; sevS += symOf(l)[id]; } }
+          if (hit) k++;
+        }
+        let b = 0; for (const l of outD) if (symOf(l)[id] >= 1) b++;
+        if (a < R_GATE.hits) continue;
+        res.tested++;
+        const rin = a / A, rout = b / O, p = fisher(a, A - a, b, O - b, 'greater');
+        if (k >= Math.max(R_GATE.hits, Math.ceil(0.6 * counted.length)) && rin >= R_GATE.rin && rin - rout >= R_GATE.gap && (rout === 0 || rin >= R_GATE.ratio * rout) && p <= R_GATE.alpha) {
+          res.found.push({ id, w: wk, nC: counted.length, kC: k, a, A, b, O, rin, rout, sev: sevN ? sevS / sevN : 0, p });
+        }
+      }
+    }
+    res.found.sort((x, y) => (y.kC / y.nC - x.kC / x.nC) || ((y.rin - y.rout) - (x.rin - x.rout)));
+    return res;
+  }
+
+  /* ================= 2 · links ================= */
+  const L_GATE = { logged: 60, factor: 8, other: 15, events: 8, gap: 0.15, ratio: 1.5, alphaMax: 0.01 };
+  const FACTORS = {
+    sleep6: { l: 'a short night (under 6 hours of sleep)' },
+    move: { l: 'exercise for 20 minutes or more the day before' },
+    water: { l: 'one of your lowest-water days, the day before' }
+  };
+  function zoneMap(cycles, T) {
+    const z = new Map(), cs = (cycles || []).slice().sort((x, y) => x.s - y.s);
+    for (const c of cs) {
+      const end = c.nextS != null ? c.nextS - 1 : T;
+      if (c.complete && (c.len < 15 || c.len > 60)) { for (let d = c.s; d <= end; d++) z.set(d, 'X'); continue; }
+      const pe = pEnd(c), b0 = c.nextS != null ? c.nextS - 5 : null;
+      for (let d = c.s; d <= end; d++) z.set(d, d <= pe ? 'P' : (b0 != null && d >= b0 && b0 > pe) ? 'B' : 'O');
+    }
+    return z;
+  }
+  function links(rows, cycles, T, opts) {
+    const lg = (opts && opts.logged) || defLogged, syms = (opts && opts.syms) || [], by = new Map();
+    for (const r of rows) if (r.d <= T) by.set(r.d, r.l);
+    const zone = zoneMap(cycles, T), loggedN = [...by.values()].filter(lg).length;
+    const res = { logged: loggedN, need: L_GATE.logged, ready: loggedN >= L_GATE.logged, found: [], tested: 0 };
+    if (!res.ready) return res;
+    const wm = []; by.forEach(l => { if (num(l.waterMl)) wm.push(l.waterMl); });
+    wm.sort((x, y) => x - y);
+    const q25 = wm.length >= 20 ? wm[Math.floor((wm.length - 1) * 0.25)] : null;
+    const fn = {
+      sleep6: d => { const l = by.get(d); return l && num(l.sleepH) ? l.sleepH < 6 : null; },
+      move: d => { const p = by.get(d - 1); return p && lg(p) ? (p.exMin | 0) >= 20 : null; },
+      water: d => { const p = by.get(d - 1); return q25 != null && p && num(p.waterMl) ? p.waterMl <= q25 : null; }
+    };
+    const days = []; zone.forEach((zn, d) => { if (zn !== 'X' && by.has(d) && lg(by.get(d))) days.push(d); });
+    const outcomes = syms.filter(id => days.reduce((n, d) => n + (symOf(by.get(d))[id] >= 1 ? 1 : 0), 0) >= L_GATE.events);
+    const cand = [];
+    for (const f of Object.keys(FACTORS)) {
+      const st = { P: [0, 0, 0, 0], B: [0, 0, 0, 0], O: [0, 0, 0, 0] };
+      const fv = new Map(); let nF = 0, nN = 0;
+      for (const d of days) { const v = fn[f](d); if (v === null) continue; fv.set(d, v); if (v) nF++; else nN++; }
+      if (nF < L_GATE.factor || nN < L_GATE.other) continue;
+      for (const id of outcomes) {
+        const T4 = { P: [0, 0, 0, 0], B: [0, 0, 0, 0], O: [0, 0, 0, 0] };
+        fv.forEach((v, d) => { const hit = symOf(by.get(d))[id] >= 1, t = T4[zone.get(d)]; if (t) t[(v ? 0 : 2) + (hit ? 0 : 1)]++; });
+        const a = T4.P[0] + T4.B[0] + T4.O[0], b = T4.P[1] + T4.B[1] + T4.O[1], c = T4.P[2] + T4.B[2] + T4.O[2], d0 = T4.P[3] + T4.B[3] + T4.O[3];
+        cand.push({ f, id, a, nF: a + b, c, nN: c + d0, strata: [T4.P, T4.B, T4.O] });
+      }
+    }
+    res.tested = cand.length;
+    const alpha = Math.min(L_GATE.alphaMax, 0.05 / Math.max(1, cand.length));
+    for (const x of cand) {
+      if (x.a + x.c < L_GATE.events || x.nF < L_GATE.factor || x.nN < L_GATE.other) continue;
+      const rF = x.a / x.nF, rN = x.c / x.nN, gap = rF - rN, m = cmh(x.strata);
+      const ratio = rN > 0 ? rF / rN : Infinity, more = gap > 0;
+      if (Math.abs(gap) < L_GATE.gap || !(m.p <= alpha) || (more ? m.dir <= 0 : m.dir >= 0)) continue;
+      if (more ? ratio < L_GATE.ratio : (rF > 0 && rN / rF < L_GATE.ratio)) continue;
+      res.found.push({ f: x.f, id: x.id, a: x.a, nF: x.nF, c: x.c, nN: x.nN, rF, rN, ratio: more ? ratio : (rF > 0 ? rN / rF : Infinity), dir: more ? 'more' : 'less', p: m.p });
+    }
+    res.found.sort((x, y) => x.p - y.p);
+    return res;
+  }
+
+  /* ================= 3 · experiments ================= */
+  const HABITS = {
+    sleep7: { l: 'Sleep 7 hours or more', ok: l => !!l && num(l.sleepH) && l.sleepH >= 7 },
+    move20: { l: 'Move for 20 minutes or more', ok: l => !!l && (l.exMin | 0) >= 20 },
+    water: { l: 'Drink the amount of water I choose', ok: (l, tg) => !!l && (l.waterMl | 0) >= tg }
+  };
+  const X_GATE = { base: 14, trial: 10, adherence: 0.5, gap: 0.15, alpha: 0.05, baseDays: 28 };
+  function experiment(rows, ex, T, logged) {
+    const lg = logged || defLogged, by = new Map(), s = dnOf(ex.st), h = HABITS[ex.h];
+    for (const r of rows) by.set(r.d, r.l);
+    const end = s + ex.n - 1, last = Math.min(T, end);
+    const out = { state: 'planned', finished: T > end, day: Math.max(0, last - s + 1), of: ex.n, adherence: 0, trial: { n: 0, k: 0 }, base: { n: 0, k: 0 }, p: null, verdict: '', why: [] };
+    if (!h || !isFinite(s) || T < s) return out;
+    let ach = 0; for (let d = s; d <= last; d++) {
+      const l = by.get(d); if (h.ok(l, ex.tg)) ach++;
+      if (l && lg(l)) { out.trial.n++; if (symOf(l)[ex.out] >= 1) out.trial.k++; }
+    }
+    for (let d = s - X_GATE.baseDays; d < s; d++) { const l = by.get(d); if (l && lg(l)) { out.base.n++; if (symOf(l)[ex.out] >= 1) out.base.k++; } }
+    out.adherence = out.day ? ach / out.day : 0; out.achieved = ach;
+    out.state = 'collecting';
+    if (out.base.n < X_GATE.base) out.why.push('Not enough logged days before you started (' + out.base.n + ' of ' + X_GATE.base + ' needed). Log symptoms on more days.');
+    if (out.trial.n < X_GATE.trial) out.why.push('Log a few more days during the experiment (' + out.trial.n + ' of ' + X_GATE.trial + ' needed).');
+    if (out.day >= 7 && out.adherence < X_GATE.adherence) out.why.push('You did the habit on ' + ach + ' of ' + out.day + ' days, so this is not a fair test yet.');
+    if (!out.why.length) {
+      const rT = out.trial.k / out.trial.n, rB = out.base.k / out.base.n, p = fisher(out.trial.k, out.trial.n - out.trial.k, out.base.k, out.base.n - out.base.k, 'two');
+      out.p = p; out.state = 'result';
+      out.verdict = (p <= X_GATE.alpha && Math.abs(rT - rB) >= X_GATE.gap) ? (rT < rB ? 'lower' : 'higher') : 'same';
+    }
+    return out;
+  }
+
+  /* ================= 4 · period table (what she logged for each recent period) ================= */
+  function bleedRows(periods, n) {
+    return (periods || []).slice(-(n || 6)).map(p => {
+      const signs = [];
+      if (p.len > 7) signs.push({ k: 'long', l: 'Lasted more than 7 days' });
+      if (p.maxPads >= 8) signs.push({ k: 'pads', l: '8 or more pads or tampons in one day' });
+      if (p.clots === 2) signs.push({ k: 'clots', l: 'Large clots (over 2.5 cm)' });
+      return { s: p.s, e: p.e, len: p.len, peak: p.peak, maxPads: p.maxPads, clots: p.clots, veryHeavy: p.peak === 5, signs };
+    });
+  }
+
+  /* ================= storage ================= */
+  const KINDS = ['phq9', 'gad7'];
+  function clean(raw) {
+    const o = { exps: [], mind: [] };
+    if (!raw || typeof raw !== 'object') return o;
+    if (Array.isArray(raw.exps)) {
+      for (const e of raw.exps.slice(0, 6)) {
+        if (!e || typeof e !== 'object' || !HABITS[e.h] || !validISO(e.st) || ![14, 28, 42].includes(e.n)) continue;
+        const out = typeof e.out === 'string' && /^[a-z0-9_]{1,24}$/i.test(e.out) ? e.out : null; if (!out) continue;
+        const tg = e.h === 'water' ? Math.max(500, Math.min(6000, Math.round(+e.tg / 250) * 250 || 2000)) : 0;
+        const id = typeof e.id === 'string' && /^[a-z0-9]{3,12}$/i.test(e.id) ? e.id : ('x' + dnOf(e.st).toString(36) + o.exps.length);
+        if (o.exps.some(x => x.id === id)) continue;
+        o.exps.push({ id, h: e.h, tg, out, st: e.st, n: e.n });
+      }
+    }
+    if (Array.isArray(raw.mind)) {
+      for (const m of raw.mind.slice(-60)) {
+        if (!m || typeof m !== 'object' || !KINDS.includes(m.t) || !validISO(m.d) || !Array.isArray(m.a)) continue;
+        const len = m.t === 'phq9' ? 9 : 7;
+        if (m.a.length !== len || !m.a.every(v => Number.isInteger(v) && v >= 0 && v <= 3)) continue;
+        const e = { t: m.t, d: m.d, a: m.a.slice(), s: m.a.reduce((x, y) => x + y, 0) };
+        if (Number.isInteger(m.df) && m.df >= 0 && m.df <= 3) e.df = m.df;
+        o.mind.push(e);
+      }
+    }
+    return o;
+  }
+
+  return { fisher, cmh, rhythm, links, experiment, bleedRows, zoneMap, clean, HABITS, FACTORS, GATE: { R_GATE, L_GATE, X_GATE } };
+})();
+
+/* ===== 02v-care.js ===== */
+/* =====================================================================
+   02v · CARE — which check-ups, screenings, vaccines and visits fit her
+   age, country and stage. Pure functions: no screen code in here.
+
+   Every rule below comes from an official source (see SRC and
+   SOURCES-wave2.md at the project root). A rule that could not be
+   verified is simply not here. Nothing in this file gives a medicine
+   dose or a diagnosis; it only says "this check is usually offered
+   around this age or week" and keeps her own tick-marks.
+   ===================================================================== */
+const Care = (() => {
+  const SRC = {
+    in_ca: 'MoHFW (India) · Operational Framework: Management of Common Cancers (2016)',
+    in_scr: 'PIB / MoHFW · cervical screening for women aged 30–65',
+    in_hpv: 'PIB / MoHFW · national HPV vaccination launched 28 Feb 2026',
+    in_anc: 'MoHFW (India) · antenatal care and PMSMA (Pradhan Mantri Surakshit Matritva Abhiyan)',
+    in_td: 'MoHFW (India) · National Immunization Schedule, pregnant women',
+    uk_cx: 'NHS · cervical screening',
+    uk_br: 'NHS · breast screening',
+    uk_hpv: 'NHS · HPV vaccine',
+    uk_anc: 'NHS · your antenatal appointments (and NICE NG201)',
+    uk_vax: 'NHS · vaccinations in pregnancy',
+    uk_pnc: 'NHS and NICE · your postnatal check',
+    us_cx: 'USPSTF (2018) · cervical cancer screening, via the US National Cancer Institute',
+    us_br: 'USPSTF (2024) · breast cancer screening',
+    us_hpv: 'CDC · HPV vaccine',
+    who_cx: 'WHO · guideline for cervical cancer screening (2021)',
+    who_hpv: 'WHO · HPV vaccination, girls aged 9–14',
+    who_anc: 'WHO · recommendations on antenatal care (2016)',
+    who_pnc: 'WHO · recommendations on postnatal care (2022)'
+  };
+
+  const ID_OK = /^[a-z]{2,4}\.[a-z0-9_.-]{1,30}$/;
+  const REGIONS = ['IN', 'GB', 'US'];
+  const monthsOf = (iso, n) => {                           /* day number n calendar months after an ISO date */
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return NaN;
+    const y = +m[1], mo = +m[2] - 1 + n, d = +m[3];
+    let t = Date.UTC(y, mo, d); const want = ((mo % 12) + 12) % 12;
+    if (new Date(t).getUTCMonth() !== want) t = Date.UTC(y, mo + 1, 0);            /* 31 Jan + 1 month → 28/29 Feb */
+    return Math.round(t / DAY);
+  };
+  const addYears = (iso, n) => monthsOf(iso, 12 * n);
+  const next9 = T => {                                      /* day number of the next 9th of a month (today counts) */
+    const d = new Date(T * DAY); let y = d.getUTCFullYear(), m = d.getUTCMonth();
+    if (d.getUTCDate() > 9) { m++; if (m > 11) { m = 0; y++; } }
+    return Math.round(Date.UTC(y, m, 9) / DAY);
+  };
+
+  /* ---------------- the rules ---------------- */
+  /* T: rec = repeats by age · vax = vaccine by age · preg = pregnancy week window · pnc = days after birth */
+  function rules(rg) {
+    const R = [];
+    if (rg === 'IN') {
+      R.push(
+        { id: 'cx.in', T: 'rec', g: 'cx', t: 'Cervical screening (VIA test)', what: 'A simple visual check of the cervix to find early changes. A trained health worker does it at Ayushman Arogya Mandirs and primary health centres.', when: 'Women 30–65 · once every 5 years', from: 30, to: 65, every: 5, src: ['in_ca', 'in_scr'] },
+        { id: 'br.in', T: 'rec', g: 'br', t: 'Breast check (clinical breast examination)', what: 'A trained health worker or doctor feels the breasts for lumps. At any age, see a doctor straight away if you notice a lump or a change — do not wait for a routine check.', when: 'Women 30–65 · once every 5 years', from: 30, to: 65, every: 5, src: ['in_ca'] },
+        { id: 'or.in', T: 'rec', g: 'or', t: 'Mouth check (oral visual examination)', what: 'A quick look inside the mouth for early signs of oral cancer.', when: 'Everyone 30–65 · once every 5 years', from: 30, to: 65, every: 5, src: ['in_ca'] },
+        { id: 'hpv.in', T: 'vax', g: 'hpv', t: 'HPV vaccine (one dose)', what: 'Protects against the HPV types that cause most cervical cancer. It is free at government health facilities for girls aged 14, with a parent’s consent. It does not replace cervical screening later in life.', when: 'Girls aged 14 · one dose', from: 14, to: 14, pre: 9, need: () => 1, src: ['in_hpv'] }
+      );
+    } else if (rg === 'GB') {
+      R.push(
+        { id: 'cx.gb', T: 'rec', g: 'cx', t: 'Cervical screening', what: 'A sample from the cervix is tested for HPV, the virus that causes most cervical cancers.', when: 'Ages 25–64 · every 5 years (in Northern Ireland every 3 years until 49)', from: 25, to: 64, every: 5, ev: (age, pk) => pk === 'ni' && age < 50 ? 3 : 5, opts: [{ k: 'gb', l: 'England, Scotland or Wales' }, { k: 'ni', l: 'Northern Ireland' }], inv: 'You are invited by letter, the first one a few months before you turn 25. If you have not had a letter, contact your GP surgery. You may be invited more often if you have HPV.', src: ['uk_cx'] },
+        { id: 'br.gb', T: 'rec', g: 'br', t: 'Breast screening (mammogram)', what: 'An X-ray of each breast that can spot cancers too small to see or feel.', when: 'Ages 50 up to your 71st birthday · every 3 years', from: 50, to: 70, every: 3, inv: 'You are invited by letter. Your first invitation comes between 50 and 53. After 71 you can still ask your local breast screening unit for a mammogram every 3 years.', src: ['uk_br'] },
+        { id: 'hpv.gb', T: 'vax', g: 'hpv', t: 'HPV vaccine (one dose)', what: 'Offered to everyone in school year 8 (age 12–13). If you missed it, it is free on the NHS until your 25th birthday — ask your school nurse or GP surgery.', when: 'Age 12–13 in school · catch-up free up to age 24', from: 12, to: 24, pre: 11, need: () => 1, src: ['uk_hpv'] }
+      );
+    } else if (rg === 'US') {
+      R.push(
+        { id: 'cx.usa', T: 'rec', g: 'cx', t: 'Cervical screening (Pap test)', what: 'A sample of cells from the cervix is checked for changes.', when: 'Ages 21–29 · Pap test every 3 years', from: 21, to: 29, every: 3, src: ['us_cx'] },
+        { id: 'cx.usb', T: 'rec', g: 'cx', t: 'Cervical screening', what: 'At 30–65 you and your clinician choose one of three ways. Some medical groups, such as the American Cancer Society, suggest starting at 25 with an HPV test every 5 years — ask your clinician which they follow.', when: 'Ages 30–65 · Pap test every 3 years, or HPV test (alone or with a Pap test) every 5 years', from: 30, to: 65, every: 3, ev: (age, pk) => pk === 'hpv' ? 5 : 3, opts: [{ k: 'pap', l: 'Pap test (repeat in 3 years)' }, { k: 'hpv', l: 'HPV test, or HPV + Pap together (repeat in 5 years)' }], src: ['us_cx'] },
+        { id: 'br.us', T: 'rec', g: 'br', t: 'Mammogram', what: 'An X-ray of each breast to find cancer early. This advice is for people at average risk. If you have a gene change such as BRCA, had chest radiation when young, or have had breast cancer, your clinician will advise you differently.', when: 'Ages 40–74 · every 2 years', from: 40, to: 74, every: 2, src: ['us_br'] },
+        { id: 'hpv.us', T: 'vax', g: 'hpv', t: 'HPV vaccine', what: 'Protects against HPV infections that can cause cancer. It is routine at age 11–12 and can start at 9. Two doses 6–12 months apart if the first dose is before age 15; three doses if it is at 15 or later.', when: 'Age 11–12 routine · catch-up through age 26', from: 11, to: 26, pre: 9, need: age1 => age1 < 15 ? 2 : 3, gap: [6, 12], src: ['us_hpv'] }
+      );
+    } else {
+      R.push(
+        { id: 'cx.who', T: 'rec', g: 'cx', t: 'Cervical screening', what: 'WHO recommends regular cervical screening, ideally with an HPV test. Ask your clinic what is offered where you live.', when: 'From age 30 · every 5 to 10 years', from: 30, to: null, every: 5, src: ['who_cx'] },
+        { id: 'hpv.who', T: 'info', g: 'hpv', t: 'HPV vaccine', what: 'WHO’s priority group for the HPV vaccine is girls aged 9–14, before they could be exposed to HPV. Depending on the country it is one or two doses — ask your clinic about your national schedule.', when: 'Girls aged 9–14', from: 9, to: 14, src: ['who_hpv'] }
+      );
+    }
+
+    /* ---- pregnancy ---- */
+    const who = (n, a, b, sl, t) => ({ id: 'anc.who' + n, T: 'preg', g: 'anc', t, what: 'WHO recommends at least eight check-ups (contacts) in a pregnancy. Your own clinic’s dates come first — use these as a guide.', w: [a, b], sl, src: ['who_anc'] });
+    if (rg === 'IN') {
+      R.push(
+        { id: 'anc.in1', T: 'preg', g: 'anc', t: 'Register your pregnancy', what: 'Go to your nearest government health facility, or meet your ANM or ASHA, in the first 3 months. Antenatal check-ups under PMSMA are free at government facilities.', w: [0, 13], src: ['in_anc'] },
+        { id: 'anc.in2', T: 'preg', g: 'anc', t: 'At least 4 check-ups', what: 'MoHFW provides four regular antenatal check-ups. Ask your ANM, ASHA or doctor for the dates that suit your pregnancy, and tick each one here.', w: [0, 40], count: 4, src: ['in_anc'] },
+        { id: 'anc.in3', T: 'preg', g: 'anc', t: 'Free doctor check-up on the 9th of the month', what: 'Under PMSMA, designated government facilities offer a free check-up on the 9th of every month, mainly for women in the 2nd and 3rd trimesters.', w: [14, 40], rep: '9th', src: ['in_anc'] },
+        { id: 'pv.in1', T: 'preg', g: 'pv', t: 'Td vaccine, first dose', what: 'Td protects you and your baby from tetanus (and diphtheria). The first dose is given early in pregnancy. If you had two doses of TT/Td in a pregnancy in the last 3 years, one booster dose is enough.', w: [0, 40], src: ['in_td'] },
+        { id: 'pv.in2', T: 'preg', g: 'pv', t: 'Td vaccine, second dose', what: 'Given 4 weeks after the first dose (not needed if a single booster was enough).', w: [0, 40], after: { id: 'pv.in1', days: 28 }, src: ['in_td'] }
+      );
+    } else if (rg === 'GB') {
+      R.push(
+        { id: 'anc.gb1', T: 'preg', g: 'anc', t: 'Booking appointment with your midwife', what: 'Your first midwife appointment, when your care is planned. See your midwife or doctor as early as you can.', w: [8, 12], src: ['uk_anc'] },
+        { id: 'anc.gb2', T: 'preg', g: 'anc', t: 'Ultrasound scan, 11–14 weeks', what: 'An ultrasound scan to check how your baby is developing and when the baby is due.', w: [11, 14], src: ['uk_anc'] },
+        { id: 'anc.gb3', T: 'preg', g: 'anc', t: 'Midwife appointment, 16 weeks', what: 'A routine antenatal appointment (14 to 18 weeks).', w: [14, 18], src: ['uk_anc'] },
+        { id: 'pv.gb1', T: 'preg', g: 'pv', t: 'Whooping cough vaccine', what: 'Protects your baby until their own vaccine at 8 weeks. It is usually given around your 20-week scan; you can have it from 16 weeks. It works best before 32 weeks, but you can still have it later.', w: [16, 32], late: 'You can still have it later in pregnancy — ask your midwife or GP surgery.', src: ['uk_vax'] },
+        { id: 'anc.gb4', T: 'preg', g: 'anc', t: 'Ultrasound scan, 18–21 weeks', what: 'A detailed scan to check your baby’s physical development (often called the 20-week scan).', w: [18, 21], src: ['uk_anc'] },
+        { id: 'anc.gb5', T: 'preg', g: 'anc', t: 'Midwife appointment, 25 weeks (first baby)', what: 'An extra appointment if this is your first baby.', w: [25, 25], first: true, src: ['uk_anc'] },
+        { id: 'anc.gb6', T: 'preg', g: 'anc', t: 'Gestational diabetes test (if your chance is higher)', what: 'If you have a higher chance of gestational diabetes you are offered a test between 24 and 28 weeks.', w: [24, 28], risk: true, src: ['uk_anc'] },
+        { id: 'anc.gb7', T: 'preg', g: 'anc', t: 'Appointment at 28 weeks', what: 'Includes screening for iron deficiency anaemia (the first was at booking).', w: [28, 28], src: ['uk_anc'] },
+        { id: 'pv.gb2', T: 'preg', g: 'pv', t: 'RSV vaccine', what: 'Protects your baby after birth. It is offered from 28 weeks and works best at 28–36 weeks, but it can be given later, up to when labour starts.', w: [28, 36], late: 'It can still be given later — ask your midwife or GP surgery.', src: ['uk_vax'] },
+        { id: 'anc.gb8', T: 'preg', g: 'anc', t: 'Midwife appointment, 31 weeks (first baby)', what: 'An extra appointment if this is your first baby.', w: [31, 31], first: true, src: ['uk_anc'] },
+        { id: 'anc.gb9', T: 'preg', g: 'anc', t: 'Midwife appointment, 34 weeks', what: 'A routine antenatal appointment.', w: [34, 34], src: ['uk_anc'] },
+        { id: 'anc.gba', T: 'preg', g: 'anc', t: 'Midwife appointment, 36 weeks', what: 'A routine antenatal appointment.', w: [36, 36], src: ['uk_anc'] },
+        { id: 'anc.gbb', T: 'preg', g: 'anc', t: 'Midwife appointment, 38 weeks', what: 'A routine antenatal appointment.', w: [38, 38], src: ['uk_anc'] },
+        { id: 'anc.gbc', T: 'preg', g: 'anc', t: 'Midwife appointment, 40 weeks (first baby)', what: 'An extra appointment if this is your first baby.', w: [40, 40], first: true, src: ['uk_anc'] },
+        { id: 'anc.gbd', T: 'preg', g: 'anc', t: 'Appointment at 41 weeks (if the baby has not arrived)', what: 'Offered if you have not yet given birth.', w: [41, 41], src: ['uk_anc'] },
+        { id: 'pv.gb3', T: 'info', g: 'pv', t: 'Flu vaccine', what: 'Offered at any stage of pregnancy during the autumn and winter flu season.', w: [0, 40], src: ['uk_vax'] }
+      );
+    } else {
+      [[1, 0, 12, 0, 'Check-up 1 · up to 12 weeks'], [2, 20, 20, 1, 'Check-up 2 · around 20 weeks'], [3, 26, 26, 1, 'Check-up 3 · around 26 weeks'], [4, 30, 30, 1, 'Check-up 4 · around 30 weeks'],
+        [5, 34, 34, 1, 'Check-up 5 · around 34 weeks'], [6, 36, 36, 1, 'Check-up 6 · around 36 weeks'], [7, 38, 38, 1, 'Check-up 7 · around 38 weeks'], [8, 40, 40, 1, 'Check-up 8 · around 40 weeks'],
+        [9, 41, 41, 0, 'Check-up at 41 weeks (if the baby has not arrived)']].forEach(a => R.push(who(a[0], a[1], a[2], a[3], a[4])));
+    }
+
+    /* ---- after birth ---- */
+    if (rg === 'GB') {
+      R.push({ id: 'pnc.gb1', T: 'pnc', g: 'pnc', t: 'Your postnatal check with the GP', what: 'A check that you feel well and are recovering properly. It is separate from your baby’s 6–8 week check, but can be on the same day.', d: [42, 56], when: '6 to 8 weeks after the birth', src: ['uk_pnc'] });
+    } else {
+      const w = (n, a, b, t) => ({ id: 'pnc.who' + n, T: 'pnc', g: 'pnc', t, what: 'WHO recommends a check in the first 24 hours, then at least three more for you and your baby: around day 3, between day 7 and 14, and around week 6. Ask for more visits if you have worries — and get urgent help for danger signs.', d: [a, b], src: ['who_pnc'] });
+      R.push(w(1, 0, 1, 'Check in the first 24 hours'), w(2, 2, 3, 'Check around day 3 (48–72 hours)'), w(3, 7, 14, 'Check between day 7 and day 14'), w(4, 35, 48, 'Check around week 6'));
+    }
+    return R;
+  }
+
+  const GROUPS = { cx: 'Screenings', br: 'Screenings', or: 'Screenings', hpv: 'Vaccines', pv: 'Vaccines in pregnancy', anc: 'Pregnancy check-ups', pnc: 'After birth' };
+  const regionOf = cc => REGIONS.includes(cc) ? cc : 'WHO';
+
+  /* ---------------- evaluate one rule ---------------- */
+  const pri = { now: 0, late: 1, soon: 2, later: 3, info: 4, done: 5 };
+  const fY = d => fmt(d, { day: 'numeric', month: 'short', year: 'numeric' });
+  function plan(ctx, cs) {
+    const rg = regionOf(ctx.cc), T = ctx.T, hide = new Set((cs && cs.hide) || []), done = (cs && cs.done) || {}, pick = (cs && cs.pick) || {};
+    const ageAt = day => ctx.dobN != null && isFinite(ctx.dobN) ? Math.floor((day - ctx.dobN) / 365.2425) : ctx.age == null ? null : ctx.age + Math.floor((day - T) / 365.2425);
+    const need = { age: ctx.age == null, preg: ctx.stage === 'preg' && !ctx.ga, born: ctx.stage === 'pp' && ctx.born == null };
+    const notes = [];
+    const items = [];
+    const marksOf = id => (done[id] || []).filter(validISO).sort();
+    const mk = (r, st, x) => Object.assign({ id: r.id, g: r.g, grp: GROUPS[r.g] || 'Other', t: r.t, what: r.what, when: r.when || '', st, next: null, win: null, msg: '', inv: r.inv || '', opts: r.opts || null, pk: pick[r.id] || '', src: (r.src || []).map(k => ({ k, t: SRC[k] })), marks: marksOf(r.id), first: !!r.first, rep: r.rep || '', count: r.count || 0, have: 0, lead: 7, kind: r.T }, x || {});
+    const byId = {};
+
+    for (const r of rules(rg)) {
+      if (hide.has(r.id)) continue;
+      let it = null;
+      if (r.T === 'rec') {
+        if (ctx.age == null) continue;
+        const age = ctx.age, ds = marksOf(r.id), last = ds.length ? ds[ds.length - 1] : null;
+        if (r.to != null && age > r.to) continue;
+        if (age < r.from) { if (r.from - age > 2) continue; it = mk(r, 'later', { msg: 'Starts at age ' + r.from + '.' }); }
+        else if (!last) it = mk(r, 'now', { msg: r.inv || 'No check recorded yet. Tick it when you have had it.' });
+        else {
+          const ev = r.ev ? r.ev(age, pick[r.id]) : r.every, nx = addYears(last, ev), left = nx - T, ageNx = ageAt(nx);
+          if (r.to != null && ageNx != null && ageNx > r.to) it = mk(r, 'done', { msg: 'Done on ' + fY(dnOf(last)) + '. You will be past the age range for this programme by the next date.' });
+          else it = mk(r, left <= 0 ? 'now' : left <= 90 ? 'soon' : 'done', { next: nx, msg: (left <= 0 ? 'Was due ' : 'Next due ') + fY(nx) + ' (last done ' + fY(dnOf(last)) + ').' });
+        }
+      } else if (r.T === 'vax') {
+        if (ctx.age == null) continue;
+        const age = ctx.age, ds = marksOf(r.id), first = ds.length ? dnOf(ds[0]) : null, age1 = first != null ? ageAt(first) : age, nd = r.need(age1 == null ? age : age1), have = ds.length;
+        if (age < r.pre) continue;
+        if (have >= nd) it = mk(r, 'done', { have, msg: 'Complete — ' + (nd === 1 ? 'one dose' : nd + ' doses') + ' recorded.' });
+        else if (age > r.to && !have) continue;
+        else if (age < r.from) it = mk(r, 'later', { msg: 'Usually given from age ' + r.from + '.' });
+        else if (have && r.gap) {
+          const nx = monthsOf(ds[0], nd === 2 ? r.gap[0] : (have === 1 ? 1 : 6)), left = nx - T;
+          it = mk(r, left <= 0 ? 'now' : left <= 30 ? 'soon' : 'later', { have, next: nx, msg: (nd - have) + ' more dose' + (nd - have > 1 ? 's' : '') + ' to go. ' + (left <= 0 ? 'The next one is due now.' : 'Next one from ' + fY(nx) + '.') });
+        } else it = mk(r, 'now', { have, msg: have ? 'Dose recorded; ask your clinic about any others.' : 'Not recorded yet.' });
+        if (it) { it.dose = { have, need: nd }; }
+      } else if (r.T === 'info') {
+        if (r.from != null && ctx.age != null && (ctx.age < r.from - 1 || (r.to != null && ctx.age > r.to + 1))) continue;
+        if (r.g !== 'hpv' && ctx.stage !== 'preg') continue;
+        it = mk(r, 'info');
+      } else if (r.T === 'preg') {
+        if (ctx.stage !== 'preg' || !ctx.ga) continue;
+        const g = ctx.ga, start = g.edd - 280, sl = r.sl || 0;
+        const marks = marksOf(r.id).filter(s => { const d = dnOf(s); return d >= start - 14 && d <= g.edd + 70; });
+        let from = start + (r.w[0] - sl) * 7, to = start + (r.w[1] + sl) * 7 + 6;
+        if (r.after) {
+          const p = byId[r.after.id], pm = p ? p.marks.filter(s => { const d = dnOf(s); return d >= start - 14 && d <= g.edd + 70; }) : [];
+          if (!pm.length) { it = mk(r, 'later', { msg: 'Comes after your first dose.', marks }); items.push(it); byId[r.id] = it; continue; }
+          from = dnOf(pm[0]) + r.after.days; to = Math.max(from + 14, g.edd);
+        }
+        const needN = r.count || 1, have = marks.length;
+        let st = have >= needN ? 'done' : T < from ? (from - T <= 14 ? 'soon' : 'later') : T <= to ? 'now' : 'late';
+        if (r.rep) { st = g.w >= r.w[0] ? 'now' : (from - T <= 14 ? 'soon' : 'later'); }
+        if (r.risk && st === 'late') continue;
+        it = mk(r, st, { win: [from, to], marks, have, lead: 3, wk: r.w, msg: st === 'late' ? (r.late || 'This time has passed. If you have not had it, ask your clinic or midwife.') : '' });
+        if (r.rep) { const n9 = next9(T); it.next = n9; it.msg = 'Next one: ' + fShort(n9) + '.'; }
+        if (r.count) it.msg = have + ' of ' + r.count + ' recorded.' + (st === 'done' ? '' : ' Ask your health worker for the dates.');
+      } else if (r.T === 'pnc') {
+        if (ctx.stage !== 'pp' || ctx.born == null) continue;
+        const from = ctx.born + r.d[0], to = ctx.born + r.d[1];
+        const marks = marksOf(r.id).filter(s => { const d = dnOf(s); return d >= ctx.born - 1 && d <= ctx.born + 120; });
+        const st = marks.length ? 'done' : T < from ? (from - T <= 14 ? 'soon' : 'later') : T <= to ? 'now' : 'late';
+        it = mk(r, st, { win: [from, to], marks, have: marks.length, lead: 3, msg: st === 'late' ? 'This time has passed. If you have not had this check, ask your clinic or midwife.' : '' });
+      }
+      if (it) { items.push(it); byId[r.id] = it; }
+    }
+
+    if (ctx.stage === 'preg' && ctx.ga) {
+      if (rg === 'GB') notes.push({ t: 'At least 10 appointments if this is your first baby, usually 7 if it is not. Your midwife will give you your own schedule.', src: [{ k: 'uk_anc', t: SRC.uk_anc }] });
+      else if (rg === 'IN') notes.push({ t: 'Your ANM, ASHA or doctor will tell you the exact dates. Danger signs need a doctor right away — do not wait for the next visit.', src: [{ k: 'in_anc', t: SRC.in_anc }] });
+      else notes.push({ t: 'These weeks are WHO’s global guide. Your own clinic’s schedule comes first.', src: [{ k: 'who_anc', t: SRC.who_anc }] });
+    }
+    items.sort((a, b) => (pri[a.st] - pri[b.st]) || ((a.win ? a.win[0] : a.next || 1e9) - (b.win ? b.win[0] : b.next || 1e9)) || (a.t < b.t ? -1 : 1));
+    return { items, notes, region: rg, need };
+  }
+
+  /* "due now" count for badges: nothing is counted that is only "good to know" */
+  const counts = p => { let now = 0, soon = 0; for (const i of p.items) { if (i.st === 'now' || i.st === 'late') now++; else if (i.st === 'soon') soon++; } return { now, soon }; };
+
+  /* calendar events (all-day, one day each) for the .ics file the user downloads herself */
+  function events(p, T, disc) {
+    const ev = [];
+    for (const i of p.items) {
+      if (i.st === 'done' || i.st === 'info' || i.rep) continue;
+      let s = i.win && i.win[0] >= T ? i.win[0] : i.next != null && i.next >= T ? i.next : null, nudge = false;
+      if (s == null && i.st === 'now') { s = T + 3; nudge = true; }      /* due now and no date to aim for: one gentle "book it" reminder a few days out */
+      if (s == null) continue;
+      const win = i.win ? ' Window: ' + fY(i.win[0]) + ' to ' + fY(i.win[1]) + '.' : '';
+      ev.push({ uid: 'care-' + i.id.replace(/[^a-z0-9]/g, '') + '-' + s, s, e: s + 1, title: disc ? '🗓️ Appointment' : (nudge ? '🩺 Book: ' : '🩺 ') + i.t, desc: disc ? '' : (nudge ? 'This check is due now. Book it when you can. ' : '') + i.what + win + ' A reminder from LuminaCycle Pro — not medical advice.', lead: nudge ? 0 : i.lead });
+    }
+    return ev;
+  }
+
+  function clean(raw) {
+    const o = { done: {}, hide: [], pick: {} };
+    if (!raw || typeof raw !== 'object') return o;
+    if (raw.done && typeof raw.done === 'object') {
+      for (const k of Object.keys(raw.done).slice(0, 160)) {
+        if (!ID_OK.test(k) || !Array.isArray(raw.done[k])) continue;
+        const a = [...new Set(raw.done[k].filter(validISO))].sort().slice(-12); if (a.length) o.done[k] = a;
+      }
+    }
+    if (Array.isArray(raw.hide)) o.hide = [...new Set(raw.hide.filter(k => typeof k === 'string' && ID_OK.test(k)))].slice(0, 160);
+    if (raw.pick && typeof raw.pick === 'object') for (const k of Object.keys(raw.pick).slice(0, 60)) if (ID_OK.test(k) && typeof raw.pick[k] === 'string' && /^[a-z0-9]{1,8}$/.test(raw.pick[k])) o.pick[k] = raw.pick[k];
+    return o;
+  }
+
+  return { SRC, GROUPS, plan, counts, events, clean, rules, regionOf, addYears, monthsOf, next9 };
+})();
+
+/* ===== 02w-quest.js ===== */
+/* =====================================================================
+   02w · QUEST — two short questionnaires doctors use (pure functions)
+
+   PHQ-9 (low mood) and GAD-7 (worry) were written by Drs Spitzer,
+   Williams, Kroenke and colleagues, with an educational grant from
+   Pfizer Inc. They are in the public domain: no permission is needed to
+   reproduce, translate, display or distribute them (phqscreeners.com).
+   Score bands: Kroenke 2001 (PHQ-9: 5, 10, 15, 20) and Spitzer 2006
+   (GAD-7: 5, 10, 15). A score of 10 or more is a "yellow flag" to talk to
+   a clinician. A questionnaire can never diagnose anything.
+   The last PHQ-9 question asks about thoughts of death or self-harm: any
+   answer above "not at all" must lead to the support card.
+   ===================================================================== */
+const Quest = (() => {
+  const OPTS = ['Not at all', 'Several days', 'More than half the days', 'Nearly every day'];
+  const DIFF_Q = 'If you ticked any problem, how difficult have these made it to do your work, take care of things at home, or get along with other people?';
+  const DIFF = ['Not difficult at all', 'Somewhat difficult', 'Very difficult', 'Extremely difficult'];
+  const KIND = {
+    phq9: {
+      t: 'Mood check (PHQ-9)', short: 'Mood', lead: 'Over the last 2 weeks, how often have you been bothered by any of these problems?', max: 27,
+      items: ['Little interest or pleasure in doing things', 'Feeling down, depressed or hopeless', 'Trouble falling or staying asleep, or sleeping too much', 'Feeling tired or having little energy', 'Poor appetite or overeating',
+        'Feeling bad about yourself — or that you are a failure or have let yourself or your family down', 'Trouble concentrating on things, such as reading the newspaper or watching television',
+        'Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual', 'Thoughts that you would be better off dead or of hurting yourself in some way'],
+      bands: [[0, 4, 'minimal'], [5, 9, 'mild'], [10, 14, 'moderate'], [15, 19, 'moderately severe'], [20, 27, 'severe']], risk: 8
+    },
+    gad7: {
+      t: 'Worry check (GAD-7)', short: 'Worry', lead: 'Over the last 2 weeks, how often have you been bothered by any of these problems?', max: 21,
+      items: ['Feeling nervous, anxious or on edge', 'Not being able to stop or control worrying', 'Worrying too much about different things', 'Trouble relaxing', 'Being so restless that it is hard to sit still', 'Becoming easily annoyed or irritable', 'Feeling afraid, as if something awful might happen'],
+      bands: [[0, 4, 'minimal'], [5, 9, 'mild'], [10, 14, 'moderate'], [15, 21, 'severe']], risk: -1
+    }
+  };
+  const okAns = (kind, a) => !!KIND[kind] && Array.isArray(a) && a.length === KIND[kind].items.length && a.every(v => Number.isInteger(v) && v >= 0 && v <= 3);
+  function score(kind, a) {
+    if (!okAns(kind, a)) return null;
+    const K = KIND[kind], total = a.reduce((x, y) => x + y, 0), b = K.bands.find(x => total >= x[0] && total <= x[1]);
+    return { total, max: K.max, band: b[2], risk: K.risk >= 0 && a[K.risk] > 0, yellow: total >= 10 };
+  }
+  return { KIND, OPTS, DIFF, DIFF_Q, score, okAns };
+})();
+
 /* ===== 03-io.js ===== */
 /* =====================================================================
    03 · IO — backup packages, validated import, merge, CSV, ICS, report
    (DOM-free, unit-testable)
    ===================================================================== */
 const IO = (() => {
-  const canon = v => v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  /* same text before and after a JSON round trip: JSON drops keys whose value is undefined and turns undefined in arrays into null */
+  const canon = v => v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? '[' + v.map(x => canon(x === undefined ? null : x)).join(',') + ']' : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
   const stripTs = d => { const o = Object.assign({}, d); delete o.ts; return o; };
   const sameDay = (a, b) => canon(stripTs(a)) === canon(stripTs(b));
-  const prefsOnly = s => ({ theme: s.theme, accent: s.accent, textScale: s.textScale, units: s.units, weekStart: s.weekStart, haptics: s.haptics, reduceMotion: s.reduceMotion, discreet: s.discreet, brand: s.brand, reminders: Object.assign({}, s.reminders, { notif: false }) });
+  const prefsOnly = s => ({ theme: s.theme, accent: s.accent, textScale: s.textScale, units: s.units, weekStart: s.weekStart, haptics: s.haptics, reduceMotion: s.reduceMotion, discreet: s.discreet, brand: s.brand, care: s.care, lab: s.lab, reminders: Object.assign({}, s.reminders, { notif: false }) });
   const prepProfile = p => { const o = deep(p); delete o.rev; return o; };
 
   /* ---------- backup package ---------- */
@@ -6136,7 +6671,7 @@ const Store = (() => {
 
   /* ---- defaults & normalisation ---- */
   const defSettings = () => ({
-    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false, disguise: 'off', quickExit: false, safety: { contacts: [], msg: '' },
+    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false, disguise: 'off', quickExit: false, safety: { contacts: [], msg: '' }, care: { done: {}, hide: [], pick: {} }, lab: { exps: [], mind: [] },
     brand: { name: '', tagline: '', clinic: '' }, refDate: '', lock: { on: false, salt: '', hash: '', len: 4, timeout: 60, blur: true, dSalt: '', dHash: '' },
     reminders: { period: { on: true, lead: 2 }, fertile: { on: false, lead: 1 }, log: { on: false, time: '21:00' }, pill: { on: false, time: '08:00' }, water: { on: false, from: '08:00', to: '21:00', every: 2 }, notif: false }, introSeen: false
   });
@@ -8916,6 +9451,200 @@ function guideHTML(M, T, P) {
 }
 A.openBadges = () => { const B = badgeList(Store.model(), Store.db); Sheet.open({ title: 'Achievements', render: () => `<div class="col">${badgeList(Store.model(), Store.db).map(b => `<div class="card pad row ${b.got ? '' : 'dim'}"><span class="flame">${b.e}</span><div class="grow"><b>${esc(b.t)}</b><div class="tiny muted">${esc(b.d)}</div>${b.got ? '' : `<div class="bar mt8"><i style="width:${Math.round(100 * b.v / b.n)}%"></i></div>`}</div>${b.got ? `<span class="tag ok">Unlocked</span>` : `<span class="tiny muted">${b.v}/${b.n}</span>`}</div>`).join('')}</div>` }); };
 
+/* ===== 13b-lab-ui.js ===== */
+/* =====================================================================
+   13b · CYCLE LAB SCREENS
+   Patterns found in her OWN logs, small experiments she runs on herself, a bleeding table and two short
+   mood questionnaires. Honest by design: it says "not enough data yet" whenever that is true, and every
+   finding is worded as a pattern in her logs, never as proof of a cause. The maths is in 02u-lab.js.
+   ===================================================================== */
+const LAB = { tab: 'rhythm', q: null };
+const clState = () => Store.settings.lab || { exps: [], mind: [] };
+const clSave = patch => { Store.setSettings({ lab: Lab.clean(Object.assign({}, clState(), patch)) }); };
+const clSyms = P => SYMPTOMS.filter(s => !s.red && !INTIM_SYM.includes(s.id)).map(s => s.id).concat((P.custom || []).map(c => c.id));
+const clSym = (P, id) => { const s = SYM[id] || (P.custom || []).find(c => c.id === id); return s ? (s.e ? s.e + ' ' : '') + s.l : id; };
+const LINK_TXT = { sleep6: 'a night with under 6 hours of sleep', move: 'a day with 20 minutes or more of exercise', water: 'one of your lowest-water days' };
+const lpct = x => Math.round(100 * x);
+let _clMemo = null;
+function clRun() {
+  const P = Store.active(), M = Store.model(), T = Store.today(), key = (P.custom || []).map(c => c.id).join(',');
+  if (_clMemo && _clMemo.M === M && _clMemo.T === T && _clMemo.P === P && _clMemo.key === key) return _clMemo;
+  const syms = clSyms(P), o = { syms, logged: M.isLogged }, rows = M.ix || [], cyc = M.cycles || [];
+  return (_clMemo = { P, M, T, key, rows, syms, rhythm: Lab.rhythm(rows, cyc, T, o), links: Lab.links(rows, cyc, T, o) });
+}
+/* mood questionnaires are made for adults: hidden under 18, and she is asked for her age if we do not know it */
+const clAge = () => Health.ageOf(Store.active(), Store.today());
+const clMindShown = () => { const a = clAge(); return a == null || a >= 18; };
+const clMeter = (have, need, text) => `<div class="lab-meter"><div class="row sp tiny"><span>${esc(text)}</span><b>${have >= need ? have + ' · enough' : have + ' of ' + need + ' needed'}</b></div><div class="bar mt4"><i style="width:${Math.round(100 * Math.min(1, have / need))}%"></i></div></div>`;
+const clNote = (t, cls) => `<div class="note ${cls || ''} mt12">${ic(cls === 'warn' ? 'alert' : 'info', 18)}<div>${t}</div></div>`;
+const clCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const clTop = () => { const s = Sheet.top(); if (s && s.body) s.body.scrollTop = 0; };
+
+function clTabs() {
+  const tabs = [['rhythm', 'Rhythm'], ['links', 'Links'], ['exp', 'Try it'], ['bleed', 'Bleeding']];
+  if (clMindShown()) tabs.push(['mind', 'Mind']);
+  return `<div class="seg scroll" role="group" aria-label="Cycle Lab sections">${tabs.map(t => `<button type="button" class="${LAB.tab === t[0] ? 'on' : ''}" data-a="labTab" data-v="${t[0]}" aria-pressed="${LAB.tab === t[0]}">${esc(t[1])}</button>`).join('')}</div>`;
+}
+
+/* ---------- Rhythm: symptoms that keep coming back at the same point of her cycle ---------- */
+function clRhythm(L) {
+  const r = L.rhythm;
+  let h = `<p class="muted sm">Does the same symptom keep showing up at the same time in your cycle? This looks at what you logged over ${r.need} or more complete cycles.</p>${clMeter(r.nCycles, r.need, 'Complete cycles logged')}`;
+  if (!r.ready) return h + clNote('<b>Not enough data yet.</b> Keep logging your periods and how you feel. After ' + r.need + ' full cycles this page can start to look for patterns.');
+  if (!r.found.length) return h + clNote('<b>No clear pattern yet.</b> That is common and does not mean anything is wrong. Symptoms often change from month to month, and a pattern is only shown when it repeats in most of your cycles.') + `<p class="tiny muted mt12">Checked ${r.tested} symptom and timing combinations.</p>`;
+  h += r.found.map(f => `<section class="card pad mt12"><div class="row sp" style="align-items:flex-start"><h3 class="care-t">${esc(clSym(L.P, f.id))}</h3><span class="tag info">${f.w === 'P' ? 'During your period' : 'Before your period'}</span></div>
+    <p class="sm mt8">Logged in <b>${f.kC} of ${f.nC}</b> cycles ${f.w === 'P' ? 'on period days' : 'in the 5 days before your period'}.</p>
+    <div class="tiny mt8">${f.w === 'P' ? 'On period days' : 'In those 5 days'}: <b>${lpct(f.rin)}%</b> of days <span class="faint">(${f.a} of ${f.A})</span></div><div class="bar mt4"><i style="width:${lpct(f.rin)}%"></i></div>
+    <div class="tiny mt8">On all other days: <b>${lpct(f.rout)}%</b> of days <span class="faint">(${f.b} of ${f.O})</span></div><div class="bar mt4"><i style="width:${lpct(f.rout)}%;--c:var(--tx2)"></i></div></section>`).join('');
+  return h + `<p class="tiny muted mt12">Checked ${r.tested} symptom and timing combinations. A pattern is shown only when it repeats in most of your cycles and is very unlikely to be chance. It is a pattern in <b>your own logs</b>, not proof of a cause. If it bothers you, you can show it to a doctor.</p>`;
+}
+
+/* ---------- Links: does a symptom go with sleep, movement or water? ---------- */
+function clLinks(L) {
+  const r = L.links;
+  let h = `<p class="muted sm">Does a symptom show up more or less often after a short night, a day of exercise, or a low-water day? Days are compared within the same part of your cycle, so the cycle itself does not fool the result.</p>${clMeter(r.logged, r.need, 'Days logged')}`;
+  if (!r.ready) return h + clNote('<b>Not enough data yet.</b> Log how you feel, and your sleep, exercise or water, on at least ' + r.need + ' days. Then this page can look for links.');
+  if (!r.found.length) return h + clNote('<b>No clear link yet.</b> That is common. A link is shown only when it is strong, repeats, and is very unlikely to be chance.') + `<p class="tiny muted mt12">Checked ${r.tested} possible links.</p>`;
+  h += r.found.map(f => `<section class="card pad mt12"><h3 class="care-t">${esc(clSym(L.P, f.id))} was <u>${f.dir === 'more' ? 'more' : 'less'} common</u> after ${esc(LINK_TXT[f.f] || '')}</h3>
+    <div class="tiny mt8">After that: <b>${lpct(f.rF)}%</b> of days <span class="faint">(${f.a} of ${f.nF})</span></div><div class="bar mt4"><i style="width:${lpct(f.rF)}%"></i></div>
+    <div class="tiny mt8">Other days, same part of the cycle: <b>${lpct(f.rN)}%</b> <span class="faint">(${f.c} of ${f.nN})</span></div><div class="bar mt4"><i style="width:${lpct(f.rN)}%;--c:var(--tx2)"></i></div></section>`).join('');
+  return h + `<p class="tiny muted mt12">Checked ${r.tested} possible links. This is a link in <b>your own logs</b>. It can hint at something worth trying, but it cannot prove that one thing causes the other. To test it properly, use the <b>Try it</b> tab.</p>`;
+}
+
+/* ---------- Try it: a small experiment on herself ---------- */
+function clExpCard(L, e, r) {
+  const hb = Lab.HABITS[e.h], sy = clSym(L.P, e.out), name = hb.l + (e.h === 'water' ? ' (' + e.tg + ' ml)' : '');
+  let body = '';
+  if (r.state === 'planned') body = `<p class="sm mt8">Starts on ${esc(careYear(dnOf(e.st)))}.</p>`;
+  else {
+    body = `<div class="row sp tiny mt8"><span>Day ${r.day} of ${r.of}</span><span>Habit done on <b>${r.achieved || 0}</b> of ${plural(r.day, 'day')}</span></div><div class="bar mt4"><i style="width:${Math.round(100 * r.day / r.of)}%"></i></div>`;
+    if (r.state === 'result') {
+      const txt = { lower: 'less often', higher: 'more often', same: 'about as often' }[r.verdict];
+      body += `<div class="note ${r.verdict === 'same' ? '' : 'ok'} mt12">${ic('sparkle', 18)}<div>${r.finished ? '' : '<b>Early look.</b> '}${esc(sy)} was logged on <b>${r.trial.k} of ${r.trial.n}</b> days during the experiment, compared with <b>${r.base.k} of ${r.base.n}</b> days in the 4 weeks before. So it showed up <b>${txt}</b>${r.verdict === 'same' ? ' (no clear difference)' : ''}.<div class="tiny mt8">${r.finished ? 'One try is not proof. Stress, illness and your cycle change from month to month.' : 'The final comparison is on day ' + r.of + '.'}</div></div></div>`;
+    } else body += (r.why || []).map(w => `<p class="tiny muted mt8">${esc(w)}</p>`).join('');
+  }
+  return `<section class="card pad mt12"><div class="row sp" style="align-items:flex-start"><div><h3 class="care-t">${esc(name)}</h3><div class="tiny muted mt4">Watching: ${esc(sy)} · ${plural(e.n, 'day')} from ${esc(careYear(dnOf(e.st)))}</div></div>${r.finished ? '<span class="tag">Finished</span>' : '<span class="tag info">Running</span>'}</div>${body}
+    <div class="btns mt12"><button class="btn sm ghost" data-a="labExpDel" data-id="${esc(e.id)}">${ic('trash', 16)} Delete</button></div></section>`;
+}
+function clExps(L) {
+  const exps = clState().exps;
+  let h = `<p class="muted sm">Try one small habit for 2 to 6 weeks and see whether a symptom shows up less or more often than in the 4 weeks before. Log your sleep, exercise or water each day so LuminaCycle can count the days you did it. It is a test on yourself: it can hint, never prove.</p>`;
+  h += exps.length ? exps.slice().reverse().map(e => clExpCard(L, e, Lab.experiment(L.rows, e, L.T, L.M.isLogged))).join('') : emptyState('🧪', 'No experiments yet', 'Pick a habit and a symptom you want to watch. LuminaCycle does the counting.');
+  return h + `<button class="btn primary block mt12" data-a="labNewExp">${ic('plus', 17)} Start an experiment</button>`;
+}
+A.labNewExp = async () => {
+  const L = clRun(), P = L.P, ex = clState().exps, T = L.T;
+  if (ex.length >= 6) { toast('Delete an old experiment first', { kind: 'bad' }); return; }
+  if (ex.filter(e => T <= dnOf(e.st) + e.n - 1).length >= 2) { toast('Two at a time works best. Finish or delete one first.', { kind: 'bad', ms: 4500 }); return; }
+  const cnt = {}; Object.keys(P.days || {}).forEach(k => { const sy = P.days[k] && P.days[k].sym; if (sy) for (const id in sy) if (sy[id] >= 1) cnt[id] = (cnt[id] || 0) + 1; });
+  const cand = Object.keys(cnt).filter(id => L.syms.includes(id)).sort((a, b) => cnt[b] - cnt[a]).slice(0, 12);
+  if (!cand.length) { toast('Log a few symptoms first, then come back to choose one to watch', { kind: 'bad', ms: 4500 }); return; }
+  const v = await dialog({ title: 'Start an experiment', text: 'Pick one small habit and one symptom to watch. Log how you feel on most days, before and during the experiment, to make the comparison fair.', ok: 'Next',
+    fields: [{ id: 'h', label: 'Habit to try', type: 'select', opts: Object.keys(Lab.HABITS).map(k => [k, Lab.HABITS[k].l]), value: 'sleep7' },
+      { id: 'out', label: 'Symptom to watch', type: 'select', opts: cand.map(id => [id, clSym(P, id)]), value: cand[0] },
+      { id: 'n', label: 'For how long', type: 'select', opts: [['14', '2 weeks'], ['28', '4 weeks'], ['42', '6 weeks']], value: '28' }] });
+  if (!v) return;
+  let tg = 0;
+  if (v.h === 'water') {
+    const w = await dialog({ title: 'Water goal', text: 'How much will you try to drink each day? Log your water in the Log tab.', ok: 'Start', fields: [{ id: 'tg', label: 'Water each day', type: 'select', opts: [['1500', '1.5 litres'], ['2000', '2 litres'], ['2500', '2.5 litres'], ['3000', '3 litres']], value: '2000' }] });
+    if (!w) return; tg = +w.tg;
+  }
+  const id = Math.random().toString(36).slice(2, 10).padEnd(8, 'x');
+  clSave({ exps: clState().exps.concat([{ id, h: v.h, tg, out: v.out, st: isoOf(T), n: +v.n }]) });
+  LAB.tab = 'exp'; toast('Experiment started', { kind: 'ok' }); refreshSheet();
+};
+A.labExpDel = async el => {
+  if (!(await confirmDlg('Delete this experiment?', 'Your daily logs stay. Only the experiment is removed.', 'Delete', true))) return;
+  clSave({ exps: clState().exps.filter(e => e.id !== el.dataset.id) }); refreshSheet();
+};
+
+/* ---------- Bleeding: what she logged for her last periods, in a table a doctor can read ---------- */
+function clBleed(L) {
+  const M = L.M, rows = Lab.bleedRows(M.periods || [], 6).reverse(), fl = (M.flags ? M.flags() : []).filter(f => ['longp', 'heavy', 'spot', 'pain'].includes(f.id));
+  let h = `<p class="muted sm">What you logged for your last periods, side by side. It can help you describe your bleeding to a doctor.</p>`;
+  h += rows.length ? rows.map(r => `<section class="card pad mt12"><div class="row sp"><b>${esc(fShort(r.s))}${r.e != null && r.e !== r.s ? ' to ' + esc(fShort(r.e)) : ''}</b><span class="tag">${plural(r.len, 'day')}</span></div>
+      <div class="tiny muted mt8">Heaviest: <b>${esc(FLOW[r.peak] || '—')}</b> · Most pads or tampons in a day: <b>${r.maxPads || '—'}</b> · Clots: <b>${r.clots === 2 ? 'large (over 2.5 cm)' : r.clots === 1 ? 'small' : 'none logged'}</b></div>
+      ${r.signs.length ? `<div class="mt8">${r.signs.map(x => `<span class="tag warn">${esc(x.l)}</span>`).join(' ')}</div>` : ''}</section>`).join('') : emptyState('🩸', 'No periods logged yet', 'Log your period days and the table will appear here.');
+  h += fl.map(f => clNote(`<b>${esc(f.t)}</b><br>${esc(f.x)}`, f.lv === 'care' ? 'warn' : '')).join('');
+  h += `<section class="card pad mt12"><h3>When bleeding may be heavier than usual</h3><ul class="tips sm mt8"><li>Changing a pad or tampon every 1 to 2 hours</li><li>Using two products together, such as a pad and a tampon</li><li>A period that lasts longer than 7 days</li><li>Clots bigger than about 2.5 cm (a 10 pence coin or a large coin)</li><li>Bleeding through clothes or bedding</li></ul><p class="sm mt8">See a doctor if bleeding gets in the way of your daily life, if it has been like this for some time, or if you have severe pain, bleeding between periods or bleeding after sex. If you ever feel faint, dizzy or very weak with heavy bleeding, get medical help urgently.</p><div class="tiny faint mt8">🔗 NHS · Heavy periods</div></section>`;
+  return h;
+}
+
+/* ---------- Mind: PHQ-9 and GAD-7, two short questionnaires doctors use ---------- */
+function clSupportCard() {
+  let r = null; try { r = Lumi.ask('I want to die', lumiCtx()); } catch (e) { r = null; }
+  if (r && r.k === 'crisis') return `<div class="mt12">${lmCard(r)}</div>`;
+  return clNote(`<b>You are not alone.</b> If you are thinking about harming yourself or ending your life, please call <b>${esc(emNum())}</b> now or tell someone close to you right away.`, 'warn');
+}
+function clMind(L) {
+  if (clAge() == null) return clNote('<b>Add your age first.</b> These questionnaires are made for adults, so LuminaCycle needs to know your age.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="body">Add my age</button></div>', 'warn');
+  if (LAB.q) return clQ(LAB.q);
+  const mind = clState().mind;
+  let h = `<p class="muted sm">Two short questionnaires that doctors use to check how you have been feeling over the last 2 weeks. They are <b>screening questions, not a diagnosis</b>. Your answers stay on this phone. They are also in your backup file if you make one, and you can delete them any time.</p>
+    <div class="btns mt12"><button class="btn primary" data-a="labStartQ" data-v="phq9">${ic('moon', 17)} Mood check</button><button class="btn primary" data-a="labStartQ" data-v="gad7">${ic('heart', 17)} Worry check</button></div>`;
+  if (mind.length) {
+    h += `<div class="sec-h"><h2>My scores</h2></div><section class="card list">${mind.map((m, i) => ({ m, i })).reverse().slice(0, 12).map(x => { const K = Quest.KIND[x.m.t], sc = Quest.score(x.m.t, x.m.a); return `<div class="li"><span class="li-t"><b>${esc(K.short)}: ${x.m.s} of ${K.max}</b><small>${esc(careYear(dnOf(x.m.d)))}${sc ? ' · ' + esc(sc.band) : ''}</small></span><button class="btn sm ghost" data-a="labMindDel" data-i="${x.i}" aria-label="Delete this score">${ic('trash', 16)}</button></div>`; }).join('')}</section>
+      <div class="btns mt12"><button class="btn sm ghost" data-a="labMindClear">Delete all my scores</button></div>`;
+  }
+  return h + `<div class="tiny faint mt12">The Mood check is the PHQ-9 and the Worry check is the GAD-7, both free to use. If you are worried about how you feel, please talk to a doctor or someone you trust, whatever the score.</div>`;
+}
+function clQ(q) {
+  const K = Quest.KIND[q.t], n = K.items.length;
+  if (q.stage === 'result') {
+    const sc = q.sc;
+    return (sc.risk ? clSupportCard() : '') + `<section class="card pad mt12"><div class="tiny muted">${esc(K.t)}</div><div class="lab-score mt8"><b>${sc.total}</b> <span>of ${sc.max}</span></div><div class="mt8"><span class="tag ${sc.yellow ? 'warn' : 'ok'}">${esc(clCap(sc.band))}</span></div>
+      <p class="sm mt12">${sc.yellow ? 'A score at this level is usually a good reason to talk with a doctor or a counsellor about how you have been feeling. You do not have to wait for it to get worse.' : 'This score is below the level where doctors usually suggest talking about it. If you are still worried about how you feel, it is always fine to talk to a doctor.'}</p>
+      <p class="tiny muted mt8">This is a screening questionnaire. It cannot say what is wrong, and a low score does not rule anything out. The score is saved on this phone.</p></section>
+      <div class="btns mt12"><button class="btn primary" data-a="labQDone">Done</button></div>`;
+  }
+  const alert = q.t === 'phq9' && q.a[K.risk] > 0 ? clSupportCard() : '';
+  if (q.stage === 'diff') return alert + `<div class="row sp mt12"><b>${esc(K.t)}</b><span class="tiny muted">Last question</span></div><div class="bar mt8"><i style="width:100%"></i></div><h3 class="mt12">${esc(Quest.DIFF_Q)}</h3>
+    <div class="lab-opts mt12">${Quest.DIFF.map((o, k) => `<button type="button" class="chip lab-opt" data-a="labDiff" data-v="${k}">${esc(o)}</button>`).join('')}<button type="button" class="chip lab-opt ghost" data-a="labDiff" data-v="skip">Skip this question</button></div>
+    <div class="btns mt12"><button class="btn sm ghost" data-a="labQBack">Back</button></div>`;
+  return alert + `<div class="row sp mt12"><b>${esc(K.t)}</b><span class="tiny muted">Question ${q.i + 1} of ${n}</span></div><div class="bar mt8"><i style="width:${Math.round(100 * q.i / n)}%"></i></div>
+    <p class="sm muted mt12">${esc(K.lead)}</p><h3 class="mt8">${esc(K.items[q.i])}</h3>
+    <div class="lab-opts mt12">${Quest.OPTS.map((o, k) => `<button type="button" class="chip lab-opt ${q.a[q.i] === k ? 'on' : ''}" data-a="labAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>
+    <div class="btns mt12"><button class="btn sm ghost" data-a="labQBack">${q.i ? 'Back' : 'Cancel'}</button></div>`;
+}
+A.labStartQ = el => { const k = el.dataset.v; if (!Quest.KIND[k]) return; LAB.q = { t: k, stage: 'items', i: 0, a: [], df: null }; refreshSheet(); clTop(); };
+A.labAns = el => {
+  const q = LAB.q, v = +el.dataset.v; if (!q || q.stage !== 'items' || !(v >= 0 && v <= 3)) return;
+  q.a[q.i] = v; if (q.i < Quest.KIND[q.t].items.length - 1) q.i++; else q.stage = 'diff'; refreshSheet(); clTop();
+};
+A.labQBack = () => {
+  const q = LAB.q; if (!q) return;
+  if (q.stage === 'diff') { q.stage = 'items'; q.i = Quest.KIND[q.t].items.length - 1; } else if (q.i > 0) q.i--; else LAB.q = null;
+  refreshSheet(); clTop();
+};
+A.labDiff = el => {
+  const q = LAB.q; if (!q || q.stage !== 'diff') return;
+  const df = el.dataset.v === 'skip' ? null : +el.dataset.v, sc = Quest.score(q.t, q.a); if (!sc) { LAB.q = null; refreshSheet(); return; }
+  const e = { t: q.t, d: isoOf(Store.today()), a: q.a.slice(), s: sc.total }; if (df != null && df >= 0 && df <= 3) e.df = df;
+  clSave({ mind: clState().mind.concat([e]) });
+  LAB.q = { t: q.t, stage: 'result', sc }; refreshSheet(); clTop();
+};
+A.labQDone = () => { LAB.q = null; refreshSheet(); };
+A.labMindDel = async el => {
+  if (!(await confirmDlg('Delete this score?', 'It will be removed from this phone.', 'Delete', true))) return;
+  const i = +el.dataset.i; clSave({ mind: clState().mind.filter((_, k) => k !== i) }); refreshSheet();
+};
+A.labMindClear = async () => {
+  if (!(await confirmDlg('Delete all my scores?', 'All saved mood and worry scores will be removed from this phone.', 'Delete all', true))) return;
+  clSave({ mind: [] }); refreshSheet();
+};
+
+/* ---------- the sheet ---------- */
+function clHTML() {
+  const L = clRun();
+  if (LAB.tab === 'mind' && !clMindShown()) LAB.tab = 'rhythm';
+  if (LAB.tab === 'mind' && LAB.q && clAge() != null) return clQ(LAB.q);      /* a questionnaire in progress gets the whole screen */
+  const view = { rhythm: clRhythm, links: clLinks, exp: clExps, bleed: clBleed, mind: clMind }[LAB.tab] || clRhythm;
+  return `<div class="note">${ic('sparkle', 18)}<div>Your own cycle laboratory. It looks for patterns in <b>what you have logged</b> and says “not enough data yet” whenever that is the honest answer. Nothing here is a diagnosis.</div></div><div class="mt12">${clTabs()}</div>${view(L)}`;
+}
+const clFoot = () => `<button class="btn primary block" data-a="careVisit">${ic('file', 17)} Notes for my doctor</button>`;
+A.openLab = () => { LAB.tab = 'rhythm'; LAB.q = null; Sheet.open({ cls: 'tall', title: 'Cycle Lab', render: clHTML, foot: clFoot, onClose: () => { LAB.q = null; } }); };
+A.labTab = el => { LAB.tab = el.dataset.v; LAB.q = null; refreshSheet(); };
+
 /* ===== 14-more.js ===== */
 /* =====================================================================
    14 · MORE — profiles, tracking, reminders, appearance, privacy,
@@ -8930,7 +9659,7 @@ Views.more = function () {
   const P = Store.active(), S = Store.settings, g = goalOf(P), lb = Store.db.meta.lastBackup, nP = Object.keys(Store.db.profiles).length;
   const row = (act, icon, color, title, sub) => `<button class="li" data-a="${act}"><span class="li-i ${color}">${ic(icon, 19)}</span><span class="li-t"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ic('chevR', 18)}</button>`;
   let h = `<section class="card"><button class="prof" data-a="openProfiles"><span class="avatar">${esc(P.avatar)}</span><span class="li-t"><b style="font-size:1.1rem">${esc(P.name)}</b><small>${STAGE[P.stage || 'cycle'].e} ${esc(STAGE[P.stage || 'cycle'].l)} · ${plural(Object.keys(P.days).length, 'day')} logged${nP > 1 ? ' · ' + nP + ' profiles' : ''}</small></span>${ic('chevR', 18)}</button></section>`;
-  h += `<div class="sec-h"><h2>My health</h2></div><section class="card list">${row('openLumi', 'wand', 'violet', 'Ask Lumi', 'Private answers about periods, body and health · works on your phone')}${row('openJourney', 'heart', 'pink', 'My journey', journeyText(P))}${row('openBody', 'users', 'pink', 'My details & body', [aboutText(P), bodyLine(P, Store.today())].filter(Boolean).join(' · '))}${row('goHealth', 'heart', 'red', 'My readings', (P.plans || []).length ? plural((P.plans || []).filter(p => Rd.running(p, Store.today())).length, 'plan') + ' running · charts and export' : 'Blood pressure, sugar, pulse… plans and charts')}${row('openMeds', 'pill', 'violet', 'My medicines', P.meds.length ? (Meds.rxGroups(P, Store.today()).filter(g => g.live).length ? plural(Meds.rxGroups(P, Store.today()).filter(g => g.live).length, 'prescription') + ' running · ' : '') + plural(P.meds.filter(m => Meds.isActive(m, Store.today())).length, 'medicine') + ' now · ' + P.meds.length + ' in history' : 'Add medicines, vitamins and pills')}${row('openLabs', 'file', 'blue', 'Lab results', labLine(P))}</section>`;
+  h += `<div class="sec-h"><h2>My health</h2></div><section class="card list">${row('openLumi', 'wand', 'violet', 'Ask Lumi', 'Private answers about periods, body and health · works on your phone')}${row('openJourney', 'heart', 'pink', 'My journey', journeyText(P))}${row('openBody', 'users', 'pink', 'My details & body', [aboutText(P), bodyLine(P, Store.today())].filter(Boolean).join(' · '))}${row('goHealth', 'heart', 'red', 'My readings', (P.plans || []).length ? plural((P.plans || []).filter(p => Rd.running(p, Store.today())).length, 'plan') + ' running · charts and export' : 'Blood pressure, sugar, pulse… plans and charts')}${row('openMeds', 'pill', 'violet', 'My medicines', P.meds.length ? (Meds.rxGroups(P, Store.today()).filter(g => g.live).length ? plural(Meds.rxGroups(P, Store.today()).filter(g => g.live).length, 'prescription') + ' running · ' : '') + plural(P.meds.filter(m => Meds.isActive(m, Store.today())).length, 'medicine') + ' now · ' + P.meds.length + ' in history' : 'Add medicines, vitamins and pills')}${row('openLabs', 'file', 'blue', 'Lab results', labLine(P))}${row('openCare', 'calendar', 'green', 'Care calendar', careLine())}${row('openLab', 'sparkle', 'violet', 'Cycle Lab', 'Patterns in your own logs, small experiments, bleeding table')}</section>`;
   h += `<div class="sec-h"><h2>Your data</h2></div><section class="card list">${row('openData', 'download', 'blue', 'Data & backup', lb ? 'Last backup ' + relDays(lb) : 'Not backed up yet — tap to export')}${row('openReport', 'file', 'green', 'Cycle & health report', 'Printable summary for appointments · no readings in it')}${row('openAlarms', 'bell', 'amber', 'Alarms', 'Medicines, water, readings · rings from your phone calendar')}${row('openReminders', 'bell', 'amber', 'Reminders', 'Period, fertile window, daily log, pills')}</section>`;
   h += `<div class="sec-h"><h2>Personalise</h2></div><section class="card list">${row('openTracking', 'sliders', '', 'Tracking & symptoms', 'Choose what to log; add your own symptoms')}${row('openAppearance', 'sun', 'amber', 'Appearance', 'Theme, colour, text size, units')}${row('openLang', 'globe', 'blue', 'Language & region', langSub())}</section>`;
   h += `<div class="sec-h"><h2>Privacy & security</h2></div><section class="card list">${row('openPrivacy', 'shield', 'green', 'Privacy & security', (S.lock.on ? 'PIN on' : 'PIN off') + ' · ' + (Store.vaultOn ? 'encrypted' : 'not encrypted') + (S.discreet ? ' · discreet' : ''))}</section>`;
@@ -9140,6 +9869,193 @@ A.openAbout = () => Sheet.open({ cls: 'tall', title: 'About', body: `<div class=
 
 const journeyText = P => { const m = P.modes || {}, a = []; MODE_KEYS.forEach(k => { if (m[k]) a.push(MODE[k].l); }); (P.conds || []).forEach(c => { if (COND[c]) a.push(COND[c].l); }); return STAGE[P.stage || 'cycle'].l + (a.length ? ' · ' + a.join(' · ') : ''); };
 const aboutText = P => { const a = Health.ageOf(P, Store.today()); return [a != null ? a + ' years' : 'Add your age', P.ht ? P.ht + ' cm' : '', P.bg].filter(Boolean).join(' · '); };
+
+/* ===== 14b-care-ui.js ===== */
+/* =====================================================================
+   14b · CARE CALENDAR SCREENS
+   Check-ups, screenings and vaccines that official health services usually offer for her age, country and
+   stage (pregnancy / after birth). She ticks them off herself; nothing is sent anywhere. Reminders are a
+   calendar file she saves and opens in her own calendar app. Rules and sources live in 02v-care.js.
+   ===================================================================== */
+const careState = () => Store.settings.care || { done: {}, hide: [], pick: {} };
+const careSave = patch => { Store.setSettings({ care: Care.clean(Object.assign({}, careState(), patch)) }); };
+function careCtx() {
+  const P = Store.active(), T = Store.today(), st = P.stage || 'cycle';
+  return { cc: Locale.cc(), age: Health.ageOf(P, T), dobN: P.dob && validISO(P.dob) ? dnOf(P.dob) : null, T, stage: st,
+    ga: st === 'preg' && P.preg ? Health.Preg.ga(P.preg, T) : null, born: st === 'pp' && P.pp && validISO(P.pp.date) ? dnOf(P.pp.date) : null };
+}
+const carePlan = () => { const ctx = careCtx(); return { ctx, plan: Care.plan(ctx, careState()) }; };
+const careYear = d => fmt(d, { day: 'numeric', month: 'short', year: 'numeric' });
+/* how many checks need her now: used by the More tab row */
+function careCount() { try { return Care.counts(carePlan().plan); } catch (e) { return { now: 0, soon: 0 }; } }
+
+const CARE_TAG = { now: ['warn', 'Due now'], late: ['warn', 'Time has passed'], soon: ['info', 'Coming up'], later: ['', 'Later'], info: ['', 'Good to know'], done: ['ok', 'Done'] };
+
+function careItemHTML(i) {
+  const tg = CARE_TAG[i.st] || ['', ''];
+  const win = i.win ? `<div class="tiny mt4"><b>Best time:</b> ${esc(fShort(i.win[0]))} to ${esc(fShort(i.win[1]))}</div>` : '';
+  const marks = i.marks && i.marks.length ? `<div class="care-marks mt8">${i.marks.map(d => `<span class="chip mark">${ic('check', 14)} ${esc(careYear(dnOf(d)))}<button type="button" class="care-x" data-a="careUnmark" data-id="${esc(i.id)}" data-d="${esc(d)}" aria-label="Remove ${esc(careYear(dnOf(d)))}">${ic('close', 14)}</button></span>`).join('')}</div>` : '';
+  const pickRow = i.opts ? `<div class="row sp mt8"><span class="tiny muted">${i.pk ? 'Your test: <b>' + esc((i.opts.find(o => o.k === i.pk) || { l: '' }).l) + '</b>' : 'The repeat time depends on the test type.'}</span><button class="btn sm ghost" data-a="carePick" data-id="${esc(i.id)}">${i.pk ? 'Change' : 'Choose test'}</button></div>` : '';
+  const act = i.st === 'info' ? '' : `<button class="btn sm ${i.st === 'done' ? '' : 'primary'}" data-a="careDone" data-id="${esc(i.id)}">${i.st === 'done' ? 'Add a date' : 'Mark done'}</button>`;
+  const hid = i.st === 'info' ? '' : `<button class="btn sm ghost" data-a="careHide" data-id="${esc(i.id)}">Not for me</button>`;
+  return `<section class="card pad care-it st-${esc(i.st)}" data-id="${esc(i.id)}"><div class="tiny muted">${esc(i.grp)}</div>
+    <div class="row sp mt4" style="align-items:flex-start"><h3 class="care-t">${esc(i.t)}</h3>${tg[1] ? `<span class="tag ${tg[0]}">${esc(tg[1])}</span>` : ''}</div>
+    ${i.when ? `<div class="tiny mt4"><b>${esc(i.when)}</b></div>` : ''}${win}
+    ${i.what ? `<p class="sm mt8">${esc(i.what)}</p>` : ''}
+    ${i.msg ? `<p class="sm mt8 care-msg">${esc(i.msg)}</p>` : ''}
+    ${pickRow}${marks}
+    ${act || hid ? `<div class="btns mt12">${act}${hid}</div>` : ''}
+    ${i.src && i.src.length ? `<div class="tiny faint mt8">${i.src.map(s => '🔗 ' + esc(s.t)).join('<br>')}</div>` : ''}</section>`;
+}
+
+function careHTML() {
+  const { ctx, plan } = carePlan(), st = careState(), cn = COUNTRY_INFO[ctx.cc] || COUNTRY_INFO.IN;
+  const by = k => plan.items.filter(i => k.includes(i.st));
+  const sec = (title, list) => list.length ? `<div class="sec-h"><h2>${esc(title)}</h2></div>${list.map(careItemHTML).join('')}` : '';
+  const cnt = Care.counts(plan);
+  let h = `<div class="note info">${ic('info', 18)}<div>Check-ups, screenings and vaccines that official health services usually offer. It is a <b>general guide, not medical advice</b>, and your own doctor may suggest a different plan for you. Ticks are saved only on this phone.</div></div>
+    <div class="row sp mt12"><span class="tiny muted">${plan.region === 'WHO' ? 'Showing the World Health Organization’s global guidance' : 'Showing guidance for <b>' + esc(cn.n) + '</b>'}</span><button class="btn sm ghost" data-a="openLang">Change country</button></div>`;
+  if (plan.need.age) h += `<div class="note warn mt12">${ic('alert', 18)}<div><b>Add your age</b> (or date of birth) to see the screenings and vaccines for your age.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="body">Add my age</button></div></div></div>`;
+  if (plan.need.preg) h += `<div class="note warn mt12">${ic('alert', 18)}<div><b>Add your due date</b> (or the first day of your last period) to see pregnancy check-ups and vaccines.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="journey">Open My journey</button></div></div></div>`;
+  if (plan.need.born) h += `<div class="note warn mt12">${ic('alert', 18)}<div><b>Add your baby’s birth date</b> to see the check-ups after birth.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="journey">Open My journey</button></div></div></div>`;
+  if (cnt.now || cnt.soon) h += `<p class="sm mt12"><b>${cnt.now ? plural(cnt.now, 'check') + ' to think about now' : 'Nothing due right now'}</b>${cnt.soon ? ' · ' + cnt.soon + ' coming up soon' : ''}</p>`;
+  h += sec('Due now', by(['now', 'late'])) + sec('Coming up', by(['soon', 'later'])) + sec('Good to know', by(['info'])) + sec('Done', by(['done']));
+  (plan.notes || []).forEach(n => { h += `<div class="note mt12">${ic('info', 18)}<div>${esc(n.t)}${n.src && n.src.length ? `<div class="tiny faint mt4">${n.src.map(s => '🔗 ' + esc(s.t)).join('<br>')}</div>` : ''}</div></div>`; });
+  if (!plan.items.length && !plan.need.age && !plan.need.preg && !plan.need.born) h += emptyState('🗓️', 'Nothing to list', 'No routine checks are listed for your age and stage right now. If you have a worry about your health, talk to a doctor any time.');
+  const hid = st.hide.map(id => Care.rules(plan.region).find(r => r.id === id)).filter(Boolean);
+  if (hid.length) h += `<div class="sec-h"><h2>Hidden (${hid.length})</h2></div><section class="card list">${hid.map(r => `<div class="li"><span class="li-t"><b>${esc(r.t)}</b></span><button class="btn sm" data-a="careShow" data-id="${esc(r.id)}">Show again</button></div>`).join('')}</section>`;
+  h += `<p class="tiny faint c mt16">Sources are named under each item. Dates and ages follow the official pages checked in December 2026. Programmes change, so ask your clinic what applies to you.</p>`;
+  return h;
+}
+const careFoot = () => `<button class="btn" data-a="careIcs">${ic('bell', 17)} Save reminders</button><button class="btn primary" data-a="careVisit">${ic('file', 17)} Doctor notes</button>`;
+A.openCare = () => Sheet.open({ cls: 'tall', title: 'Care calendar', render: careHTML, foot: careFoot });
+
+/* ---- she is missing a detail: close this screen and open the one where she adds it ---- */
+A.careNeed = el => { const s = Sheet.top(); if (s) s.close(); setTimeout(() => { if (el.dataset.v === 'body') A.openBody(); else A.openJourney(); }, 280); };
+
+/* ---- mark as done ---- */
+A.careDone = async el => {
+  const id = el.dataset.id, { ctx, plan } = carePlan(), it = plan.items.find(x => x.id === id); if (!it) return;
+  const T = ctx.T, st = careState(), fields = [];
+  if (it.opts && !it.pk) fields.push({ id: 'k', label: 'Which test was it?', type: 'select', opts: it.opts.map(o => [o.k, o.l]), value: it.opts[0].k });
+  fields.push({ id: 'd', label: 'Date it was done', type: 'date', value: isoOf(T) });
+  let lo = T - 36525, hi = T;
+  if (it.kind === 'preg' && ctx.ga) { lo = ctx.ga.edd - 280 - 14; hi = Math.min(T, ctx.ga.edd + 70); }
+  if (it.kind === 'pnc' && ctx.born != null) { lo = ctx.born - 1; hi = Math.min(T, ctx.born + 120); }
+  const v = await dialog({
+    title: it.st === 'done' ? 'Add another date' : 'Mark as done', text: `<b>${esc(it.t)}</b><br>Choose the day it was done.`, ok: 'Save', fields,
+    validate: async x => { if (!validISO(x.d)) return 'Choose the date.'; const d = dnOf(x.d); return d > T ? 'The date cannot be in the future.' : d < lo ? (it.kind === 'preg' || it.kind === 'pnc' ? 'This date is outside this pregnancy or birth.' : 'This date is too long ago.') : d > hi ? 'This date is outside this pregnancy or birth.' : ''; }
+  });
+  if (!v) return;
+  const done = Object.assign({}, st.done), arr = (done[id] || []).slice(); if (!arr.includes(v.d)) arr.push(v.d); done[id] = arr.sort();
+  const patch = { done }; if (v.k) patch.pick = Object.assign({}, st.pick, { [id]: v.k });
+  careSave(patch); toast('Saved', { kind: 'ok' }); refreshSheet();
+};
+A.careUnmark = async el => {
+  const id = el.dataset.id, d = el.dataset.d, st = careState();
+  if (!(await confirmDlg('Remove this date?', esc(careYear(dnOf(d))) + ' will be removed from this check.', 'Remove', true))) return;
+  const done = Object.assign({}, st.done); done[id] = (done[id] || []).filter(x => x !== d); if (!done[id].length) delete done[id];
+  careSave({ done }); refreshSheet();
+};
+A.carePick = async el => {
+  const id = el.dataset.id, { plan } = carePlan(), it = plan.items.find(x => x.id === id); if (!it || !it.opts) return;
+  const v = await dialog({ title: 'Which test do you have?', text: 'How often the test is repeated depends on the type of test.', ok: 'Save', fields: [{ id: 'k', label: 'Test type', type: 'select', opts: it.opts.map(o => [o.k, o.l]), value: it.pk || it.opts[0].k }] });
+  if (!v) return; careSave({ pick: Object.assign({}, careState().pick, { [id]: v.k }) }); refreshSheet();
+};
+A.careHide = el => { const st = careState(); if (!st.hide.includes(el.dataset.id)) careSave({ hide: st.hide.concat(el.dataset.id) }); toast('Hidden. You can bring it back at the bottom of this screen.'); refreshSheet(); };
+A.careShow = el => { careSave({ hide: careState().hide.filter(x => x !== el.dataset.id) }); refreshSheet(); };
+
+/* ---- reminders: a calendar file she saves and opens herself ---- */
+A.careIcs = () => {
+  const { ctx, plan } = carePlan(), disc = hush(Store.settings), ev = Care.events(plan, ctx.T, disc);
+  if (!ev.length) { toast('Nothing to remind you about right now', { kind: 'bad' }); return; }
+  if (download(`luminacycle-care-reminders-${stamp()}.ics`, IO.ics(ev, disc ? 'Reminders' : 'Care reminders'), 'ics')) { Store.logEvent('export', 'Care reminders (' + ev.length + ')'); toast('Calendar file saved. Open it to add the reminders.', { kind: 'ok', ms: 5000 }); }
+};
+
+/* ---- the More-tab subtitle ---- */
+function careLine() { const c = careCount(); return c.now ? (c.now === 1 ? '1 check to think about now' : c.now + ' checks to think about now') : c.soon ? c.soon + ' coming up soon' : 'Screenings, vaccines and check-ups for your age'; }
+
+/* ===== 14c-visit-ui.js ===== */
+/* =====================================================================
+   14c · NOTES FOR MY DOCTOR
+   A one-page summary for an appointment. She chooses what goes in; it is built on her phone, shown to her
+   first, and only leaves if she prints it or saves the file and shares it herself.
+   ===================================================================== */
+const VISIT = { due: true, cyc: true, bleed: true, pat: true, mind: false, why: '', ask: '' };
+let visitTimer = 0;
+
+function visitData() {
+  const P = Store.active(), M = Store.model(), S = Store.settings, T = Store.today(), L = clRun();
+  return { P, M, S, T, plan: carePlan().plan, rhythm: L.rhythm, links: L.links, mind: (S.lab && S.lab.mind) || [], adult: Health.ageOf(P, T) != null && Health.ageOf(P, T) >= 18 };
+}
+
+function visitDoc(d, embed) {
+  const { P, M, S, T, plan, rhythm, links, mind } = d, v = VISIT, st = M.stats || {}, brand = (S.brand && S.brand.name) || APP.name;
+  const num = (x, n) => x == null || isNaN(x) ? '—' : x.toFixed(n == null ? 1 : n);
+  const sec = (t, body) => `<h2>${esc(t)}</h2>${body}`;
+  const para = s => `<p style="white-space:pre-wrap">${esc(s)}</p>`;
+  const yr = x => fShort(x) + ' ' + fmt(x, { year: 'numeric' });
+  let b = '';
+  if (v.why.trim()) b += sec('What I would like to talk about', para(v.why.trim()));
+  if (v.ask.trim()) b += sec('Questions I want to ask', para(v.ask.trim()));
+  if (v.due) {
+    const due = plan.items.filter(i => i.st === 'now' || i.st === 'late' || i.st === 'soon');
+    b += sec('Check-ups and vaccines', due.length ? `<ul>${due.map(i => `<li><b>${esc(i.t)}</b> — ${esc((CARE_TAG[i.st] || ['', ''])[1].toLowerCase())}${i.marks && i.marks.length ? '; last recorded ' + esc(careYear(dnOf(i.marks[i.marks.length - 1]))) : '; no date recorded yet'}${i.win ? '; best time ' + esc(fShort(i.win[0])) + ' to ' + esc(fShort(i.win[1])) : ''}<br><small class="muted">${(i.src || []).map(x => esc(x.t)).join(' · ')}</small></li>`).join('')}</ul>` : '<p class="muted">Nothing is due right now, going by the official guidance for my age and country.</p>');
+  }
+  if (v.cyc) {
+    b += sec('My cycle at a glance', M.empty ? '<p class="muted">No periods logged yet.</p>' : `<div class="kpi"><div><b>${st.nPeriods || 0}</b><span class="small muted">periods logged · ${st.nCycles || 0} full cycles</span></div><div><b>${num(st.avg, 1)} d</b><span class="small muted">average cycle (range ${st.min == null ? '—' : st.min + '–' + st.max})</span></div><div><b>${st.avgPeriod || '—'} d</b><span class="small muted">average period length</span></div><div><b>${st.regularity == null ? '—' : st.regularity + '/100'}</b><span class="small muted">regularity · ${esc(st.regLabel || '')}</span></div></div>`);
+  }
+  if (v.bleed) {
+    const rows = Lab.bleedRows(M.periods || [], 6);
+    b += sec('Recent periods', rows.length ? `<table><tr><th>Started</th><th>Days</th><th>Heaviest flow</th><th>Most pads or tampons in a day</th><th>Clots</th><th>Notes</th></tr>${rows.map(r => `<tr><td>${esc(yr(r.s))}</td><td>${r.len}</td><td>${esc(FLOW[r.peak] || '—')}</td><td>${r.maxPads || '—'}</td><td>${r.clots === 2 ? 'Large (over 2.5 cm)' : r.clots === 1 ? 'Small' : 'None logged'}</td><td>${r.signs.map(x => esc(x.l)).join('; ')}</td></tr>`).join('')}</table>` : '<p class="muted">No periods logged yet.</p>');
+  }
+  if (v.pat) {
+    const li = [];
+    rhythm.found.forEach(f => li.push(`${esc(clSym(P, f.id))}: logged in ${f.kC} of ${f.nC} cycles, ${f.w === 'P' ? 'during my period' : 'in the 5 days before my period'}`));
+    links.found.forEach(f => li.push(`${esc(clSym(P, f.id))} was ${f.dir === 'more' ? 'more' : 'less'} common after ${esc(LINK_TXT[f.f] || '')} (${Math.round(f.rF * 100)}% of those days, compared with ${Math.round(f.rN * 100)}% of other days)`));
+    b += sec('Patterns in my own logs', li.length ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul><p class="small muted">Found by counting my own logged days. These are patterns, not proof of a cause.</p>` : '<p class="muted">No clear pattern yet in what I have logged.</p>');
+  }
+  if (v.mind && d.adult && mind.length) {
+    b += sec('Mood and worry questionnaires', `<table><tr><th>Date</th><th>Questionnaire</th><th>Score</th></tr>${mind.slice(-6).reverse().map(m => { const K = Quest.KIND[m.t], sc = Quest.score(m.t, m.a); return `<tr><td>${esc(yr(dnOf(m.d)))}</td><td>${esc(K.t)}</td><td>${m.s} of ${K.max}${sc ? ' (' + esc(sc.band) + ')' : ''}</td></tr>`; }).join('')}</table><p class="small muted">Screening questionnaires only. They are not a diagnosis.</p>`);
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Notes for my appointment — ${esc(P.name)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@page{margin:14mm}*{box-sizing:border-box}body{font:13px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d2433;margin:0;padding:22px;max-width:820px;margin:auto}
+h1{font-size:22px;margin:0}h2{font-size:14px;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid #e9ecf5;text-transform:uppercase;letter-spacing:.05em;color:#4b5675}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #6c8cf5;padding-bottom:10px}.muted{color:#6b7488}.small,small{font-size:11px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kpi div{border:1px solid #e1e5f0;border-radius:10px;padding:8px 10px}.kpi b{display:block;font-size:18px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:5px 7px;border-bottom:1px solid #e9ecf5;vertical-align:top}th{background:#f4f6fb;font-weight:600}li{margin:4px 0}
+.btn{display:inline-block;margin:0 6px 14px 0;padding:8px 14px;border-radius:8px;background:#6c8cf5;color:#fff;font-weight:600;border:0;font-size:13px;cursor:pointer}
+@media print{.noprint{display:none}body{padding:0}}</style></head><body>
+${embed ? '' : '<div class="noprint"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>'}
+<div class="hd"><div><h1>Notes for my appointment</h1><div class="muted">${esc(P.name)} · prepared ${esc(fFull(T))}</div></div><div style="text-align:right"><b>${esc(brand)}</b></div></div>
+${b || '<p class="muted">Nothing selected yet.</p>'}
+<p class="small muted" style="margin-top:22px">Prepared by me from my own logs in ${esc(APP.name)}. It is not a medical diagnosis. Dates for check-ups follow official health guidance and may differ from what my doctor advises.</p>
+</body></html>`;
+}
+
+function visitHTML(s) {
+  const d = visitData(), due = d.plan.items.filter(i => i.st === 'now' || i.st === 'late' || i.st === 'soon').length;
+  if (!d.adult) VISIT.mind = false;
+  s.report = visitDoc(d, false); s.repName = 'notes-for-my-doctor'; s.repLabel = 'Notes for my doctor';
+  const tg = (k, title, sub, dis) => `<label class="li sw-row"><span class="li-t"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="sw"><input type="checkbox" data-c="visitTog" data-k="${k}" ${VISIT[k] && !dis ? 'checked' : ''} ${dis ? 'disabled' : ''}><i></i></span></label>`;
+  return `<p class="muted sm">Choose what goes into a one-page summary for your appointment. It is made on your phone and is not sent anywhere. You can print it or save it, and share it yourself.</p>
+    <section class="card pad mt12"><h3>In your own words</h3>
+      <label class="fld mt8"><span>What I would like to talk about</span><textarea class="inp sy-ta" rows="3" maxlength="600" data-i="visitWhy" autocomplete="off" placeholder="For example: very heavy periods for 3 months">${esc(VISIT.why)}</textarea></label>
+      <label class="fld mt12"><span>Questions I want to ask</span><textarea class="inp sy-ta" rows="3" maxlength="600" data-i="visitAsk" autocomplete="off">${esc(VISIT.ask)}</textarea></label></section>
+    <section class="card list mt12">${tg('due', 'Check-ups and vaccines', due ? plural(due, 'check') + ' due or coming up' : 'Nothing due right now')}${tg('cyc', 'My cycle at a glance', 'Average cycle and period length')}${tg('bleed', 'Recent periods', 'Length, flow, pads or tampons, clots')}${tg('pat', 'Patterns in my logs', 'Only clear patterns from Cycle Lab')}${tg('mind', 'Mood and worry scores', d.adult ? (d.mind.length ? 'Off unless you turn it on' : 'None saved yet') : 'Not available under 18', !d.adult || !d.mind.length)}</section>
+    <h3 class="mt16">Preview</h3><iframe class="rep" id="repf" title="Notes for my doctor preview" sandbox="allow-same-origin allow-modals" srcdoc="${esc(visitDoc(d, true))}"></iframe>`;
+}
+const visitFoot = () => `<button class="btn" data-a="repDl">${ic('download', 17)} Download</button><button class="btn primary" data-a="repPrint">${ic('file', 17)} Print / PDF</button>`;
+A.careVisit = () => { VISIT.why = ''; VISIT.ask = ''; VISIT.mind = false; const s = Sheet.open({ cls: 'tall', title: 'Notes for my doctor', render: visitHTML, foot: visitFoot }); s.isVisit = true; };
+
+function visitPaint() {
+  const s = Sheet.top(); if (!s || !s.isVisit) return;
+  const d = visitData(); s.report = visitDoc(d, false); const f = $('#repf', s.el); if (f) f.srcdoc = visitDoc(d, true);
+}
+C.visitTog = el => { if (el.dataset.k in VISIT && typeof VISIT[el.dataset.k] === 'boolean') { VISIT[el.dataset.k] = el.checked; visitPaint(); } };
+const visitLater = () => { clearTimeout(visitTimer); visitTimer = setTimeout(visitPaint, 350); };
+INP.visitWhy = el => { VISIT.why = el.value; visitLater(); };
+INP.visitAsk = el => { VISIT.ask = el.value; visitLater(); };
 
 /* ===== 15-data.js ===== */
 /* =====================================================================
@@ -10701,6 +11617,13 @@ PACKS.hi = { meta: {"by":"LuminaCycle team (machine-assisted draft)","rev":"none
   "As written by your doctor": "जैसा डॉक्टर ने लिखा",
   "As on the label": "जैसा लेबल पर है",
   "Amount each time": "हर बार की मात्रा",
+  "Care calendar": "देखभाल कैलेंडर",
+  "Screenings, vaccines and check-ups for your age": "आपकी उम्र के लिए जाँच, टीके और चेक-अप",
+  "{#0} check to think about now": "{#0} जाँच पर अभी ध्यान देना है",
+  "{#0} checks to think about now": "{#0} जाँचों पर अभी ध्यान देना है",
+  "{#0} coming up soon": "{#0} जल्द आने वाली हैं",
+  "Cycle Lab": "चक्र लैब",
+  "Patterns in your own logs, small experiments, bleeding table": "आपके अपने लॉग के पैटर्न, छोटे प्रयोग, रक्तस्राव की तालिका",
   "Track my cycle": "मेरा चक्र ट्रैक करें",
   "Understand my body and patterns": "अपने शरीर और पैटर्न को समझें",
   "Trying to conceive": "गर्भधारण की कोशिश",
@@ -12181,7 +13104,14 @@ PACKS.mr = { meta: {"by":"LuminaCycle team (machine-assisted draft)","rev":"none
   "As printed on the pack": "पॅकवर छापल्याप्रमाणे",
   "As written by your doctor": "डॉक्टरांनी लिहिल्याप्रमाणे",
   "As on the label": "लेबलवर आहे तसे",
-  "Amount each time": "प्रत्येक वेळची मात्रा"
+  "Amount each time": "प्रत्येक वेळची मात्रा",
+  "Care calendar": "काळजी कॅलेंडर",
+  "Screenings, vaccines and check-ups for your age": "तुमच्या वयासाठी तपासण्या, लसी आणि चेक-अप",
+  "{#0} check to think about now": "{#0} तपासणीकडे आत्ता लक्ष द्यायचे आहे",
+  "{#0} checks to think about now": "{#0} तपासण्यांकडे आत्ता लक्ष द्यायचे आहे",
+  "{#0} coming up soon": "{#0} लवकरच येत आहेत",
+  "Cycle Lab": "चक्र लॅब",
+  "Patterns in your own logs, small experiments, bleeding table": "तुमच्या स्वतःच्या नोंदींमधील पॅटर्न, छोटे प्रयोग, रक्तस्रावाचा तक्ता"
 } };
 
 /* ===== 99-boot.js ===== */
