@@ -1,7 +1,9 @@
 # luminacycle-pro
-# LuminaCycle Pro 5.1
+# LuminaCycle Pro 5.2
 
-> **LuminaCycle Pro 5.1.** `index.html` + `sw.js` are the production build of the sources in `src/`. The text further down is the original v3 description; v4 and v5 add the following.
+> **LuminaCycle Pro 5.2.** `index.html` + `sw.js` are the production build of the sources in `src/`. The text further down is the original v3 description; v4 and v5 add the following.
+>
+> **What v5.2 adds (Release 4, wave 2):** a **Care calendar** (More → My health) that lists the check-ups, screenings and vaccines official health services usually offer for her age, country and stage: cervical and breast screening, the HPV vaccine, antenatal visits and pregnancy vaccines, and check-ups after birth (India, UK and US pages, and the WHO schedule for other countries). She ticks things off with a date, hides what does not apply, and saves reminders as a calendar file. A **Cycle Lab** (More → My health) that looks for patterns in her own logs (symptoms that come back at the same point of the cycle, links with sleep, movement and water, small experiments she runs on herself) and says "not enough data yet" when that is the honest answer, a bleeding table with NHS "when to see a doctor" guidance, and the PHQ-9 / GAD-7 mood questionnaires (adults only; if question 9 is answered above "not at all" a support card with local helplines appears straight away). And **Notes for my doctor**: a one-page summary she builds herself, previews, prints or saves and shares on her own. Everything stays on the phone (and in her own backup file). The new screens are English only for now. Every age, interval and source is listed in `docs/SOURCES-wave2.md`.
 >
 > **What v5.1 adds (Release 4, wave 1):** a **Safe space** (More → Privacy & security): disguise the app as a working calculator (type your PIN and press `=`), a second *decoy PIN* that opens a harmless empty-looking tracker, a quick-exit button, and a **safety card** with local emergency numbers and up to three trusted contacts you can call or message in one tap (the app itself never sends anything). On Today, **Say how you feel** turns one typed or keyboard-dictated sentence, in English, Hinglish, हिन्दी or मराठी, into log entries that you check before saving. Everything stays on the phone.
 >
@@ -13,7 +15,7 @@
 >
 > **Translating:** see `docs/TRANSLATING.md` (pack format, placeholders, limits, rules for translators).
 >
-> **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each (44 suites). Working notes: `NOTES.md`. The v5.0 file is about 1.2 MB because it carries the guides, 3D models, Lumi's library and two language packs.
+> **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each (47 suites). Working notes: `NOTES.md`. The v5.0 file is about 1.2 MB because it carries the guides, 3D models, Lumi's library and two language packs.
 
 
 A private, offline-first period, fertility and wellbeing tracker in **one HTML file** (about 1.2 MB). Nothing to install, no libraries, no accounts, no servers. Every number stays on the device.

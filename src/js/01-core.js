@@ -2,7 +2,7 @@
    01 · CORE — constants, helpers, catalogs, sanitizers, crypto
    (DOM-free so it can be unit-tested in Node)
    ===================================================================== */
-const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.1.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
+const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.2.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
 const DAY = 86400000;
 
 /* ---------- generic helpers ---------- */
@@ -487,6 +487,8 @@ function cleanSettings(raw, base) {
   ['haptics', 'reduceMotion', 'discreet', 'lumiKeep', 'quickExit'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
   if (raw.disguise === 'calc' || raw.disguise === 'off') s.disguise = raw.disguise;
   if (raw.safety && typeof raw.safety === 'object') s.safety = Safe.cleanSafety(raw.safety);
+  if (raw.care && typeof raw.care === 'object') s.care = Care.clean(raw.care);
+  if (raw.lab && typeof raw.lab === 'object') s.lab = Lab.clean(raw.lab);
   if (raw.brand && typeof raw.brand === 'object') s.brand = { name: cleanStr(raw.brand.name, 40), tagline: cleanStr(raw.brand.tagline, 80), clinic: cleanStr(raw.brand.clinic, 80) };
   if (raw.reminders && typeof raw.reminders === 'object') {
     const r = raw.reminders, b = s.reminders || {};

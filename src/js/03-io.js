@@ -3,10 +3,11 @@
    (DOM-free, unit-testable)
    ===================================================================== */
 const IO = (() => {
-  const canon = v => v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  /* same text before and after a JSON round trip: JSON drops keys whose value is undefined and turns undefined in arrays into null */
+  const canon = v => v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? '[' + v.map(x => canon(x === undefined ? null : x)).join(',') + ']' : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
   const stripTs = d => { const o = Object.assign({}, d); delete o.ts; return o; };
   const sameDay = (a, b) => canon(stripTs(a)) === canon(stripTs(b));
-  const prefsOnly = s => ({ theme: s.theme, accent: s.accent, textScale: s.textScale, units: s.units, weekStart: s.weekStart, haptics: s.haptics, reduceMotion: s.reduceMotion, discreet: s.discreet, brand: s.brand, reminders: Object.assign({}, s.reminders, { notif: false }) });
+  const prefsOnly = s => ({ theme: s.theme, accent: s.accent, textScale: s.textScale, units: s.units, weekStart: s.weekStart, haptics: s.haptics, reduceMotion: s.reduceMotion, discreet: s.discreet, brand: s.brand, care: s.care, lab: s.lab, reminders: Object.assign({}, s.reminders, { notif: false }) });
   const prepProfile = p => { const o = deep(p); delete o.rev; return o; };
 
   /* ---------- backup package ---------- */
