@@ -1,0 +1,33 @@
+/* =====================================================================
+   25 · Together — share what helps, words for hard moments, first-period kit
+   (class names start with tgr- so they never meet the Today card's .tg)
+   ===================================================================== */
+.tgr-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tgr-opts>.btn{align-self:flex-start}
+.tgr-opt{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:11px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--tx);text-align:left;font-size:.93rem;line-height:1.35;overflow-wrap:anywhere}
+.tgr-opt:active{transform:scale(.99)}
+.tgr-opt.on{background:rgba(var(--accent-rgb),.14);border-color:var(--accent)}
+.tgr-opt .e{font-size:1.15rem;line-height:1.2;flex:none}
+.tgr-opt .t{flex:1 1 auto;min-width:0}
+.tgr-chk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;margin-top:1px;color:transparent}
+.tgr-opt.on .tgr-chk{background:var(--accent);border-color:var(--accent);color:#fff}
+.tgr-own{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--card2);border:1px dashed var(--line);overflow-wrap:anywhere;font-size:.93rem}
+.tgr-own>span:not(.e){flex:1 1 auto;min-width:0}
+.tgr-x{flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--tx2)}
+.tgr-x:active{background:var(--card2)}
+.tgr-prev{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:var(--card2);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:14px 16px;line-height:1.55;font-size:.95rem}
+.tgr-prev.dis{opacity:.7;white-space:normal}
+.tgr-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tgr-btns .btn{width:100%;justify-content:center;min-width:0}
+.tgr-btns .btn:disabled{opacity:.45;pointer-events:none}
+.tgr-btns .wide{grid-column:1/-1}
+.tgr-person{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 14px}
+.tgr-person .li-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.tgr-av{flex:none;width:38px;height:38px;border-radius:50%;background:rgba(var(--accent-rgb),.16);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent)}
+.tgr-word{margin-top:12px}
+.tgr-word .row{gap:10px;justify-content:flex-start}
+.tgr-word p{margin:8px 0 12px;line-height:1.55;overflow-wrap:anywhere}
+.tgr-bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden;margin:10px 0 4px}
+.tgr-bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.chip.tgr-chip{max-width:100%}
+.tgr-chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

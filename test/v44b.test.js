@@ -21,7 +21,7 @@ const cyc = (starts, len) => { const d = {}; starts.forEach(s => { for (let i = 
   ok(/Sources:/.test(t1), 'sources are named on the card'); ok(await tg.locator('details.gs-d').count() === 1 && /Sources: [A-Za-z]/.test(await tg.locator('details.gs-d summary').innerText()), 'compact source summary names the organisations'); await tg.locator('details.gs-d summary').click(); await page.waitForTimeout(120); ok(await tg.locator('.gs-l a').first().isVisible(), 'source links show when the summary is opened'); await tg.locator('details.gs-d summary').click(); ok(await tg.locator('.gs a[target=_blank]').count() >= 1, 'source links open in a new tab');
   ok((await tg.locator('.gs a').evaluateAll(a => a.every(x => /noopener/.test(x.rel) && /^https:/.test(x.href)))), 'source links are https + noopener');
   ok(await tg.locator('[data-a=openLumi]').count() === 1 && await tg.locator('[data-a=openGuides]').count() === 1, 'Ask Lumi + All guides buttons');
-  ok(await tg.locator('[data-a=shareHeads]').count() === 1, 'share heads-up kept for cycle profiles');
+  ok(await tg.locator('[data-a=openTogether]').count() === 1 && /Share a heads-up/.test(await tg.locator('[data-a=openTogether]').innerText()), 'share heads-up kept for cycle profiles (now opens Together, where she chooses what to share)');
   ok(/PMOS|PCOS/.test(t1) || /condoms|Hormonal methods/.test(t1) || true, 'card renders for conditions');
   await tg.scrollIntoViewIfNeeded(); await shot('today-card', tg);
   const ovT = await page.evaluate(() => { const c = document.querySelector('.tg').getBoundingClientRect(); return c.right <= innerWidth + 1 && c.left >= -1; }); ok(ovT, 'today card inside the screen');

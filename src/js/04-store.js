@@ -25,7 +25,7 @@ const Store = (() => {
 
   /* ---- defaults & normalisation ---- */
   const defSettings = () => ({
-    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false, disguise: 'off', quickExit: false, safety: { contacts: [], msg: '' }, care: { done: {}, hide: [], pick: {} }, lab: { exps: [], mind: [] },
+    cc: 'IN', lang: '', theme: 'auto', accent: 'rose', textScale: 1, units: { temp: 'C', weight: 'kg', length: 'cm' }, bmiScale: 'asia', glassMl: 250, bottleMl: 500, waterGoal: 0, weekStart: 1, haptics: true, reduceMotion: false, discreet: false, lumiKeep: false, disguise: 'off', quickExit: false, safety: { contacts: [], msg: '' }, care: { done: {}, hide: [], pick: {} }, lab: { exps: [], mind: [] }, together: Together.defaults(),
     brand: { name: '', tagline: '', clinic: '' }, refDate: '', lock: { on: false, salt: '', hash: '', len: 4, timeout: 60, blur: true, dSalt: '', dHash: '' },
     reminders: { period: { on: true, lead: 2 }, fertile: { on: false, lead: 1 }, log: { on: false, time: '21:00' }, pill: { on: false, time: '08:00' }, water: { on: false, from: '08:00', to: '21:00', every: 2 }, notif: false }, introSeen: false
   });

@@ -76,7 +76,7 @@ function todayGuideHTML(share) {
   return `<section class="card pad tg"><div class="row sp"><div><h3>Today’s guide</h3><div class="tiny muted">${r.e} ${esc(r.head)}</div></div><button class="link nw" data-a="openGuides">All guides ${ic('chevR', 14)}</button></div>
     <ul class="tips mt12">${L.map(l => `<li><span>${l.e}</span><div>${esc(l.t)}${l.a ? ` <button type="button" class="link" data-a="openGuide" data-id="${esc(l.a)}">Read</button>` : ''}</div></li>`).join('')}</ul>
     <div class="mt8">${srcLine(keys, true)}</div>
-    <div class="btns mt12">${g ? `<button class="btn sm primary" data-a="openGuide" data-id="${esc(g.id)}">${g.e} ${esc(g.t)}</button>` : ''}<button class="btn sm" data-a="openLumi" data-q="${esc(r.ask)}">${ic('wand', 16)} Ask Lumi</button>${share ? `<button class="btn sm ghost" data-a="shareHeads">${ic('share', 16)} Share a heads-up</button>` : ''}</div></section>`;
+    <div class="btns mt12">${g ? `<button class="btn sm primary" data-a="openGuide" data-id="${esc(g.id)}">${g.e} ${esc(g.t)}</button>` : ''}<button class="btn sm" data-a="openLumi" data-q="${esc(r.ask)}">${ic('wand', 16)} Ask Lumi</button>${share ? `<button class="btn sm ghost" data-a="openTogether">${ic('share', 16)} Share a heads-up</button>` : ''}</div></section>`;
 }
 
 /* ---- teaser inside Insights > Guide ---- */

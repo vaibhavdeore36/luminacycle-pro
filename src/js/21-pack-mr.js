@@ -345,5 +345,8 @@ PACKS.mr = { meta: {"by":"LuminaCycle team (machine-assisted draft)","rev":"none
   "{#0} checks to think about now": "{#0} तपासण्यांकडे आत्ता लक्ष द्यायचे आहे",
   "{#0} coming up soon": "{#0} लवकरच येत आहेत",
   "Cycle Lab": "चक्र लॅब",
-  "Patterns in your own logs, small experiments, bleeding table": "तुमच्या स्वतःच्या नोंदींमधील पॅटर्न, छोटे प्रयोग, रक्तस्रावाचा तक्ता"
+  "Patterns in your own logs, small experiments, bleeding table": "तुमच्या स्वतःच्या नोंदींमधील पॅटर्न, छोटे प्रयोग, रक्तस्रावाचा तक्ता",
+  "Together": "सोबत",
+  "Share what helps with someone you trust · you choose every word": "तुमचा विश्वास असलेल्यांना सांगा की तुम्हाला कशाने बरे वाटते · प्रत्येक शब्द तुम्ही ठरवता",
+  "Your care menu is ready · you choose every word": "तुमचा काळजी मेन्यू तयार आहे · प्रत्येक शब्द तुम्ही ठरवता"
 } };

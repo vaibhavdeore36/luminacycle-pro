@@ -1,7 +1,9 @@
 # luminacycle-pro
-# LuminaCycle Pro 5.2
+# LuminaCycle Pro 5.3
 
-> **LuminaCycle Pro 5.2.** `index.html` + `sw.js` are the production build of the sources in `src/`. The text further down is the original v3 description; v4 and v5 add the following.
+> **LuminaCycle Pro 5.3.** `index.html` + `sw.js` are the production build of the sources in `src/`. The text further down is the original v3 description; v4 and v5 add the following.
+>
+> **What v5.3 adds (Release 4, wave 3):** **Together** (More → My health, and the "Share a heads-up" button on Today) lets her tell the people she trusts what she needs, and only what she chooses. She picks what helps her (a warm drink, quiet time, someone to just listen…) and what to avoid ("jokes about my mood", "just relax"…), adds a few first names (never phone numbers), and the app writes a short message — "my period is likely to start around…", "today is a hard day for me", or a "how to look after me" card — in English, Hindi or Marathi, with a private wording that avoids the word "period". Buttons open WhatsApp, the messages app, the share sheet or the clipboard with the text already written (nothing is ever sent by the app), and **Save as a picture** makes a plain card with no app name that goes into any chat. A **Words** tab has ready-made messages for hard moments (telling mum a first period has started, asking a teacher for a break, asking someone to bring supplies) and a first-period kit of everyday items. Everything stays on the phone and in the backup; there are no accounts and no server. The Hindi and Marathi message wording is marked Beta (machine-assisted) until a native speaker has checked it.
 >
 > **What v5.2 adds (Release 4, wave 2):** a **Care calendar** (More → My health) that lists the check-ups, screenings and vaccines official health services usually offer for her age, country and stage: cervical and breast screening, the HPV vaccine, antenatal visits and pregnancy vaccines, and check-ups after birth (India, UK and US pages, and the WHO schedule for other countries). She ticks things off with a date, hides what does not apply, and saves reminders as a calendar file. A **Cycle Lab** (More → My health) that looks for patterns in her own logs (symptoms that come back at the same point of the cycle, links with sleep, movement and water, small experiments she runs on herself) and says "not enough data yet" when that is the honest answer, a bleeding table with NHS "when to see a doctor" guidance, and the PHQ-9 / GAD-7 mood questionnaires (adults only; if question 9 is answered above "not at all" a support card with local helplines appears straight away). And **Notes for my doctor**: a one-page summary she builds herself, previews, prints or saves and shares on her own. Everything stays on the phone (and in her own backup file). The new screens are English only for now. Every age, interval and source is listed in `docs/SOURCES-wave2.md`.
 >
@@ -15,7 +17,7 @@
 >
 > **Translating:** see `docs/TRANSLATING.md` (pack format, placeholders, limits, rules for translators).
 >
-> **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each (47 suites). Working notes: `NOTES.md`. The v5.0 file is about 1.2 MB because it carries the guides, 3D models, Lumi's library and two language packs.
+> **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each (49 suites). Working notes: `NOTES.md`. The v5.0 file is about 1.2 MB because it carries the guides, 3D models, Lumi's library and two language packs.
 
 
 A private, offline-first period, fertility and wellbeing tracker in **one HTML file** (about 1.2 MB). Nothing to install, no libraries, no accounts, no servers. Every number stays on the device.
