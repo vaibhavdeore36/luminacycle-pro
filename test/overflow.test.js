@@ -36,6 +36,19 @@ const { launch } = require('./pw.js'); const assert = require('assert');
     await page.click('.sheet [data-a=labStartQ][data-v=phq9]'); await page.waitForTimeout(250); await audit('questionnaire');
     for (let i = 0; i < 9; i++) { await page.click(`.sheet [data-a=labAns][data-v="${i === 8 ? 3 : 1}"]`); await page.waitForTimeout(120); } await audit('support card');
     await page.evaluate(() => window.__LC.Sheet.closeAll()); await page.waitForTimeout(250);
+    /* Wave 3 screens: Together, with the longest possible content in all three languages */
+    await page.evaluate(() => { const T = window.__LC.Together; window.__LC.Store.setSettings({ together: T.clean({ help: T.HELP.map(x => x.id), avoid: T.AVOID.map(x => x.id), mine: { help: ['x'.repeat(60), 'Wörds with ünï', 'a b c', 'd'], avoid: ['y'.repeat(60)] }, circle: [{ n: 'N'.repeat(30), r: 'other' }, { n: 'Priya', r: 'friend' }], kit: ['pads'] }) }); }); await page.waitForTimeout(200);
+    await page.click('[data-a=tab][data-t=more]'); await page.waitForTimeout(300); await audit('more (with Together row)');
+    await page.click('.page [data-a=openTogether]'); await page.waitForTimeout(450); await audit('together/share');
+    await page.click('.sheet [data-a=tgKind][data-v=hard]'); await page.waitForTimeout(200);
+    for (const id of ['cramps', 'back', 'tired', 'low', 'head', 'bloat', 'anx']) await page.click(`.sheet [data-a=tgSym][data-id=${id}]`);
+    await page.waitForTimeout(200); await audit('together/hard day');
+    for (const l of ['hi', 'mr', 'en']) { await page.click(`.sheet [data-a=tgLang][data-v=${l}]`); await page.waitForTimeout(250); await audit('together/share ' + l); }
+    await page.click('.sheet [data-a=tgKind][data-v=menu]'); await page.waitForTimeout(250); await audit('together/care menu');
+    await page.click('.sheet [data-a=tgTab][data-v=menu]'); await page.waitForTimeout(300); await audit('together/my menu');
+    await page.click('.sheet [data-a=tgTab][data-v=words]'); await page.waitForTimeout(300); await audit('together/words en');
+    for (const l of ['hi', 'mr']) { await page.click(`.sheet [data-a=tgLang][data-v=${l}]`); await page.waitForTimeout(250); await audit('together/words ' + l); }
+    await page.evaluate(() => window.__LC.Sheet.closeAll()); await page.waitForTimeout(250);
     await page.evaluate(() => window.__LC.openDay(new Date().toISOString().slice(0, 10))); await page.waitForTimeout(450);
     for (const id of ['body', 'sex', 'life']) { await page.evaluate(i => { const b = document.querySelector('[data-a=secTog][data-id=' + i + ']'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, id); await page.waitForTimeout(150); }
     await audit('day sheet (all sections)');
