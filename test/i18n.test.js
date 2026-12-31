@@ -1,17 +1,17 @@
 /* Language engine: packs, patterns, validation, country help, built-in pack hygiene (no browser) */
 const { execSync } = require('child_process'); execSync('node build.js test', { cwd: __dirname + '/..', stdio: 'pipe' });
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const B = require('./bundle.js'); const { I18N, LANG_INFO, Locale, LOCAL_HELP, COUNTRY_INFO, PACK_FORMAT, GUIDES } = B;
+const B = require('./bundle.js'); const { I18N, LANG_INFO, Locale, COUNTRY_INFO, PACK_FORMAT, GUIDES } = B;
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL: ' + m); } };
 const root = path.join(__dirname, '..'), core = fs.readFileSync(root + '/src/js/01-core.js', 'utf8');
 const listOf = name => eval(new RegExp('const ' + name + ' = (\\[[^\\]]*\\])').exec(core)[1]);
-const LANGS = listOf('LANGS'), COUNTRIES = listOf('COUNTRIES');
+const LANGS = listOf('LANGS');
 const T = s => I18N.t(s);
 
 /* ---- the language and country lists agree everywhere ---- */
 ok(LANGS.length === 23 && LANGS[0] === 'en', 'English plus the 22 scheduled languages: ' + LANGS.length);
 ok(JSON.stringify(LANGS.slice().sort()) === JSON.stringify(Object.keys(LANG_INFO).sort()), 'LANG_INFO matches the settings list');
-ok(JSON.stringify(COUNTRIES.slice().sort()) === JSON.stringify(Object.keys(COUNTRY_INFO).sort()) && JSON.stringify(COUNTRIES.slice().sort()) === JSON.stringify(Object.keys(LOCAL_HELP).concat('IN').sort()), 'countries match: ' + COUNTRIES);
+ok(JSON.stringify(Object.keys(COUNTRY_INFO)) === '["IN"]' && COUNTRY_INFO.IN.n === 'India', 'India is the only country');
 for (const l of LANGS) { const i = LANG_INFO[l]; ok(typeof i.e === 'string' && i.e.length > 1, l + ' has an English name'); ok(typeof i.n === 'string', l + ' has a native name field'); ok(l === 'mni' || l === 'sat' ? i.n === '' : i.n.length > 0, l + ' native name'); ok(!!i.rtl === ['ks', 'sd', 'ur'].includes(l), l + ' direction'); }
 ok(LANG_INFO.hi.loc === 'hi-IN' && LANG_INFO.mr.loc === 'mr-IN', 'date locales for Hindi and Marathi');
 
@@ -77,7 +77,7 @@ I18N.remove('ta'); I18N.use('en');
 
 /* ---- built-in packs ---- */
 const loadPack = l => { const ctx = { PACKS: {} }; vm.runInNewContext(fs.readFileSync(root + '/src/js/21-pack-' + l + '.js', 'utf8'), ctx); return ctx.PACKS[l]; };
-const NEED = { hi: 1200, mr: 200 }, SCRIPT = /[\u0900-\u097F]/;
+const NEED = { hi: 2000, mr: 900 }, SCRIPT = /[\u0900-\u097F]/;
 const PH = s => (s.match(/\{#?\d\}/g) || []).map(x => x.replace('#', '')).sort().join('');
 const files = fs.readdirSync(root + '/src/js').filter(f => /^21-pack-/.test(f)).map(f => f.slice(8, -3));
 ok(files.join() === 'hi,mr', 'built-in packs: ' + files);
@@ -111,32 +111,8 @@ ok(I18N.template('ur').dir === 'rtl' && I18N.template('ur').name === LANG_INFO.u
 const filled = JSON.parse(JSON.stringify(I18N.template('ta'))); ok(!!P(filled).err, 'a blank pack cannot be loaded (nothing translated)'); ['Save', 'Cancel', 'Delete', 'Edit', 'Today'].forEach((k, i) => { filled.strings[k] = 'tr' + i; }); ok(!P(filled).err && P(filled).n === 5, 'a pack with five translations can be loaded');
 ok(!JSON.stringify(tpl).includes('"__proto__"'), 'template has no unsafe keys');
 
-/* ---- country help: only verified numbers, written for India otherwise ---- */
-const verified = new Set(['24', '999', '116', '123', '0800', '1111', '911', '988', '116123', '08001111']);
-const digits = JSON.stringify(LOCAL_HELP).replace(/https?:\/\/[^"]+/g, '').match(/\d+/g) || [];
-ok(digits.every(d => verified.has(d)), 'GB / US help lists only verified numbers: ' + digits.filter(d => !verified.has(d)));
-ok(LOCAL_HELP.GB.em === '999' && LOCAL_HELP.US.em === '911' && LOCAL_HELP.ZZ.em === 'your local emergency number', 'emergency numbers');
-ok(LOCAL_HELP.GB.btn.crisis.n === '116123' && LOCAL_HELP.GB.btn.child.n === '08001111' && LOCAL_HELP.US.btn.crisis.n === '988' && !LOCAL_HELP.US.btn.child && !LOCAL_HELP.GB.btn.women && !LOCAL_HELP.ZZ.btn.crisis, 'only the verified call buttons exist');
-for (const cc of ['GB', 'US']) ok(LOCAL_HELP[cc].src.length > 0 && LOCAL_HELP[cc].src.every(s => /^https:\/\/(www\.merseycare\.nhs\.uk|988lifeline\.org|www\.cdc\.gov)\//.test(s.u)), cc + ' numbers come with official sources');
-Locale._cc = () => 'IN'; ok(Locale.india() && Locale.cc() === 'IN' && !Locale.indiaOnly(), 'India by default');
-ok(Locale.fix('Call 112 now.', 'IN') === 'Call 112 now.', 'India text is untouched');
-Locale._cc = () => 'GB'; ok(!Locale.india() && Locale.indiaOnly() && Locale.cc() === 'GB', 'country switch');
-ok(Locale.fix('Call 112 now.') === 'Call 999 now.', 'GB emergency number');
-ok(/112|14416|181|1098|India/.test(Locale.fix('Tele-MANAS 14416, Women Helpline 181, Childline 1098 and 112', 'GB')) === false, 'no Indian numbers are left in GB text: ' + Locale.fix('Tele-MANAS 14416, Women Helpline 181, Childline 1098 and 112', 'GB'));
-ok(Locale.fix('Tele-MANAS (14416) is free and any time.', 'GB').startsWith('Samaritans on 116 123 is free'), 'verified claim kept for Samaritans: ' + Locale.fix('Tele-MANAS (14416) is free and any time.', 'GB'));
-ok(!/free/.test(Locale.fix('Women Helpline 181 is free, confidential and open 24 hours.', 'GB')) && Locale.fix('Women Helpline 181 is free, confidential and open 24 hours.', 'GB') === 'A local women’s helpline can help.', 'unverified "free" claims are dropped: ' + Locale.fix('Women Helpline 181 is free, confidential and open 24 hours.', 'GB'));
-ok(Locale.fix('Childline 1098 is free and any time.', 'GB') === 'Childline on 0800 1111 is free and any time.' || Locale.fix('Childline 1098 is free and any time.', 'GB') === 'Childline on 0800 1111 can help.', 'GB Childline: ' + Locale.fix('Childline 1098 is free and any time.', 'GB'));
-ok(Locale.fix('Childline 1098 is free and any time.', 'US') === 'A local child helpline can help.' || /^A local child helpline/.test(Locale.fix('Childline 1098 is free and any time.', 'US')), 'US has no verified child line: ' + Locale.fix('Childline 1098 is free and any time.', 'US'));
-ok(Locale.fix('Tele-MANAS 14416 is free and any time.', 'US').startsWith('The 988 Suicide & Crisis Lifeline (call or text 988)'), 'US crisis line, capitalised at the start of a sentence: ' + Locale.fix('Tele-MANAS 14416 is free and any time.', 'US'));
-ok(Locale.fix('Call 112 (112 in India).', 'ZZ') === 'Call your local emergency number.' || /your local emergency number/.test(Locale.fix('Call 112 (112 in India).', 'ZZ')), 'ZZ: ' + Locale.fix('Call 112 (112 in India).', 'ZZ'));
-ok(Locale.fix('See 112.', 'ZZ') === 'See your local emergency number.' && Locale.fix('112 works everywhere.', 'ZZ').startsWith('Your local emergency number'), 'ZZ wording and capital letters');
-ok(Locale.fix(5, 'GB') === 5 && Locale.fix(null, 'GB') === null && Locale.fix('x', 'XX') === 'x', 'odd input passes through');
-const L = [{ n: '112', l: 'Emergency' }, { n: '14416', l: 'Tele-MANAS' }, { n: '1098', l: 'Childline' }, { n: '181', l: 'Women' }];
-ok(JSON.stringify(Locale.help(L, 'IN')) === JSON.stringify(L), 'India buttons unchanged');
-ok(JSON.stringify(Locale.help(L, 'GB').map(x => x.n)) === '["999","116123","08001111"]', 'GB buttons: ' + JSON.stringify(Locale.help(L, 'GB').map(x => x.n)));
-ok(JSON.stringify(Locale.help(L, 'US').map(x => x.n)) === '["911","988"]', 'US buttons');
-ok(Locale.help(L, 'ZZ').length === 0, 'ZZ has no call buttons (none are verified)');
-ok(Locale.help(null, 'GB') === null && Locale.help([], 'GB').length === 0, 'help() with nothing');
-Locale._cc = () => 'XX'; ok(Locale.cc() === 'IN', 'an unknown country means India'); Locale._cc = () => 'IN';
+/* ---- India only: there is no country switching ---- */
+ok(Locale.india() && Locale.cc() === 'IN', 'India by default and always');
+ok(Locale.fix === undefined && Locale.help === undefined && Locale.indiaOnly === undefined && Locale._cc === undefined, 'the country switching helpers are gone');
 
 console.log(bad ? `i18n FAILED (${bad}/${n})` : `i18n ALL OK (${n})`); process.exit(bad ? 1 : 0);

@@ -9,11 +9,6 @@ const refreshSheet = () => { const s = Sheet.top(); if (s && s.refresh) s.refres
 const SAFE_HELP = {
   IN: { em: ['112', 'Emergency: police, ambulance, fire'], lines: [{ n: '181', d: '181', l: 'Women Helpline, free, 24 hours' }], tip: '',
     src: [{ l: 'PIB · India’s Commitment to Women’s Safety (Women Helpline 181, emergency 112)', u: 'https://pib.gov.in/PressReleasePage.aspx?PRID=2116557' }, { l: 'myScheme · Women Helpline 181', u: 'https://www.myscheme.gov.in/schemes/whl-181' }] },
-  GB: { em: ['999', 'Emergency services'], lines: [{ n: '08082000247', d: '0808 2000 247', l: 'National Domestic Abuse Helpline, free, 24 hours' }], tip: 'If you cannot speak when you call 999 from a mobile, press 55 and the call is passed to the police.',
-    src: [{ l: 'GOV.UK · Domestic abuse: how to get help', u: 'https://www.gov.uk/guidance/domestic-abuse-how-to-get-help' }] },
-  US: { em: ['911', 'Emergency services'], lines: [{ n: '18007997233', d: '1-800-799-7233', l: 'National Domestic Violence Hotline, 24/7 (or text START to 88788)' }], tip: '',
-    src: [{ l: 'ACF · The National Domestic Violence Hotline', u: 'https://acf.gov/fysb/ndvh' }, { l: 'ACF · Hotlines and helplines (text START to 88788)', u: 'https://acf.gov/programs-services/acf-hotlines-helplines' }] },
-  ZZ: { em: ['', 'your local emergency number'], lines: [], tip: '', src: [] }
 };
 
 /* ---------- the "Safe space" block inside Privacy & security ---------- */
@@ -32,7 +27,7 @@ function safeHTML() {
 
 A.disguiseOn = async () => {
   const L = Store.settings.lock; if (!L.on || Store.vaultOn || Store.decoy) return;
-  const ok = await confirmDlg('Disguise as a calculator?', 'The app will open as a working calculator. To open LuminaCycle, type your PIN and press <b>=</b>.<br><br>If you forget your PIN, press and hold the number on the calculator for 2 seconds.<br><br>To change the icon and name on your home screen, remove the app from your home screen and add it again after this.', 'Turn on');
+  const ok = await confirmDlg('Disguise as a calculator?', 'The app will open as a working calculator. To open LuminaCycle, type your PIN and press =.<br><br>If you forget your PIN, press and hold the number on the calculator for 2 seconds.<br><br>To change the icon and name on your home screen, remove the app from your home screen and add it again after this.', 'Turn on');
   if (!ok) return; Store.setSettings({ disguise: 'calc' }); toast('Calculator disguise is on', { kind: 'ok' }); refreshSheet();
 };
 A.disguiseOff = () => { Store.setSettings({ disguise: 'off' }); toast('Calculator disguise is off'); refreshSheet(); };
@@ -43,7 +38,7 @@ A.decoySet = async () => {
   const pat = new RegExp('^\\d{' + L.len + '}$');
   const v = await dialog({
     title: L.dHash ? 'Change decoy PIN' : 'Set a decoy PIN', ok: 'Save decoy PIN',
-    text: `If someone makes you open the app, enter this PIN instead. It opens a normal-looking tracker with made-up periods, and your real data stays hidden and untouched. Use exactly ${L.len} digits, different from your real PIN. To get back to your real data, close the app, open it again and enter your real PIN.`,
+    text: `If someone makes you open the app, enter this PIN instead. It opens a normal-looking tracker with made-up periods, and your real data stays hidden and untouched.<br><br>Use exactly ${L.len} digits, different from your real PIN. To get back to your real data, close the app, open it again and enter your real PIN.`,
     fields: [{ id: 'a', label: `Decoy PIN (${L.len} digits)`, type: 'password', mode: 'numeric', max: L.len, ph: '••••' }, { id: 'b', label: 'Repeat decoy PIN', type: 'password', mode: 'numeric', max: L.len, ph: '••••' }],
     validate: async x => !pat.test(x.a) ? `Use exactly ${L.len} digits.` : x.a !== x.b ? 'The two PINs don’t match.' : (await Crypt.pinHash(x.a, L.salt)) === L.hash ? 'The decoy PIN must be different from your real PIN.' : ''
   });
@@ -67,16 +62,16 @@ document.addEventListener('click', e => {
 /* ---------- My safety card ---------- */
 A.openSafety = () => Sheet.open({ cls: 'tall', title: 'My safety card', render: safetyHTML });
 function safetyHTML() {
-  const S = Store.settings, sf = S.safety, H = SAFE_HELP[Locale.cc()] || SAFE_HELP.ZZ, hide = S.lock.on ? 'lockNow' : 'shieldNow';
+  const S = Store.settings, sf = S.safety, H = SAFE_HELP.IN, hide = S.lock.on ? 'lockNow' : 'shieldNow';
   const tel = (n, d, l) => `<a class="btn sm primary" href="${esc(Safe.telLink(n))}" data-n="${esc(Safe.phoneClean(n))}">Call ${esc(d)}</a><span class="tiny muted" style="margin-left:8px">${esc(l)}</span>`;
   const contacts = sf.contacts.map((c, i) => `<div class="li" style="display:block"><div class="row sp"><div><b>${esc(c.n)}</b><div class="tiny muted">${esc(c.p)}</div></div><span class="row"><button class="btn sm ghost" data-a="safeEdit" data-i="${i}">Edit</button><button class="btn sm ghost" data-a="safeDel" data-i="${i}" aria-label="Remove ${esc(c.n)}">${ic('trash', 16)}</button></span></div>
     <div class="btns mt8"><a class="btn sm primary" href="${esc(Safe.telLink(c.p))}">Call</a><button class="btn sm" data-a="safeSend" data-i="${i}" data-loc="0">Send help message</button><button class="btn sm" data-a="safeSend" data-i="${i}" data-loc="1">Send with my location</button></div></div>`).join('');
-  return `<div class="note warn">${ic('alert', 18)}<div><b>If you are in danger now</b>, call the emergency number. ${H.em[0] ? `<div class="mt8">${tel(H.em[0], H.em[0], H.em[1])}</div>` : `Call ${esc(H.em[1])}.`}</div></div>
-    ${H.lines.length ? `<section class="card pad"><h3>Helplines</h3>${H.lines.map(x => `<div class="mt8">${tel(x.n, x.d, x.l)}</div>`).join('')}${H.tip ? `<p class="tiny muted mt8">${esc(H.tip)}</p>` : ''}</section>` : `<section class="card pad"><h3>Helplines</h3><p class="muted sm mt8">Look up your country’s domestic-abuse helpline and save it as a trusted contact below.</p></section>`}
+  return `<div class="note warn">${ic('alert', 18)}<div><b>If you are in danger now</b>, call the emergency number. <div class="mt8">${tel(H.em[0], H.em[0], H.em[1])}</div></div></div>
+    <section class="card pad"><h3>Helplines</h3>${H.lines.map(x => `<div class="mt8">${tel(x.n, x.d, x.l)}</div>`).join('')}${H.tip ? `<p class="tiny muted mt8">${esc(H.tip)}</p>` : ''}</section>
     <section class="card list"><div class="li" style="display:block"><div class="row sp"><b>Trusted contacts (${sf.contacts.length} of 3)</b>${sf.contacts.length < 3 ? '<button class="btn sm primary" data-a="safeAdd">Add</button>' : ''}</div><div class="tiny muted mt4">Saved only on this phone and not included in backups. Sending opens your own messaging app; nothing is sent until you press send there.</div></div>${contacts}</section>
-    <section class="card pad"><div class="row sp"><div><b>Help message</b><div class="sm mt4" id="sf-msg">${esc(Safe.helpText(sf.msg, ''))}</div></div><button class="btn sm" data-a="safeMsg">Edit</button></div><p class="tiny muted mt8">“Send with my location” asks your phone for your position only at that moment and adds a map link to the message. It is never stored.</p></section>
+    <section class="card pad"><div class="row sp"><div><b>Help message</b><div class="sm mt4" id="sf-msg" data-nt>${esc(Safe.helpText(sf.msg, ''))}</div></div><button class="btn sm" data-a="safeMsg">Edit</button></div><p class="tiny muted mt8">“Send with my location” asks your phone for your position only at that moment and adds a map link to the message. It is never stored.</p></section>
     <button class="btn block" data-a="${hide}">${ic('eyeOff', 17)} Hide the app now</button>
-    ${H.src.length ? `<section class="card pad"><h3>Sources</h3><ul class="tips mt8">${H.src.map(x => `<li><span>🔗</span><span>${esc(x.l)}</span></li>`).join('')}</ul></section>` : ''}`;
+    ${H.src.length ? `<section class="card pad"><h3>Sources</h3><ul class="tips mt8">${H.src.map(x => `<li><span>🔗</span><span data-nt>${esc(x.l)}</span></li>`).join('')}</ul></section>` : ''}`;
 }
 const safeSave = patch => { const sf = Store.settings.safety; Store.setSettings({ safety: Safe.cleanSafety(Object.assign({}, sf, patch)) }); refreshSheet(); };
 const contactFields = c => [{ id: 'n', label: 'Name', max: 30, value: c ? c.n : '', ph: 'For example: Sister' }, { id: 'p', label: 'Phone number', type: 'tel', mode: 'tel', max: 24, value: c ? c.p : '', ph: '+91 …' }];

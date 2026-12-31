@@ -5,13 +5,13 @@
    self-harm, abuse or an emergency is answered with help first and is never just filed away as a symptom.
    ===================================================================== */
 const SAYST = { text: '', date: '', off: new Set(), sev: {}, flow: 0, sheet: null, t: 0 };
-const emNum = () => { const H = LOCAL_HELP[Locale.cc()]; return H ? H.em : '112'; };
+const emNum = () => '112';
 const syKey = it => it.k === 'sym' || it.k === 'mood' ? it.k + ':' + it.id : it.k;
 const syWhen = iso => { const d = dnOf(iso), T = Store.today(); return d === T ? 'today' : d === T - 1 ? 'yesterday' : fShort(d); };
 
 function syRes() {
   const S = Store.settings, today = isoOf(Store.today());
-  const r = SayIt.parse(SAYST.text, { today, dmy: Locale.cc() !== 'US', glassMl: S.glassMl, bottleMl: S.bottleMl });
+  const r = SayIt.parse(SAYST.text, { today, dmy: true, glassMl: S.glassMl, bottleMl: S.bottleMl });
   if (SAYST.date && validISO(SAYST.date) && dnOf(SAYST.date) <= dnOf(today)) r.date = SAYST.date;
   r.items = r.items.filter(it => !SAYST.off.has(syKey(it))).map(it => {
     if (it.k === 'sym' && SAYST.sev[it.id]) return Object.assign({}, it, { sev: SAYST.sev[it.id], assumed: false });
@@ -28,15 +28,15 @@ function syRes() {
 
 function syChip(it, R) {
   const k = syKey(it), P = Store.active();
-  let lab, cls = 'chip on', cyc = '';
+  let lab, aria, cls = 'chip on', cyc = '';
   if (it.k === 'flow') { lab = `🩸 Period flow: ${FLOW[it.v]}${it.assumed ? ' (assumed, tap to change)' : ''}`; cyc = 1; }
   else if (it.k === 'pads') lab = `🩹 ${it.v} ${it.v === 1 ? 'pad' : 'pads'} used`;
   else if (it.k === 'sym') { const s = SYM[it.id]; lab = `${s.e || ''} ${s.l} · ${SEV[it.sev]}${it.assumed ? ' (assumed, tap to change)' : ''}`; cyc = 1; if (it.red) cls += ' s3'; }
   else if (it.k === 'mood') { const m = MOOD[it.id]; lab = `${m.e || ''} ${m.l}`; }
   else if (it.k === 'sleep') lab = `🌙 Sleep: ${it.v} h`;
-  else if (it.k === 'water') { const have = (P && P.days[R.date] && P.days[R.date].waterMl) || 0; lab = `💧 Water: +${it.ml} mL${have ? ` (adds to ${have} mL)` : ''}`; }
+  else if (it.k === 'water') { const have = (P && P.days[R.date] && P.days[R.date].waterMl) || 0; aria = `💧 Water: +${it.ml} mL`; lab = aria + (have ? ` (adds to ${have} mL)` : ''); }
   else { const x = EXTYPES.find(e => e.id === it.type) || EXTYPES[8]; lab = `${x.e} ${x.l}${it.min ? ' · ' + it.min + ' min' : ''}`; }
-  return `<div class="sy-it"><${cyc ? 'button type="button" data-a="syCycle"' : 'span'} class="${cls}" data-k="${esc(k)}">${esc(lab)}</${cyc ? 'button' : 'span'}><button type="button" class="sy-x" data-a="syOff" data-k="${esc(k)}" aria-label="Remove ${esc(lab)}">${ic('close', 16)}</button></div>`;
+  return `<div class="sy-it"><${cyc ? 'button type="button" data-a="syCycle"' : 'span'} class="${cls}" data-k="${esc(k)}">${esc(lab)}</${cyc ? 'button' : 'span'}><button type="button" class="sy-x" data-a="syOff" data-k="${esc(k)}" aria-label="Remove ${esc(aria || lab)}">${ic('close', 16)}</button></div>`;
 }
 
 function syOutHTML(R) {
@@ -48,8 +48,8 @@ function syOutHTML(R) {
   }
   if (!R.items.length) h += `<div class="note info">${ic('info', 18)}<div>I did not find anything to log in that. Try words like “cramps”, “headache”, “tired”, “period started”, “slept 6 hours” or “drank 3 glasses of water”.</div></div>`;
   else h += `<p class="tiny faint mt8">This is what I understood. Tap a flow or symptom to change how strong it is, or tap × to remove it.</p><div class="sy-list">${R.items.map(it => syChip(it, R)).join('')}</div>`;
-  if (R.negated.length) h += `<p class="tiny faint mt8">Left out, because you said you do not have it or it is better: ${esc(R.negated.map(n => n.l).join(', '))}.</p>`;
-  if (R.unknown.length) h += `<p class="tiny faint">Not understood: ${esc(R.unknown.join(', '))}</p>`;
+  if (R.negated.length) h += `<p class="tiny faint mt8">Left out, because you said you do not have it or it is better: ${R.negated.map(n => `<span>${esc(n.l)}</span>`).join(', ')}.</p>`;
+  if (R.unknown.length) h += `<p class="tiny faint">Not understood: <span data-nt>${esc(R.unknown.join(', '))}</span></p>`;
   if (R.hint === 'pain') h += `<p class="tiny faint">Say where it hurts, for example “head”, “back” or “stomach”.</p>`;
   R.notes.forEach(n => { h += `<p class="tiny faint">${esc(n)}</p>`; });
   if (R.dateNote) h += `<p class="tiny faint">${esc(R.dateNote)}</p>`;

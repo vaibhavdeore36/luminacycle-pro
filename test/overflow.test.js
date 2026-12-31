@@ -27,8 +27,6 @@ const { launch } = require('./pw.js'); const assert = require('assert');
     /* Wave 2 screens */
     await page.evaluate(() => { window.__LC.Sheet.closeAll(); window.__LC.Store.mutate('t', P => { P.dob = '1994-03-10'; }); }); await page.waitForTimeout(250);
     await page.click('.page [data-a=openCare]'); await page.waitForTimeout(450); await audit('care calendar (IN)');
-    await page.evaluate(() => window.__LC.A.setCC({ dataset: { v: 'US' } })); await page.waitForTimeout(450); await audit('care calendar (US)');
-    await page.evaluate(() => window.__LC.A.setCC({ dataset: { v: 'IN' } })); await page.waitForTimeout(300);
     await page.click('.sheet [data-a=careVisit]'); await page.waitForTimeout(600); await audit('doctor notes');
     await page.evaluate(() => window.__LC.Sheet.closeAll()); await page.waitForTimeout(250);
     await page.click('.page [data-a=openLab]'); await page.waitForTimeout(450);

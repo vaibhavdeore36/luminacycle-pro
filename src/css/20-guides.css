@@ -1,24 +1,3 @@
-/* ===== 3D viewer ===== */
-.m3{margin:6px 0;display:flex;flex-direction:column;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:10px;flex:none;min-width:0}
-.m3-ctl{display:flex;flex-direction:column;gap:6px}
-.m3-steps{display:flex;gap:8px;align-items:center}.m3-steps .btn{min-width:44px;min-height:44px;padding:0}
-.m3-range{flex:1;min-width:0;height:40px;accent-color:var(--accent)}
-.m3-sn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.m3-sn b{font-size:.98rem}
-.m3-cv{position:relative;aspect-ratio:1.12;max-height:62vh;width:100%;border-radius:14px;background:radial-gradient(120% 90% at 50% 25%,var(--card),var(--card2));overflow:hidden;border:1px solid var(--line)}
-.m3-cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline-offset:-3px}
-.m3-cv canvas:active{cursor:grabbing}
-.m3-off .m3-cv,.m3-off .m3-tools{display:none}
-.m3-tools{display:flex;gap:3px}
-.m3-tools button{flex:1;min-width:0;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:11px;font:700 .95rem/1 system-ui,sans-serif;cursor:pointer}
-.m3-tools button:active{background:var(--card2)}
-.m3-info{min-height:5.4em;font-size:.93rem;line-height:1.5}.m3-info b{display:block;margin-bottom:2px}.m3-info p{margin:0;color:var(--tx2)}
-.m3-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:6px}
-.m3-lg{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;text-align:left;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:.9rem;cursor:pointer}
-.m3-lg b{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(24,24,34,.86);color:#fff;font-size:.74rem;display:grid;place-items:center}
-.m3-lg.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.m3-lg.on b{background:var(--accent)}
-@media (min-width:560px){.m3-leg{grid-template-columns:1fr 1fr}}
-.m3 .seg button{min-height:44px}
-
 /* ===== SVG teaching figures ===== */
 .fg{margin:6px 0;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:10px;flex:none;min-width:0}
 .fg-svg{display:block;width:100%;height:auto;max-height:70vh;overflow:visible}

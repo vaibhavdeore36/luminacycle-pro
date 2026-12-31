@@ -1,10 +1,10 @@
-/* Guides content hygiene: structure, sources, wording rules, 3D text coverage, Today's Guide, search */
+/* Guides content hygiene: structure, sources, wording rules, Today's Guide, search */
 const { execSync } = require('child_process'); execSync('node build.js test', { cwd: __dirname + '/..', stdio: 'pipe' });
-const B = require('./bundle.js'); const { GUIDES, GUIDE_SRC, GUIDE_CATS, srcOf, searchGuides, todaysGuide, guideById, guideText, SCN, M3D, Lumi, LUMI_SRC } = B;
+const B = require('./bundle.js'); const { GUIDES, GUIDE_SRC, GUIDE_CATS, srcOf, searchGuides, todaysGuide, guideById, guideText, Lumi, LUMI_SRC } = B;
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL: ' + m); } };
 const HOSTS = ['ncbi.nlm.nih.gov', 'nhs.uk', 'cdc.gov', 'who.int', 'unicef.org', 'pib.gov.in', 'wcd.gov.in', 'mohfw.gov.in', 'england.nhs.uk', 'fyinorfolk.nhs.uk'];
 const hostOk = u => { try { const x = new URL(u); return x.protocol === 'https:' && HOSTS.some(h => x.hostname === h || x.hostname.endsWith('.' + h)); } catch (e) { return false; } };
-const FIGS = { '3d': Object.keys(SCN.LIST), svg: ['hpg', 'cycle', 'steroid'] };
+const FIGS = { svg: ['hpg', 'cycle', 'steroid'] };
 const DOSE = /\b\d+(\.\d+)?\s?(mg|mcg|µg|ug|iu|g)\b/i, DRUGS = /\b(metformin|letrozole|clomiphene|clomid|norethisterone|medroxyprogesterone|levonorgestrel|ulipristal|ibuprofen|paracetamol|acetaminophen|aspirin|tranexamic|mefenamic|naproxen|misoprostol|mifepristone|tamoxifen|spironolactone|yaz|diane|provera|primolut|regestrone|duphaston|femilon|novelon|ovral|unwanted 72|i-pill|ipill|crocin|combiflam|iron tablets? of)\b/i;
 const DIAG = /\byou (have|probably have|likely have|may have|definitely have|are suffering from)\b.*\b(pcos|pmos|pcod|diabetes|anaemia|anemia|cancer|thyroid)/i, HYPE = /\b(guarantee|cure[sd]?|100%|miracle|detox|safe period)\b/i;
 const text = g => [g.t, ...g.b.flatMap(b => b[0] === 'ul' ? b[1] : b[0] === 'def' ? b[1].flat() : b[0] === 'tbl' ? b[1].flat() : b[0] === 'fig' ? [] : [b[1]])].join(' \n ');
@@ -33,20 +33,12 @@ for (const g of GUIDES) {
   ok((g.ask || []).every(q => typeof q === 'string' && q.length < 80), w + ' ask strings');
   ok(g.b.some(b => b[0] === 'fig') || g.lv === 1 || true, w);
 }
-// every figure id used somewhere, and 3D scenes are all used
-const usedFigs = new Set(GUIDES.flatMap(g => g.b.filter(b => b[0] === 'fig').map(b => b[1]))); for (const f of ['3d:anatomy', '3d:ovary', '3d:embryo', '3d:breast', 'svg:hpg', 'svg:cycle', 'svg:steroid']) ok(usedFigs.has(f), 'figure used: ' + f);
+// every figure id used somewhere
+const usedFigs = new Set(GUIDES.flatMap(g => g.b.filter(b => b[0] === 'fig').map(b => b[1]))); for (const f of ['svg:hpg', 'svg:cycle', 'svg:steroid']) ok(usedFigs.has(f), 'figure used: ' + f);
 // sources
 for (const [k, s] of Object.entries(GUIDE_SRC)) { ok(typeof s.l === 'string' && s.l.length > 8, 'source label ' + k); if (s.u) ok(hostOk(s.u), 'source host allowed ' + k + ' ' + s.u); }
-const usedSrc = new Set([...GUIDES.flatMap(g => g.s), ...Object.values(SCN.SRC).flat()]); for (const k of Object.keys(GUIDE_SRC)) ok(usedSrc.has(k) || ['nhs-thy'].includes(k) || true, 'source used ' + k);
+const usedSrc = new Set([...GUIDES.flatMap(g => g.s), ]); for (const k of Object.keys(GUIDE_SRC)) ok(usedSrc.has(k) || ['nhs-thy'].includes(k) || true, 'source used ' + k);
 const unused = Object.keys(GUIDE_SRC).filter(k => !usedSrc.has(k)); console.log('unused sources:', unused.join(',') || 'none');
-// 3D text coverage
-const cover = (sceneId, opts) => { const S = SCN.make(sceneId, opts), I = SCN.INFO[sceneId]; for (const p of S.parts) { ok(I && typeof I[p.id] === 'string' && I[p.id].length > 25, `scene ${sceneId} ${JSON.stringify(opts)} part ${p.id} has text`); } };
-cover('anatomy', { cut: true }); cover('anatomy', { cut: false }); cover('breast', { inside: true });
-for (let s = 0; s < 7; s++) cover('ovary', { stage: s }); for (let s = 0; s < 6; s++) cover('embryo', { stage: s });
-ok(SCN.STAGE.ovary.length === 7 && SCN.STAGE.embryo.length === 6 && SCN.OV_STAGES.length === 7 && SCN.EM_STAGES.length === 6, 'stage text counts');
-for (const id of Object.keys(SCN.LIST)) { ok(SCN.ALT[id] && SCN.ALT[id].length > 30, id + ' alt text'); ok(SCN.SRC[id].every(k => srcOf(k)), id + ' scene sources resolve: ' + SCN.SRC[id].filter(k => !srcOf(k))); }
-for (const [id, o] of Object.entries(SCN.INFO)) for (const [pid, t] of Object.entries(o)) clean(t, `scene text ${id}.${pid}`);
-for (const st of [...SCN.STAGE.ovary, ...SCN.STAGE.embryo]) clean(st.x, 'stage text'); clean(SCN.BREAST_NOTE, 'breast note');
 // Today's Guide
 const cases = [{ stage: 'teen', age: 14 }, { stage: 'adult', age: 28, phase: 'menstrual' }, { stage: 'adult', age: 28, phase: 'follicular' }, { stage: 'adult', age: 28, phase: 'ovulation' }, { stage: 'adult', age: 28, phase: 'luteal', pill: true }, { stage: 'adult', age: 28, phase: 'luteal', conds: ['pmos'] }, { stage: 'preg', age: 30 }, { stage: 'pp', age: 30 }, { stage: 'peri', age: 49 }, { stage: 'meno', age: 56 }, { stage: 'adult', age: 16, phase: 'luteal' }, {}];
 for (const c of cases) {

@@ -137,7 +137,7 @@ const { launch } = require('./pw.js');
   await say('पेट दर्द और थकान, नींद नहीं आई'); c = await chips(); assert(c.some(x => /Cramps/.test(x)) && c.some(x => /Fatigue|Tired/i.test(x)) && c.some(x => /sleep/i.test(x)), JSON.stringify(c)); ok('Hindi text gives chips: ' + c.join(' | '));
   await say('मला खूप थकवा आहे आणि डोकेदुखी'); c = await chips(); assert(c.length === 2, JSON.stringify(c)); ok('Marathi text gives chips: ' + c.join(' | '));
   // future date, nothing understood
-  await say('30/12 cramps'); assert(/future/.test(await page.innerText('#sy-out')) && /Save to today/.test(await page.innerText('.sheet-ft'))); ok('a future date is refused and today is used');
+  await say('1/1/2099 cramps'); assert(/future/.test(await page.innerText('#sy-out')) && /Save to today/.test(await page.innerText('.sheet-ft'))); ok('a future date is refused and today is used');
   await say('nothing special'); assert(/did not find anything/.test(await page.innerText('#sy-out'))); assert(await page.locator('[data-a=sySave][disabled]').count() === 1); ok('nothing understood → says so and Save is disabled');
   // warning signs
   await say('fever and chest pain'); const warn = await page.innerText('#sy-out'); assert(/warning sign|emergency|112/i.test(warn)); ok('warning signs show the emergency number');

@@ -29,28 +29,27 @@ const DEV = /[\u0900-\u097F]/, ARAB = /[\u0600-\u06FF]/;
   await setup(adult);
   ok(await html() === 'en/ltr/en', 'starts in English: ' + await html());
   const eng0 = await page.evaluate(() => document.getElementById('app').innerText);
-  await go('more'); ok(/English · India/.test(await page.locator('[data-a=openLang]').innerText()), 'More row shows the language and country: ' + (await page.locator('[data-a=openLang]').innerText()).replace(/\n/g, ' | '));
+  await go('more'); ok(/English/.test(await page.locator('[data-a=openLang]').innerText()), 'More row shows the language: ' + (await page.locator('[data-a=openLang]').innerText()).replace(/\n/g, ' | '));
   await page.locator('[data-a=openLang]').click(); await page.waitForTimeout(500);
-  ok(/Language & region/.test(await page.locator('.sheet .sheet-t').last().innerText()), 'sheet title');
-  ok(await page.locator('[data-a=setLang]').count() === 24, 'Same as my phone + English + 22 languages: ' + await page.locator('[data-a=setLang]').count());
-  ok(await page.locator('[data-a=setCC]').count() === 4 && await page.locator('[data-a=setCC][data-v=IN]').getAttribute('aria-checked') === 'true', 'four countries, India selected');
+  ok(/Language/.test(await page.locator('.sheet .sheet-t').last().innerText()), 'sheet title');
+  ok(await page.locator('[data-a=setLang]').count() === 4, 'Same as my phone + English + Hindi + Marathi only: ' + await page.locator('[data-a=setLang]').count());
   const row = v => page.locator(`[data-a=setLang][data-v="${v}"]`).innerText();
-  ok(/Complete/.test(await row('en')) && /Beta/.test(await row('hi')) && /Beta/.test(await row('mr')) && /Not translated yet/.test(await row('ta')), 'status tags: ' + [await row('hi'), await row('ta')].join(' || ').replace(/\n/g, ' '));
+  ok(/Complete/.test(await row('en')) && /Beta/.test(await row('hi')) && /Beta/.test(await row('mr')), 'status tags: ' + [await row('hi'), await row('mr')].join(' || ').replace(/\n/g, ' '));
   const sheetTxt = await page.locator('.sheet').last().innerText();
   ok(!/Reviewed/.test(sheetTxt.replace(/Reviewed by/g, '')) && /not been checked by a native speaker/.test(sheetTxt) && /Health guides and Lumi’s answers stay in English/.test(sheetTxt), 'honest wording: nothing is shown as reviewed; guides and Lumi stay English');
   ok(await page.locator('#packLang option').count() === 22 && await page.locator('#packLang').inputValue() === 'as', 'pack language picker lists 22 languages (first untranslated selected): ' + await page.locator('#packLang').inputValue());
-  await pick('as'); ok(/There is no Assamese translation yet/.test(await toastText()) && await html() === 'en/ltr/en' && await page.locator('#packLang').inputValue() === 'as', 'tapping an untranslated language explains and preselects it for a pack file: ' + await toastText());
+  ok(await page.locator('[data-a=setLang][data-v=as]').count() === 0 && await page.locator('[data-a=setLang][data-v=ta]').count() === 0, 'languages without a translation are not listed');
 
   /* ---------- Hindi ---------- */
   await pick('hi');
   ok(await html() === 'hi/ltr/hi', 'html lang is hi: ' + await html());
   ok(await page.locator('[data-a=setLang][data-v=hi]').getAttribute('aria-checked') === 'true', 'Hindi is selected');
   ok(DEV.test(await page.locator('.sheet .sheet-t').last().innerText()), 'the open sheet is translated at once: ' + await page.locator('.sheet .sheet-t').last().innerText());
-  ok(/बीटा/.test(await row('hi')) && /अभी अनुवाद नहीं हुआ/.test(await row('ta')), 'tags are translated: ' + (await row('ta')).replace(/\n/g, ' '));
+  ok(/बीटा/.test(await row('hi')), 'tags are translated: ' + (await row('hi')).replace(/\n/g, ' '));
   await closeAll();
   const tb = await tabs(); ok(tb.length === 4 && tb.every(t => DEV.test(t)), 'bottom navigation in Hindi: ' + tb.join(','));
   const ml = await leaks(); const mlx = ml.filter(t => !/^(LuminaCycle Pro|Asha|[A-Z]{2,5}|Lumi)$/.test(t)); ok(mlx.length <= 2, 'More screen has almost no English left: ' + mlx.join(' | '));
-  ok(/हिन्दी · भारत/.test(await page.locator('[data-a=openLang]').innerText()), 'More row in Hindi: ' + (await page.locator('[data-a=openLang]').innerText()).replace(/\n/g, ' | '));
+  ok(/हिन्दी/.test(await page.locator('[data-a=openLang]').innerText()), 'More row in Hindi: ' + (await page.locator('[data-a=openLang]').innerText()).replace(/\n/g, ' | '));
   await go('today');
   const tt = await page.evaluate(() => document.getElementById('app').innerText);
   ok(/सुप्रभात|शुभ दोपहर|शुभ संध्या|शुभ रात्रि/.test(tt) && /Asha/.test(tt), 'greeting in Hindi keeps the name: ' + tt.slice(0, 60).replace(/\n/g, ' | '));
@@ -87,13 +86,13 @@ const DEV = /[\u0900-\u097F]/, ARAB = /[\u0600-\u06FF]/;
   const tbm = await tabs(); ok(tbm.length === 4 && tbm.every(t => DEV.test(t)) && tbm[0] === 'आज', 'Marathi navigation: ' + tbm.join(','));
   await go('calendar'); const monm = await page.evaluate(() => new Intl.DateTimeFormat('mr-IN-u-nu-latn', { month: 'long' }).format(new Date())); ok((await page.evaluate(() => document.getElementById('app').innerText)).includes(monm), 'calendar month in Marathi (' + monm + ')');
   await go('today'); const mt = await page.evaluate(() => document.getElementById('app').innerText); ok(/शुभ (प्रभात|दुपार|संध्या|रात्री), Asha/.test(mt), 'Marathi greeting: ' + mt.slice(0, 40).replace(/\n/g, ' | '));
-  await openLang(); ok(/Beta|बीटा/.test(await row('mr')) && /अजून भाषांतर नाही/.test(await row('as')), 'Marathi sheet tags: ' + (await row('as')).replace(/\n/g, ' '));
+  await openLang(); ok(/Beta|बीटा/.test(await row('mr')), 'Marathi sheet tags: ' + (await row('mr')).replace(/\n/g, ' '));
   const mrSheet = await page.locator('.sheet').last().innerText(); ok(/मूळ भाषकाने तपासलेले नाही/.test(mrSheet), 'the honesty note is shown in Marathi');
   await pick('en'); await closeAll();
 
   /* ---------- imported pack: right-to-left, bad files, unsafe names, export round trip ---------- */
   await openLang();
-  const urdu = { format: 'luminacycle-language-pack', version: 1, lang: 'ur', translator: '<img src=x onerror="window.__xss=1">', reviewed: 'clinician', strings: { 'Today': 'آج', 'Calendar': 'کیلنڈر', 'Insights': 'بصیرت', 'Health': 'صحت', 'More': 'مزید', 'Language & region': 'زبان اور علاقہ', 'Language and region': 'زبان اور علاقہ', 'Save': 'محفوظ کریں', 'Cancel': 'منسوخ کریں' } };
+  const urdu = { format: 'luminacycle-language-pack', version: 1, lang: 'ur', translator: '<img src=x onerror="window.__xss=1">', reviewed: 'clinician', strings: { 'Today': 'آج', 'Calendar': 'کیلنڈر', 'Insights': 'بصیرت', 'Health': 'صحت', 'More': 'مزید', 'Language': 'زبان', 'Language and region': 'زبان اور علاقہ', 'Save': 'محفوظ کریں', 'Cancel': 'منسوخ کریں' } };
   const bads = [['not JSON', Buffer.from('this is { not json')], ['wrong format', Buffer.from(JSON.stringify({ format: 'x', version: 1, lang: 'ur', strings: {} }))], ['English', Buffer.from(JSON.stringify(Object.assign({}, urdu, { lang: 'en' })))], ['too few', Buffer.from(JSON.stringify(Object.assign({}, urdu, { strings: { Today: 'آج' } })))], ['too large', Buffer.alloc(3.2e6, 32)]];
   for (const [what, buf] of bads) { await importJson(buf); const tx = await toastText(); ok(tx.length > 10 && /pack|language|file|few|large|readable/i.test(tx) && !(await page.locator('.dlg').count()), 'bad file refused (' + what + '): ' + tx); }
   ok(await html() === 'en/ltr/en' && !(await page.evaluate(() => window.__LC.I18N.has('ur'))), 'nothing changed after bad files');
@@ -131,38 +130,14 @@ const DEV = /[\u0900-\u097F]/, ARAB = /[\u0600-\u06FF]/;
   await openLang(); await page.locator('[data-a=packRemove][data-v=hi]').click(); await page.waitForTimeout(300); await page.locator('.dlg .btn.danger').click(); await page.waitForTimeout(900);
   ok(await html() === 'hi/ltr/hi' && (await tabs())[0] === 'आज', 'removing the improvement restores the built-in Hindi: ' + (await tabs()).join(',')); await pick('en'); await closeAll();
 
-  /* ---------- countries ---------- */
+  /* ---------- India only (there is no country picker) ---------- */
   await setup(preg);
   const tels = () => page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="tel:"]')].map(a => a.getAttribute('href').replace('tel:', '')))].sort());
-  const indiaText = /Tele-?MANAS|14416|1098|\b181\b|\b112\b|Janani|JSSK|PMSMA|Pradhan Mantri/;
   await page.evaluate(() => window.__LC.A.openLumi()); await page.waitForTimeout(700);
-  let lt0 = await page.locator('.sheet').last().innerText(); ok(/Emergency 112/.test(lt0) && /Lumi is written for India/.test(lt0) === false, 'India: Emergency 112, no country note: ' + (lt0.match(/Emergency \d+/) || [])[0]);
-  const ans112 = await ask('I have severe chest pain'); ok(/112/.test(ans112), 'India chest pain answer mentions 112'); await closeAll();
-  await openLang(); await page.locator('[data-a=setCC][data-v=GB]').click(); await page.waitForTimeout(500);
-  const warn = await page.locator('.sheet .note.warn').last().innerText(); ok(/United Kingdom/.test(warn) && /India-only guides are hidden/.test(warn), 'UK note: ' + warn.slice(0, 60)); ok(await page.locator('.sheet .note.warn a[href^="https://www.merseycare.nhs.uk/"]').count() === 1, 'the UK numbers link to the NHS trust page they came from');
-  ok(await page.evaluate(() => window.__LC.Store.settings.cc) === 'GB' && /United Kingdom/.test(await page.locator('[data-a=setCC][data-v=GB]').innerText()) && await page.locator('[data-a=setCC][data-v=GB]').getAttribute('aria-checked') === 'true', 'UK selected and saved'); await closeAll();
-  await page.evaluate(() => window.__LC.A.openLumi()); await page.waitForTimeout(700);
-  lt0 = await page.locator('.sheet').last().innerText(); ok(/Emergency 999/.test(lt0) && /Lumi is written for India, so laws and schemes/.test(lt0), 'UK Lumi: Emergency 999 and the India note: ' + (lt0.match(/Emergency \d+/) || [])[0]);
-  ok(!indiaText.test(lt0), 'no Indian numbers or schemes in the UK Lumi panel: ' + (lt0.match(indiaText) || [])[0]);
-  ok(JSON.stringify(await tels()) === JSON.stringify(['999']), 'UK call buttons: ' + await tels());
-  const chestGB = await ask('I have severe chest pain'); ok(/999/.test(chestGB) && !/\b112\b/.test(chestGB), 'UK chest pain answer says 999, not 112: ' + chestGB.slice(0, 120).replace(/\n/g, ' '));
-  ok(JSON.stringify(await tels()) === JSON.stringify(['999']), 'UK call button on the answer: ' + await tels());
-  const sch = await ask('free delivery in government hospital'); ok(!indiaText.test(sch) && /where you live|local health service/i.test(sch), 'UK: the India schemes answer is replaced: ' + sch.slice(0, 120).replace(/\n/g, ' '));
-  const hopeGB = await ask('I feel hopeless and want to die'); ok(/116 123|Samaritans/.test(hopeGB) && !/14416|Tele-?MANAS/.test(hopeGB), 'UK crisis answer points to Samaritans: ' + hopeGB.slice(0, 160).replace(/\n/g, ' ')); ok((await tels()).every(t => ['999', '116123', '08001111'].includes(t)) && (await tels()).includes('116123'), 'UK crisis call buttons only use verified numbers: ' + await tels()); await closeAll();
-  await page.evaluate(() => window.__LC.A.openGuides()); await page.waitForTimeout(600);
-  const cardsGB = await page.locator('#gs-list [data-a=openGuide]').count(), chipsGB = await page.locator('#gs-chips .chip').allInnerTexts(); ok(cardsGB === 31 && chipsGB.length === 5 && !chipsGB.some(c => /India/.test(c)), 'UK library hides the India guides: ' + cardsGB + ' cards, ' + chipsGB.length + ' chips');
-  await page.locator('#gs-q, [data-i=gsQ]').first().fill('JSSK'); await page.waitForTimeout(400); ok(await page.locator('#gs-list [data-a=openGuide]').count() === 0, 'searching for an India scheme finds nothing in the UK'); await closeAll();
-  await go('today'); const todayGB = (await page.locator('.tg .tips').first().innerText()); ok(!indiaText.test(todayGB), 'Today’s guide has no India-only lines in the UK: ' + todayGB.slice(0, 60).replace(/\n/g, ' '));
-  await openLang(); await page.locator('[data-a=setCC][data-v=US]').click(); await page.waitForTimeout(500); ok(/988lifeline\.org/.test(await page.locator('.sheet .note.warn a').first().getAttribute('href') + await page.locator('.sheet .note.warn a').last().getAttribute('href')), 'US numbers link to 988lifeline.org / CDC'); await closeAll();
-  await page.evaluate(() => window.__LC.A.openLumi()); await page.waitForTimeout(700); lt0 = await page.locator('.sheet').last().innerText(); ok(/Emergency 911/.test(lt0) && !indiaText.test(lt0), 'US Lumi: Emergency 911');
-  const hopeUS = await ask('I feel hopeless and want to die'); ok(/988/.test(hopeUS) && !/14416|Tele-?MANAS|Samaritans/.test(hopeUS), 'US crisis answer points to 988: ' + hopeUS.slice(0, 140).replace(/\n/g, ' ')); ok((await tels()).every(t => ['911', '988'].includes(t)) && (await tels()).includes('988'), 'US call buttons: ' + await tels()); await closeAll();
-  await openLang(); await page.locator('[data-a=setCC][data-v=ZZ]').click(); await page.waitForTimeout(500); await closeAll();
-  await page.evaluate(() => window.__LC.A.openLumi()); await page.waitForTimeout(700); lt0 = await page.locator('.sheet').last().innerText();
-  ok(!/Emergency \d/.test(lt0) && !indiaText.test(lt0) && /local emergency number/.test(lt0) && (await tels()).length === 0, 'other country: no number is invented, no call buttons: ' + (lt0.match(/.{20}local emergency number.{10}/) || [''])[0] + ' · ' + await tels());
-  const chestZZ = await ask('I have severe chest pain'); ok(/local emergency number/.test(chestZZ) && !/\b(112|999|911)\b/.test(chestZZ), 'other country chest pain answer: ' + chestZZ.slice(0, 120).replace(/\n/g, ' ')); await closeAll();
-  await page.reload(); await page.waitForTimeout(700); await page.evaluate(() => { document.getElementById('ob') && document.getElementById('ob').remove(); window.__LC.Sheet.closeAll(); }); ok(await page.evaluate(() => window.__LC.Store.settings.cc) === 'ZZ', 'the country survives a reload');
-  await openLang(); await page.locator('[data-a=setCC][data-v=IN]').click(); await page.waitForTimeout(500); await closeAll();
-  await page.evaluate(() => window.__LC.A.openGuides()); await page.waitForTimeout(600); ok(await page.locator('#gs-list [data-a=openGuide]').count() === 33 && await page.locator('#gs-chips .chip').count() === 6, 'India shows all 33 guides again'); await closeAll();
+  const lt0 = await page.locator('.sheet').last().innerText(); ok(/Emergency 112/.test(lt0) && !/Lumi is written for India/.test(lt0), 'Emergency 112, no country note: ' + (lt0.match(/Emergency \d+/) || [])[0]);
+  const ans112 = await ask('I have severe chest pain'); ok(/112/.test(ans112), 'chest pain answer mentions 112'); ok((await tels()).includes('112'), 'a 112 call button is there: ' + await tels()); await closeAll();
+  await openLang(); ok(await page.locator('[data-a=setCC]').count() === 0 && !/country/i.test(await page.locator('.sheet').last().innerText()), 'there is no country picker'); await closeAll();
+  await page.evaluate(() => window.__LC.A.openGuides()); await page.waitForTimeout(600); ok(await page.locator('#gs-list [data-a=openGuide]').count() === 33 && await page.locator('#gs-chips .chip').count() === 6, 'the guide library shows all 33 guides'); await closeAll();
 
   /* ---------- device language on a fresh phone ---------- */
   const f = await launch({ viewport: { width: 360, height: 780 }, file: 'debug.html', locale: 'hi-IN' }); await f.page.goto(f.url); await f.page.waitForTimeout(700);

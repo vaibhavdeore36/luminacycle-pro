@@ -53,5 +53,4 @@ G('hcg', 'hormones', '🤰', 'Pregnancy hormones: hCG, progesterone and the plac
   ['p', 'At about 8–10 weeks the placenta takes over making progesterone, and the corpus luteum is no longer needed.'],
   ['h', 'Getting ready for birth and feeding'],
   ['ul', ['Prolactin helps the breast get ready to make milk, while high estrogen and progesterone hold milk release back.', 'Oxytocin makes the womb contract at birth, and later releases milk.']],
-  ['fig', '3d:embryo']
 ], { kw: 'hcg pregnancy hormone placenta progesterone implantation test', ask: ['How early can I take a pregnancy test?'], rel: ['egg2embryo', 'prl-oxy'] });

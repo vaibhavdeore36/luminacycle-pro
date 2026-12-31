@@ -87,9 +87,9 @@ function todaysGuide(ctx) {
     if (!ph) L.push({ e: '🗓️', t: 'A cycle is counted from the first day of one period to the day before the next. Cycles of 21–35 days are common in adults. Logging yours shows your own pattern.', s: ['nhs-per'] });
     if (ctx.pill) L.push({ e: '💊', t: 'Hormonal methods do not protect against infections; condoms do.', s: ['nhs-meth'] });
     if (conds.includes('pmos')) { L.push({ e: '🔁', t: 'With PCOS / PMOS ovulation can be irregular, so period dates are harder to predict. Logging helps your doctor see the pattern.', s: ['nhs-pmos'] }); art = 'pmos'; ask = 'What is PCOS?'; }
-    L.push(pick([{ e: '📖', t: 'Hormones follow a typical pattern across the cycle. See how estradiol, progesterone, LH and FSH rise and fall.', s: ['sp-cycle'], a: 'h-cycle' }, { e: '🫀', t: 'Take the 3D tour of the womb, tubes and ovaries and see what each part does.', s: ['sp-uterus'], a: 'tour' }, { e: '🧬', t: 'How the body builds estrogen and progesterone from cholesterol, step by step.', s: ['pmc-steroid'], a: 'steroid' }], 0));
+    L.push(pick([{ e: '📖', t: 'Hormones follow a typical pattern across the cycle. See how estradiol, progesterone, LH and FSH rise and fall.', s: ['sp-cycle'], a: 'h-cycle' }, { e: '🫀', t: 'Take a tour of the womb, tubes and ovaries and see what each part does.', s: ['sp-uterus'], a: 'tour' }, { e: '🧬', t: 'How the body builds estrogen and progesterone from cholesterol, step by step.', s: ['pmc-steroid'], a: 'steroid' }], 0));
   }
   const ind = !ctx.cc || ctx.cc === 'IN', M = L.filter(l => ind || !l.in);
-  if (M.length < 2) { const x = pick([{ e: '🫀', t: 'Take the 3D tour of the womb, tubes and ovaries and see what each part does.', s: ['sp-uterus'], a: 'tour' }, { e: '📖', t: 'Hormones follow a typical pattern across the cycle. See how estradiol, progesterone, LH and FSH rise and fall.', s: ['sp-cycle'], a: 'h-cycle' }], 1); M.push(x); }
+  if (M.length < 2) { const x = pick([{ e: '🫀', t: 'Take a tour of the womb, tubes and ovaries and see what each part does.', s: ['sp-uterus'], a: 'tour' }, { e: '📖', t: 'Hormones follow a typical pattern across the cycle. See how estradiol, progesterone, LH and FSH rise and fall.', s: ['sp-cycle'], a: 'h-cycle' }], 1); M.push(x); }
   return { head, e, lines: M.slice(0, 4), art, ask };
 }

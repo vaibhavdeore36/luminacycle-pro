@@ -9,7 +9,7 @@ files.forEach(f => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEac
   if (!l.trim()) return; const i = l.indexOf('\t'); if (i < 1) { console.error('bad line:', l.slice(0, 60)); return; }
   const k = l.slice(0, i).trim(), v = l.slice(i + 1).trim(); if (!v) return;
   if (k in out) dup.push(k); out[k] = v;
-  const chunks = k.split(/\{#?\d\}/).map(x => x.trim()).filter(x => x.length > 2); if (chunks.some(c => !src.includes(c))) miss.push(k);
+  const chunks = k.split(/\{[#@]?\d\}/).map(x => x.trim()).filter(x => x.length > 2); if (chunks.some(c => !src.includes(c))) miss.push(k);
 }));
 const body = Object.keys(out).map(k => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(out[k])).join(',\n');
 fs.writeFileSync(path.join(root, 'src/js/21-pack-' + lang + '.js'), `/* Built-in ${lang} language pack: menus, buttons and labels only. Not yet checked by a native speaker. Built by tools/i18n/build-pack.js */\nPACKS.${lang} = { meta: ${JSON.stringify(meta)}, strings: {\n${body}\n} };\n`);

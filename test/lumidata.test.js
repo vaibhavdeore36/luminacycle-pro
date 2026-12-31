@@ -214,7 +214,7 @@ T('how do i log my period', 'help', /Period flow/);
 T('how to add a prescription', 'help', /Add a prescription/);
 T('how do i add a medicine', 'help', /My medicines/);
 T('how do i back up my data', 'help', /Data & backup/);
-T('how to change language', 'help', /Language & region/);
+T('how to change language', 'help', /Open More → Language|Language/);
 T('how do i set an alarm for my tablets', 'help', /Alarms/);
 T('how do i export my readings', 'help', /My readings/);
 T('how do i add my bp reading', 'help', /Readings/);

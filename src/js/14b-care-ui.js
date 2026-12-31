@@ -32,7 +32,7 @@ function careItemHTML(i) {
     ${i.msg ? `<p class="sm mt8 care-msg">${esc(i.msg)}</p>` : ''}
     ${pickRow}${marks}
     ${act || hid ? `<div class="btns mt12">${act}${hid}</div>` : ''}
-    ${i.src && i.src.length ? `<div class="tiny faint mt8">${i.src.map(s => '🔗 ' + esc(s.t)).join('<br>')}</div>` : ''}</section>`;
+    ${i.src && i.src.length ? `<div class="tiny faint mt8" data-nt>${i.src.map(s => '🔗 ' + esc(s.t)).join('<br>')}</div>` : ''}</section>`;
 }
 
 function careHTML() {
@@ -41,13 +41,13 @@ function careHTML() {
   const sec = (title, list) => list.length ? `<div class="sec-h"><h2>${esc(title)}</h2></div>${list.map(careItemHTML).join('')}` : '';
   const cnt = Care.counts(plan);
   let h = `<div class="note info">${ic('info', 18)}<div>Check-ups, screenings and vaccines that official health services usually offer. It is a <b>general guide, not medical advice</b>, and your own doctor may suggest a different plan for you. Ticks are saved only on this phone.</div></div>
-    <div class="row sp mt12"><span class="tiny muted">${plan.region === 'WHO' ? 'Showing the World Health Organization’s global guidance' : 'Showing guidance for <b>' + esc(cn.n) + '</b>'}</span><button class="btn sm ghost" data-a="openLang">Change country</button></div>`;
+    <div class="row sp mt12"><span class="tiny muted">Showing guidance for <b>India</b></span></div>`;
   if (plan.need.age) h += `<div class="note warn mt12">${ic('alert', 18)}<div><b>Add your age</b> (or date of birth) to see the screenings and vaccines for your age.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="body">Add my age</button></div></div></div>`;
   if (plan.need.preg) h += `<div class="note warn mt12">${ic('alert', 18)}<div><b>Add your due date</b> (or the first day of your last period) to see pregnancy check-ups and vaccines.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="journey">Open My journey</button></div></div></div>`;
   if (plan.need.born) h += `<div class="note warn mt12">${ic('alert', 18)}<div><b>Add your baby’s birth date</b> to see the check-ups after birth.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="journey">Open My journey</button></div></div></div>`;
   if (cnt.now || cnt.soon) h += `<p class="sm mt12"><b>${cnt.now ? plural(cnt.now, 'check') + ' to think about now' : 'Nothing due right now'}</b>${cnt.soon ? ' · ' + cnt.soon + ' coming up soon' : ''}</p>`;
   h += sec('Due now', by(['now', 'late'])) + sec('Coming up', by(['soon', 'later'])) + sec('Good to know', by(['info'])) + sec('Done', by(['done']));
-  (plan.notes || []).forEach(n => { h += `<div class="note mt12">${ic('info', 18)}<div>${esc(n.t)}${n.src && n.src.length ? `<div class="tiny faint mt4">${n.src.map(s => '🔗 ' + esc(s.t)).join('<br>')}</div>` : ''}</div></div>`; });
+  (plan.notes || []).forEach(n => { h += `<div class="note mt12">${ic('info', 18)}<div>${esc(n.t)}${n.src && n.src.length ? `<div class="tiny faint mt4" data-nt>${n.src.map(s => '🔗 ' + esc(s.t)).join('<br>')}</div>` : ''}</div></div>`; });
   if (!plan.items.length && !plan.need.age && !plan.need.preg && !plan.need.born) h += emptyState('🗓️', 'Nothing to list', 'No routine checks are listed for your age and stage right now. If you have a worry about your health, talk to a doctor any time.');
   const hid = st.hide.map(id => Care.rules(plan.region).find(r => r.id === id)).filter(Boolean);
   if (hid.length) h += `<div class="sec-h"><h2>Hidden (${hid.length})</h2></div><section class="card list">${hid.map(r => `<div class="li"><span class="li-t"><b>${esc(r.t)}</b></span><button class="btn sm" data-a="careShow" data-id="${esc(r.id)}">Show again</button></div>`).join('')}</section>`;

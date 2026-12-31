@@ -1,7 +1,6 @@
 /* ===== Guides: Your body ===== */
-G('tour', 'body', '🫀', 'Your reproductive system: a 3D tour', 4, 1, ['sp-uterus', 'sp-tube', 'sp-ovary', 'sp-cycle'], [
-  ['p', 'This tour follows the path an egg takes, from the ovary to the womb. Turn the model, tap the numbers and read about each part. Use “Closed” and “Cut open” to look at the outside and the inside.'],
-  ['fig', '3d:anatomy'],
+G('tour', 'body', '🫀', 'Your reproductive system: a tour', 4, 1, ['sp-uterus', 'sp-tube', 'sp-ovary', 'sp-cycle'], [
+  ['p', 'This tour follows the path an egg takes, from the ovary to the womb. It explains each part and what it does.'],
   ['h', 'Ovaries'],
   ['p', 'Two oval organs, each about 3–3.5 cm long. They hold your eggs, each in a tiny follicle, and make the hormones estrogen and progesterone.'],
   ['h', 'Fallopian tubes'],
@@ -12,8 +11,8 @@ G('tour', 'body', '🫀', 'Your reproductive system: a 3D tour', 4, 1, ['sp-uter
   ['p', 'The cervix is the neck of the womb, about 2.5–3 cm long, with an opening at each end. The vagina is the canal from the cervix to the outside of the body.'],
   ['h', 'What holds it all in place'],
   ['p', 'Ligaments (utero-ovarian, round, broad, cardinal and uterosacral) support the womb and ovaries. The womb sits behind the bladder and in front of the rectum.'],
-  ['note', 'Bodies differ. The sizes above are typical for an adult who is not pregnant, and the model is a simplified drawing, not to scale.']
-], { kw: 'anatomy uterus womb ovary tube cervix vagina 3d model organs', ask: ['What is a period?', 'What is ovulation?'], rel: ['lining', 'ovary', 'egg2embryo'] });
+  ['note', 'Bodies differ. The sizes above are typical for an adult who is not pregnant.']
+], { kw: 'anatomy uterus womb ovary tube cervix vagina organs', ask: ['What is a period?', 'What is ovulation?'], rel: ['lining', 'ovary', 'egg2embryo'] });
 
 G('lining', 'body', '🩸', 'The womb lining through the month', 3, 1, ['sp-cycle', 'sp-uterus', 'nhs-per'], [
   ['p', 'Each cycle has two parts that run side by side: the ovarian cycle (what the ovary does) and the endometrial cycle (what the womb lining does). The same hormones steer both.'],
@@ -32,8 +31,7 @@ G('lining', 'body', '🩸', 'The womb lining through the month', 3, 1, ['sp-cycl
 ], { kw: 'endometrium period menstruation proliferative secretory thickness bleeding heavy', ask: ['What counts as a heavy period?', 'Why do periods hurt?'], rel: ['h-cycle', 'ovary'] });
 
 G('ovary', 'body', '🥚', 'Inside the ovary: follicle to corpus luteum', 4, 1, ['sp-cycle', 'sp-ovul', 'sp-cl', 'sp-albicans', 'sp-supp', 'pmc-steroid'], [
-  ['p', 'Each month a group of follicles starts to grow, but usually only one releases an egg. Use the slider to follow one cycle inside the ovary.'],
-  ['fig', '3d:ovary'],
+  ['p', 'Each month a group of follicles starts to grow, but usually only one releases an egg.'],
   ['h', 'One winner, many that stop'],
   ['p', 'FSH rises at the start of the cycle and a group of follicles begins to grow. As the follicles make estradiol and inhibin B, FSH falls. Most growing follicles stop and shrink (this is called atresia). One dominant follicle carries on.'],
   ['h', 'Two cells, two hormones'],
@@ -46,8 +44,7 @@ G('ovary', 'body', '🥚', 'Inside the ovary: follicle to corpus luteum', 4, 1, 
 ], { kw: 'ovary follicle ovulation corpus luteum fsh lh estradiol egg oocyte', ask: ['What is ovulation?', 'When is my fertile window?'], rel: ['h-cycle', 'steroid', 'tour'] });
 
 G('breast', 'body', '🤱', 'The breast: structure and milk', 3, 1, ['sp-breast', 'sp-prl', 'sp-oxy'], [
-  ['p', 'The breast is made of glandular tissue, fatty (adipose) tissue and connective tissue. Thin bands called Cooper’s ligaments help to support it. Turn the model and choose “See inside”.'],
-  ['fig', '3d:breast'],
+  ['p', 'The breast is made of glandular tissue, fatty (adipose) tissue and connective tissue. Thin bands called Cooper’s ligaments help to support it.'],
   ['h', 'The milk-making system'],
   ['p', 'Glandular tissue is arranged in lobes. Each lobe is made of lobules, and each lobule has clusters of alveoli, the tiny units that make milk. Ducts carry the milk towards the nipple.'],
   ['h', 'Hormones and milk'],
@@ -70,8 +67,6 @@ G('puberty', 'body', '🌱', 'Puberty: what changes and when', 3, 1, ['nhs-pub',
 ], { kw: 'puberty first period breast buds teenage girl growing up', ask: ['What happens at my first period?'], rel: ['hpg', 'lining'] });
 
 G('egg2embryo', 'body', '🌟', 'The first week after fertilisation', 3, 1, ['sp-embryo', 'sp-cl', 'sp-tube'], [
-  ['p', 'Use the slider to follow the first week. This is a simplified model and is not to scale.'],
-  ['fig', '3d:embryo'],
   ['h', 'In the tube'],
   ['p', 'Fertilisation usually happens in the widest part of the fallopian tube (the ampulla) and takes about a day. The single cell (the zygote) starts to divide while it travels towards the womb, a journey of about four days.'],
   ['h', 'In the womb'],

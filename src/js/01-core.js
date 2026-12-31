@@ -2,7 +2,7 @@
    01 · CORE — constants, helpers, catalogs, sanitizers, crypto
    (DOM-free so it can be unit-tested in Node)
    ===================================================================== */
-const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.3.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
+const APP = Object.freeze({ name: 'LuminaCycle Pro', version: '5.4.0', schema: 4, key: 'luminacycle_pro_v3', legacyKey: 'luminacycle_pro_v2' });
 const DAY = 86400000;
 
 /* ---------- generic helpers ---------- */
@@ -276,7 +276,6 @@ const XKEYS = { pain: [0, 10], stress: [0, 10], wellb: [1, 5], hotN: [0, 40], ns
   hypoN: [0, 10], hyper: [0, 3], eLoc: [0, 63], eBow: [0, 3], eBla: [0, 3], flood: [0, 1], fPress: [0, 3], fUri: [0, 3], fBloat: [0, 3],
   mig: [0, 3], migH: [0, 72], aura: [0, 1], mTrig: [0, 511], pdMood: [0, 3], pdIrr: [0, 3], pdAnx: [0, 3], pdLow: [0, 3], pdFocus: [0, 3], pdImp: [0, 3] };
 const LANGS = ['en', 'hi', 'as', 'bn', 'brx', 'doi', 'gu', 'kn', 'ks', 'kok', 'mai', 'ml', 'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sat', 'sd', 'ta', 'te', 'ur'];
-const COUNTRIES = ['IN', 'GB', 'US', 'ZZ'];
 
 /* ---------- sanitizers (used for every import & on load) ---------- */
 const num = (x, lo, hi, dec) => {
@@ -482,7 +481,6 @@ function cleanSettings(raw, base) {
     if (g !== undefined) s.glassMl = g; if (b !== undefined) s.bottleMl = b; if (w !== undefined) s.waterGoal = w; }
   if ([0, 1, 6].includes(raw.weekStart)) s.weekStart = raw.weekStart;
   if (raw.bmiScale === 'who' || raw.bmiScale === 'asia') s.bmiScale = raw.bmiScale;
-  if (COUNTRIES.includes(raw.cc)) s.cc = raw.cc;
   if (raw.lang === '' || LANGS.includes(raw.lang)) s.lang = raw.lang;
   ['haptics', 'reduceMotion', 'discreet', 'lumiKeep', 'quickExit'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
   if (raw.disguise === 'calc' || raw.disguise === 'off') s.disguise = raw.disguise;
