@@ -2,8 +2,7 @@
 const GS = { cat: 'all', q: '', lv: 0 };
 const LEARN_SRC = { phases: ['sp-cycle', 'nhs-per'], normal: ['nhs-per', 'nhs-start'], fertile: ['nhs-fert'], bbt: ['nhs-fert'], mucus: ['nhs-fert'], lh: ['sp-lh', 'nhs-fert'], pain: ['nhs-pain'], pms: ['nhs-pms'], irregular: ['nhs-late', 'sp-anov'], doctor: ['nhs-per', 'nhs-hvy', 'nhs-late'], peri: ['nhs-meno', 'sp-meno'], privacy: [] };
 const allGuides = () => GUIDES.concat(LEARN.map(x => ({ id: x.id, cat: 'basics', e: x.e, t: x.t, m: x.m, lv: 1, s: LEARN_SRC[x.id] || [], b: x.b, old: true })));
-const visGuides = () => allGuides().filter(g => Locale.india() || g.cat !== 'india');
-const guideHas3D = g => g.b.some(b => b[0] === 'fig' && String(b[1]).startsWith('3d:'));
+const visGuides = () => allGuides();
 
 const orgOf = l => String(l).split(' · ')[0].replace(/\s*\(.*$/, '');
 const srcList = keys => [...new Map((keys || []).map(srcOf).filter(Boolean).map(x => [x.l, x])).values()];
@@ -15,7 +14,7 @@ function srcLine(keys, compact) {
 }
 function figHTML(f) {
   const [k, id] = String(f).split(':');
-  return k === '3d' && SCN.LIST[id] ? M3V.html(id) : k === 'svg' ? FIG.html(id) : '';
+  return k === 'svg' ? FIG.html(id) : '';
 }
 function tblHTML(rows) {
   const H = rows[0], first = c => H.length === 2 && /^\d{3,5}$/.test(c) ? `<a class="tel" href="tel:${c}" aria-label="Call ${c}"><b>${c}</b><span class="tiny">Tap to call</span></a>` : `<b>${esc(c)}</b>`;
@@ -26,7 +25,7 @@ function blocksHTML(g) {
     : b[0] === 'def' ? `<dl class="gdef">${b[1].map(d => `<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>`
     : b[0] === 'tbl' ? tblHTML(b[1]) : b[0] === 'note' ? `<div class="note info">${ic('info', 18)}<div>${esc(b[1])}</div></div>` : b[0] === 'fig' ? figHTML(b[1]) : '').join('');
 }
-const gItem = g => `<button class="li" data-a="openGuide" data-id="${esc(g.id)}"><span class="li-i">${g.e}</span><span class="li-t"><b>${esc(g.t)}</b><small>${g.m} min · ${g.lv === 2 ? 'Detailed' : 'Basics'}${guideHas3D(g) ? ' · 3D' : ''}</small></span>${ic('chevR', 18)}</button>`;
+const gItem = g => `<button class="li" data-a="openGuide" data-id="${esc(g.id)}"><span class="li-i">${g.e}</span><span class="li-t"><b>${esc(g.t)}</b><small>${g.m} min · ${g.lv === 2 ? 'Detailed' : 'Basics'}</small></span>${ic('chevR', 18)}</button>`;
 
 function openGuide(id) {
   const g = allGuides().find(x => x.id === id); if (!g) return null;
@@ -36,8 +35,7 @@ function openGuide(id) {
     ${(g.ask || []).length ? `<div class="g-ask"><b>Ask Lumi</b><div class="chips mt8" data-nt>${g.ask.map(q => `<button type="button" class="chip" data-a="openLumi" data-q="${esc(q)}">${ic('wand', 14)} ${esc(q)}</button>`).join('')}</div></div>` : ''}
     ${rel.length ? `<div class="sec-h"><h2>Read next</h2></div><section class="card list">${rel.map(gItem).join('')}</section>` : ''}
     <div class="note warn">${ic('info', 18)}<div>General information, not medical advice. If something worries you, speak to a healthcare professional.</div></div></article>`;
-  const s = Sheet.open({ cls: 'tall', title: g.e + ' Guide', label: g.t, auto: false, body, onClose: () => M3V.unmount(s.el) });
-  M3V.mount(s.body); return s;
+  return Sheet.open({ cls: 'tall', title: g.e + ' Guide', label: g.t, auto: false, body });
 }
 A.openGuide = el => openGuide(el.dataset.id);
 A.openArticle = A.openGuide;
@@ -51,7 +49,7 @@ function guideCtx() {
 }
 function gsCats() {
   const all = visGuides(), chip = (id, label, n) => `<button type="button" class="chip${GS.cat === id ? ' on' : ''}" data-a="gsCat" data-id="${id}" aria-pressed="${GS.cat === id}">${label} <span class="tiny">${n}</span></button>`;
-  return chip('all', 'All', all.length) + GUIDE_CATS.filter(c => Locale.india() || c.id !== 'india').map(c => chip(c.id, c.e + ' ' + esc(c.t), all.filter(g => g.cat === c.id).length)).join('');
+  return chip('all', 'All', all.length) + GUIDE_CATS.map(c => chip(c.id, c.e + ' ' + esc(c.t), all.filter(g => g.cat === c.id).length)).join('');
 }
 function gsList() {
   const all = visGuides(), ids = GS.q.trim() ? searchGuides(GS.q, all) : all.map(g => g.id);
@@ -62,7 +60,7 @@ function gsList() {
 }
 function gsRefresh() { const a = document.getElementById('gs-chips'), b = document.getElementById('gs-list'); if (a) a.innerHTML = gsCats(); if (b) b.innerHTML = gsList(); }
 function openGuides() {
-  let pick = ''; try { const r = todaysGuide(guideCtx()), g = visGuides().find(x => x.id === r.art); if (g) pick = `<section class="card pad gs-pick"><span class="tiny faint b">SUGGESTED FOR YOU TODAY</span><button class="li" data-a="openGuide" data-id="${esc(g.id)}"><span class="li-i">${g.e}</span><span class="li-t"><b>${esc(g.t)}</b><small>${g.m} min${guideHas3D(g) ? ' · 3D' : ''}</small></span>${ic('chevR', 18)}</button></section>`; } catch (e) { /* optional */ }
+  let pick = ''; try { const r = todaysGuide(guideCtx()), g = visGuides().find(x => x.id === r.art); if (g) pick = `<section class="card pad gs-pick"><span class="tiny faint b">SUGGESTED FOR YOU TODAY</span><button class="li" data-a="openGuide" data-id="${esc(g.id)}"><span class="li-i">${g.e}</span><span class="li-t"><b>${esc(g.t)}</b><small>${g.m} min</small></span>${ic('chevR', 18)}</button></section>`; } catch (e) { /* optional */ }
   return Sheet.open({ cls: 'tall', title: 'Guides', label: 'Guides library', auto: false, body: `<div class="gs-top"><label class="gs-search">${ic('search', 18)}<input type="search" data-i="gsQ" value="${esc(GS.q)}" maxlength="60" placeholder="Search guides, e.g. iron" aria-label="Search guides" autocomplete="off" enterkeyhint="search"></label><div class="chips gs-cats" id="gs-chips">${gsCats()}</div></div>${pick}<div id="gs-list">${gsList()}</div><p class="tiny faint c" style="padding:6px 12px">${visGuides().length} guides. Written from official sources, with the source shown on each one. General information, not medical advice.</p>` });
 }
 A.openGuides = A.goGuide = () => openGuides();
@@ -81,6 +79,6 @@ function todayGuideHTML(share) {
 
 /* ---- teaser inside Insights > Guide ---- */
 function libraryTeaser() {
-  const all = visGuides(), L = ['tour', 'h-cycle', 'pmos', Locale.india() ? 'in-help' : 'contra'].map(id => all.find(g => g.id === id)).filter(Boolean);
+  const all = visGuides(), L = ['tour', 'h-cycle', 'pmos', 'in-help'].map(id => all.find(g => g.id === id)).filter(Boolean);
   return `<div class="sec-h"><h2>Guides library</h2><button class="link" data-a="openGuides">Browse all ${all.length} ${ic('chevR', 14)}</button></div><section class="card list">${L.map(gItem).join('')}</section><p class="tiny faint c" style="padding:0 12px">Plain-language guides with 3D body tours, hormone charts and official sources. General information only, not medical advice.</p>`;
 }

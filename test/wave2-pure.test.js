@@ -11,15 +11,12 @@ const ctx = (o) => Object.assign({ cc: 'IN', age: 35, dobN: null, T, stage: 'cyc
 const deepFreeze = o => { if (o && typeof o === 'object') { Object.freeze(o); Object.values(o).forEach(deepFreeze); } return o; };
 
 /* ---------- Care: every rule has real sources ---------- */
-for (const cc of ['IN', 'GB', 'US', 'CA']) {
-  const rg = Care.regionOf(cc);
-  for (const r of Care.rules(rg)) {
-    ok('src exists ' + r.id, r.src && r.src.length && r.src.every(k => Care.SRC[k]), r.id);
-    ok('id shape ' + r.id, /^[a-z]{2,4}\.[a-z0-9_.-]{1,30}$/.test(r.id), r.id);
-  }
+for (const r of Care.rules()) {
+  ok('src exists ' + r.id, r.src && r.src.length && r.src.every(k => Care.SRC[k]), r.id);
+  ok('id shape ' + r.id, /^[a-z]{2,4}\.[a-z0-9_.-]{1,30}$/.test(r.id), r.id);
 }
-ok('unique ids per region', ['IN', 'GB', 'US', 'WHO'].every(rg => { const ids = Care.rules(rg).map(r => r.id); return new Set(ids).size === ids.length; }));
-ok('region fallback', Care.regionOf('CA') === 'WHO' && Care.regionOf('IN') === 'IN' && Care.regionOf('') === 'WHO');
+ok('unique ids', (() => { const ids = Care.rules().map(r => r.id); return new Set(ids).size === ids.length; })());
+ok('India only: no other regions or sources', Care.regionOf === undefined && !Object.keys(Care.SRC).some(k => /^(uk|us)_/.test(k)) && Care.plan(ctx({ age: 40 }), {}).region === 'IN');
 
 /* ---------- Care: India screenings ---------- */
 let p = Care.plan(ctx({ age: 31 }), {});
@@ -42,37 +39,6 @@ p = Care.plan(ctx({ age: 12 }), {}); ok('IN HPV at 12 later', find(p, 'hpv.in').
 p = Care.plan(ctx({ age: 8 }), {}); ok('IN HPV hidden at 8', !find(p, 'hpv.in'));
 p = Care.plan(ctx({ age: 20 }), {}); ok('IN HPV hidden at 20', !find(p, 'hpv.in'));
 p = Care.plan(ctx({ age: 14 }), { done: { 'hpv.in': ['2026-06-01'] } }); ok('IN HPV done after one dose', find(p, 'hpv.in').st === 'done');
-p = Care.plan(ctx({ cc: 'GB', age: 12 }), {}); ok('GB HPV at 12', find(p, 'hpv.gb').st === 'now');
-p = Care.plan(ctx({ cc: 'GB', age: 25 }), {}); ok('GB HPV hidden at 25', !find(p, 'hpv.gb'));
-p = Care.plan(ctx({ cc: 'US', age: 12 }), {}); ok('US HPV needs 2 doses under 15', find(p, 'hpv.us').dose.need === 2 && find(p, 'hpv.us').st === 'now');
-p = Care.plan(ctx({ cc: 'US', age: 12 }), { done: { 'hpv.us': [iso(T - 90)] } });
-ok('US HPV second dose later', find(p, 'hpv.us').st === 'later' && find(p, 'hpv.us').next === Care.monthsOf(iso(T - 90), 6), find(p, 'hpv.us'));
-p = Care.plan(ctx({ cc: 'US', age: 12 }), { done: { 'hpv.us': [iso(T - 400)] } }); ok('US HPV second dose due now after 6+ months', find(p, 'hpv.us').st === 'now');
-p = Care.plan(ctx({ cc: 'US', age: 12 }), { done: { 'hpv.us': [iso(T - 400), iso(T - 100)] } }); ok('US HPV complete after 2 doses (started <15)', find(p, 'hpv.us').st === 'done');
-p = Care.plan(ctx({ cc: 'US', age: 17, dobN: T - 17 * 365 - 100 }), { done: { 'hpv.us': [iso(T - 40)] } });
-ok('US HPV 3 doses when started at 15+', find(p, 'hpv.us').dose.need === 3 && find(p, 'hpv.us').next === Care.monthsOf(iso(T - 40), 1), find(p, 'hpv.us'));
-p = Care.plan(ctx({ cc: 'US', age: 10 }), {}); ok('US HPV later at 10', find(p, 'hpv.us').st === 'later');
-p = Care.plan(ctx({ cc: 'US', age: 8 }), {}); ok('US HPV hidden at 8', !find(p, 'hpv.us'));
-
-/* ---------- Care: UK and US screenings ---------- */
-p = Care.plan(ctx({ cc: 'GB', age: 26 }), {});
-ok('GB cx now with letter text', find(p, 'cx.gb').st === 'now' && /letter/.test(find(p, 'cx.gb').msg) && find(p, 'cx.gb').opts.length === 2);
-p = Care.plan(ctx({ cc: 'GB', age: 40 }), { done: { 'cx.gb': ['2025-06-01'] }, pick: { 'cx.gb': 'ni' } });
-ok('GB cx Northern Ireland: 3 years under 50', find(p, 'cx.gb').next === Care.addYears('2025-06-01', 3));
-p = Care.plan(ctx({ cc: 'GB', age: 40 }), { done: { 'cx.gb': ['2025-06-01'] } });
-ok('GB cx England: 5 years', find(p, 'cx.gb').next === Care.addYears('2025-06-01', 5));
-p = Care.plan(ctx({ cc: 'GB', age: 70 }), {}); ok('GB breast at 70', !!find(p, 'br.gb'));
-p = Care.plan(ctx({ cc: 'GB', age: 71 }), {}); ok('GB breast not at 71', !find(p, 'br.gb'));
-p = Care.plan(ctx({ cc: 'GB', age: 49 }), {}); ok('GB breast later at 49', find(p, 'br.gb').st === 'later');
-p = Care.plan(ctx({ cc: 'US', age: 25 }), {}); ok('US cx.usa at 25, usb hidden', !!find(p, 'cx.usa') && !find(p, 'cx.usb'));
-p = Care.plan(ctx({ cc: 'US', age: 29 }), {}); ok('US cx.usb later at 29', find(p, 'cx.usb').st === 'later');
-p = Care.plan(ctx({ cc: 'US', age: 35 }), { done: { 'cx.usb': ['2024-06-01'] }, pick: { 'cx.usb': 'hpv' } }); ok('US cx HPV test: 5 years', find(p, 'cx.usb').next === Care.addYears('2024-06-01', 5));
-p = Care.plan(ctx({ cc: 'US', age: 35 }), { done: { 'cx.usb': ['2024-06-01'] }, pick: { 'cx.usb': 'pap' } }); ok('US cx Pap: 3 years', find(p, 'cx.usb').next === Care.addYears('2024-06-01', 3));
-p = Care.plan(ctx({ cc: 'US', age: 45 }), {}); ok('US mammogram at 45', find(p, 'br.us').st === 'now');
-p = Care.plan(ctx({ cc: 'US', age: 39 }), {}); ok('US mammogram later at 39', find(p, 'br.us').st === 'later');
-p = Care.plan(ctx({ cc: 'US', age: 75 }), {}); ok('US mammogram not at 75', !find(p, 'br.us'));
-p = Care.plan(ctx({ cc: 'CA', age: 33 }), {}); ok('WHO fallback cx at 33', !!find(p, 'cx.who') && p.region === 'WHO');
-p = Care.plan(ctx({ cc: 'CA', age: 90 }), {}); ok('WHO cx has no upper age', !!find(p, 'cx.who'));
 
 /* ---------- Care: pregnancy ---------- */
 const edd = T + 210;                                   // 10 weeks pregnant (280 - 210 = 70 days)
@@ -90,30 +56,12 @@ ok('IN 2 of 4 recorded', find(p, 'anc.in2').have === 2 && /2 of 4/.test(find(p, 
 p = Care.plan(ctx({ stage: 'preg', ga: ga(10) }), { done: { 'pv.in1': [iso(T - 900)] } });
 ok('old pregnancy marks are ignored', find(p, 'pv.in1').st === 'now');
 p = Care.plan(ctx({ stage: 'preg', ga: ga(15) }), {}); ok('IN PMSMA now from week 14', find(p, 'anc.in3').st === 'now');
-c = ctx({ cc: 'GB', stage: 'preg', ga: ga(18) }); p = Care.plan(c, {});
-ok('GB 11–14 scan passed → late', find(p, 'anc.gb2').st === 'late');
-ok('GB whooping cough now at 18', find(p, 'pv.gb1').st === 'now');
-ok('GB 18–21 scan now', find(p, 'anc.gb4').st === 'now');
-ok('GB RSV later at 18', find(p, 'pv.gb2').st === 'later');
-ok('GB GDM test later (risk)', find(p, 'anc.gb6').st === 'later');
-ok('GB first baby items flagged', find(p, 'anc.gb5').first === true && find(p, 'anc.gb9').first === false);
-ok('GB flu is info', find(p, 'pv.gb3').st === 'info');
-ok('GB booking passed → late', find(p, 'anc.gb1').st === 'late');
-p = Care.plan(ctx({ cc: 'GB', stage: 'preg', ga: ga(30) }), {}); ok('GB risk item hidden once passed', !find(p, 'anc.gb6'));
-ok('GB whooping cough late says it can still be had', /still/i.test(find(p, 'pv.gb1').st === 'now' ? 'still' : find(p, 'pv.gb1').msg));
-p = Care.plan(ctx({ cc: 'GB', stage: 'preg', ga: ga(34) }), {}); ok('GB whooping cough late message', find(p, 'pv.gb1').st === 'late' && /still have it later/.test(find(p, 'pv.gb1').msg));
-p = Care.plan(ctx({ cc: 'US', stage: 'preg', ga: ga(20) }), {});
-ok('US uses WHO weeks, labelled WHO', find(p, 'anc.who2').st === 'now' && find(p, 'anc.who2').src[0].t.startsWith('WHO'));
-ok('WHO check-up 1 passed at 20 weeks', find(p, 'anc.who1').st === 'late');
 p = Care.plan(ctx({ stage: 'preg', ga: null }), {}); ok('pregnancy without dates → need.preg and no pregnancy items', p.need.preg && !p.items.some(i => ['anc', 'pv'].includes(i.g)));
 
 /* ---------- Care: after birth ---------- */
 p = Care.plan(ctx({ stage: 'pp', born: T - 3 }), {});
 ok('IN day-3 check now, 24h passed', find(p, 'pnc.who2').st === 'now' && find(p, 'pnc.who1').st === 'late');
 ok('IN day 7–14 soon', find(p, 'pnc.who3').st === 'soon');
-p = Care.plan(ctx({ cc: 'GB', stage: 'pp', born: T - 3 }), {}); ok('GB GP check later', find(p, 'pnc.gb1').st === 'later' && find(p, 'pnc.gb1').win[0] === T - 3 + 42);
-p = Care.plan(ctx({ cc: 'GB', stage: 'pp', born: T - 45 }), {}); ok('GB GP check now at 6 weeks', find(p, 'pnc.gb1').st === 'now');
-p = Care.plan(ctx({ cc: 'GB', stage: 'pp', born: T - 45 }), { done: { 'pnc.gb1': [iso(T - 2)] } }); ok('GB GP check done', find(p, 'pnc.gb1').st === 'done');
 p = Care.plan(ctx({ stage: 'pp', born: null }), {}); ok('postnatal without birth date → need.born', p.need.born);
 
 /* ---------- Care: calendar events, counts, inputs untouched ---------- */
@@ -121,7 +69,7 @@ p = Care.plan(ctx({ age: 40 }), {});
 let ev = Care.events(p, T, false); ok('items that are only "now" get one gentle "book it" reminder 3 days out', ev.length === p.items.filter(i => i.st === 'now').length && ev.length >= 1 && ev.every(e => e.s === T + 3 && e.lead === 0 && /^🩺 Book: /.test(e.title)));
 p = Care.plan(ctx({ age: 40 }), { done: { 'cx.in': [iso(T - 10)], 'br.in': [iso(T - 10)], 'or.in': [iso(T - 10)] } }); ok('nothing to remind when everything is done and far off', Care.events(p, T, false).length === 0);
 p = Care.plan(ctx({ age: 40 }), {});
-p = Care.plan(ctx({ cc: 'GB', stage: 'preg', ga: ga(10) }), {});
+p = Care.plan(ctx({ stage: 'preg', ga: ga(10) }), {});
 ev = Care.events(p, T, false);
 ok('pregnancy events are in the future', ev.length > 3 && ev.every(e => e.s >= T && e.e === e.s + 1 && e.uid && e.title.includes('🩺') && /not medical advice/.test(e.desc)));
 ev = Care.events(p, T, true); ok('discreet titles are neutral', ev.every(e => e.title === '🗓️ Appointment' && e.desc === ''));

@@ -22,7 +22,7 @@ const LumiData = (() => {
   const ACT = {
     log: { a: 'openToday', t: 'Log today' }, meds: { a: 'openMeds', t: 'Open My medicines' }, rx: { a: 'rxAdd', t: 'Add a prescription' },
     labs: { a: 'openLabs', t: 'Open Lab results' }, body: { a: 'openBody', t: 'Open My details & body' }, read: { a: 'goHealth', t: 'Open My readings' },
-    data: { a: 'openData', t: 'Open Data & backup' }, alarms: { a: 'openAlarms', t: 'Open Alarms' }, lang: { a: 'openLang', t: 'Open Language & region' },
+    data: { a: 'openData', t: 'Open Data & backup' }, alarms: { a: 'openAlarms', t: 'Open Alarms' }, lang: { a: 'openLang', t: 'Open Language' },
     privacy: { a: 'openPrivacy', t: 'Open Privacy & security' }
   };
 
@@ -424,7 +424,7 @@ const LumiData = (() => {
     [/\b(export|download|share|print)\b.*\b(readings?|report|data|pdf|doctor|csv)\b|\b(readings?|report)\b.*\b(export|download|share|print|pdf)\b/, 'Export for your doctor', ['For your readings: More → My readings → Export. For the cycle and health summary: More → Cycle & health report. Both are files made on this phone, and you choose where to send them.'], [ACT.read]],
     [/\b(backup|back up|restore|import|transfer|new phone|move my data|save my data)\b/, 'Back up or restore', ['Open More → Data & backup. Export a backup file and keep it somewhere safe, for example in your email or a cloud drive you trust. To restore on this or a new phone, open the same page and import the file.'], [ACT.data]],
     [/\b(delete|erase|wipe|remove|clear)\b.*\b(data|everything|account|profile|all)\b/, 'Erase your data', ['Open More → Privacy & security → Erase everything. It deletes every profile on this phone and can’t be undone, so export a backup first if you might want it back.'], [ACT.privacy, ACT.data]],
-    [/\b(change|switch|set)\b.*\b(language|hindi|marathi|english)\b|\blanguage\b/, 'Change the language', ['Open More → Language & region. You can pick English, Hindi or Marathi and your country. Lumi’s answers stay in English.'], [ACT.lang]],
+    [/\b(change|switch|set)\b.*\b(language|hindi|marathi|english)\b|\blanguage\b/, 'Change the language', ['Open More → Language. You can pick English, Hindi or Marathi. Lumi’s answers stay in English.'], [ACT.lang]],
     [/\b(alarm|alarms|reminder|reminders|notification|notifications|remind me)\b/, 'Alarms and reminders', ['Open More → Alarms to make phone alarms for medicines, water and readings. More → Reminders has the in-app reminders.'], [ACT.alarms]],
     [/\b(lock|pin|passcode|password|passphrase|fingerprint|encrypt\w*|privacy|private|hide)\b/, 'Lock and privacy', ['Open More → Privacy & security. There you can set an app lock, encrypt your data with a passphrase and turn on discreet mode. Your data stays on this phone.'], [ACT.privacy]],
     [/\b(install|home screen|add to home|app icon)\b/, 'Install the app', ['Open More → Install app. If you don’t see it, use your browser menu and choose Add to Home screen.']],

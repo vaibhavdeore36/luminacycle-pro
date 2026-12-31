@@ -1,5 +1,5 @@
 /* =====================================================================
-   00 · LOCALE — languages, translation packs, country and helpline text.
+   00 · LOCALE — languages and translation packs (India only).
    Pure code (no DOM work at load). Menus, buttons and labels can be translated.
    Health guides and Lumi answers stay in English until a reviewed translation exists.
    ===================================================================== */
@@ -32,10 +32,10 @@ const I18N = (() => {
     for (const k of Object.keys(strings)) {
       if (BAD.test(k)) continue; const v = strings[k]; if (typeof v !== 'string') continue;
       const key = norm(k), val = clean(v); if (!key || key.length > 320 || !val || val.length > 640) continue;
-      if (/\{#?\d\}/.test(key)) {
-        /* {0} = any text, {#0} = a number. The n-th placeholder in the key is capture group n+1. */
+      if (/\{[#@]?\d\}/.test(key)) {
+        /* {0} = any text, {#0} = a number, {@0} = a short date such as "15 Aug" or "15 अग॰ 2026" (a day, a month and maybe a year; "5 days" or "2 weeks" is not a date). The n-th placeholder in the key is capture group n+1. */
         const order = [], text = []; let lit = 0, re = null;
-        const src = key.split(/(\{#?\d\})/).map(part => { const q = /^\{(#?)(\d)\}$/.exec(part); if (!q) { lit += part.length; return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); } order.push(+q[2]); text.push(!q[1]); return q[1] ? '(\\d+(?:[.,]\\d+)?)' : '(.{1,80}?)'; }).join('');
+        const src = key.split(/(\{[#@]?\d\})/).map(part => { const q = /^\{([#@]?)(\d)\}$/.exec(part); if (!q) { lit += part.length; return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); } order.push(+q[2]); text.push(!q[1]); return q[1] === '#' ? '(\\d+(?:[.,]\\d+)?)' : q[1] === '@' ? '((?:\\d{1,2}|[\\u0966-\\u096F]{1,2}) (?!(?:days?|weeks?|months?|years?|hours?|mins?|minutes?|seconds?|doses?|times?)\\b)[^\\s\\d\\u0966-\\u096F]{2,10}(?: (?:\\d{4}|[\\u0966-\\u096F]{4}))?)' : '(.{1,80}?)'; }).join('');
         if (order.length > 4 || lit < 3 || key.length > 200) continue;
         try { re = new RegExp('^' + src + '$'); } catch (e) { continue; }
         p.push({ re, to: val, order, text, lit, key });
@@ -65,17 +65,32 @@ const I18N = (() => {
   function remove(lang) { if (packs[lang] && packs[lang].src === 'imported') { delete packs[lang]; if (cur === lang) use('en'); return true; } return false; }
 
   /* ---- translating ---- */
-  /* one phrase: exact key, else a pattern. Captured {0} text is itself translated when it is a known phrase, so "Fertility: Peak" works. */
+  /* one phrase: exact key, else a pattern. Captured {0} text is itself translated when it is a known phrase, so "Fertility: Peak" works.
+     A capture may be a list ("Headache, Fatigue", "Cramps · Mild") or start in lower case ("fever"); each item is looked up on its own. */
+  function cap1(v, depth) {
+    const w = one(v, depth); if (w !== null) return w;
+    return /^[a-z]/.test(v) ? one(v.charAt(0).toUpperCase() + v.slice(1), depth) : null;
+  }
+  function cap(v, depth) {
+    const w = cap1(v, depth); if (w !== null) return w;
+    if (v.length > 160) return null;
+    for (const sep of [' \u00b7 ', ', ']) {
+      if (v.indexOf(sep) < 0) continue;
+      let hit = 0; const out = v.split(sep).map(x => { const y = x ? cap1(x, depth) : null; if (y === null) return x; hit++; return y; });
+      if (hit) return out.join(sep);
+    }
+    return null;
+  }
   function one(core, depth) {
     let r = P.m.get(core); if (r !== undefined) return r;
     if (core.length > 240) return null;
     for (const q of P.p) {
       const x = q.re.exec(core); if (!x) continue;
       if (q.text.some((t, g) => t && PROSE.test(x[g + 1]))) continue;
-      return q.to.replace(/\{(#?)(\d)\}/g, (_, h, i) => { const g = q.order.indexOf(+i); if (g < 0 || x[g + 1] === undefined) return ''; const v = x[g + 1]; if (h || depth > 1) return v; const w = one(v, depth + 1); return w === null ? v : w; });
+      return q.to.replace(/\{([#@]?)(\d)\}/g, (_, h, i) => { const g = q.order.indexOf(+i); if (g < 0 || x[g + 1] === undefined) return ''; const v = x[g + 1]; if (h || depth > 3) return v; const w = cap(v, depth + 1); return w === null ? v : w; });
     }
     /* a leading emoji or symbol ("🌿 Fertile window", "+ Glass 250 mL") is kept; the words after it are translated */
-    const e = depth < 2 && /^([^\p{L}\p{N}]+)([\p{L}\p{N}][\s\S]*)$/u.exec(core);
+    const e = depth < 4 && /^([^\p{L}\p{N}]+)([\p{L}\p{N}][\s\S]*)$/u.exec(core);
     if (e) { const w = one(e[2], depth + 1); if (w !== null) return e[1] + w; }
     return null;
   }
@@ -136,42 +151,6 @@ const I18N = (() => {
   return { add, parse, remove, use, auto, loc, t, trText, apply, keys, template, info, has: l => !!packs[l], cur: () => cur, langs: () => Object.keys(packs) };
 })();
 
-/* ---- countries: only emergency and crisis numbers are swapped; Lumi's knowledge is written for India ---- */
-const COUNTRY_INFO = {
-  IN: { n: 'India', f: '🇮🇳' }, GB: { n: 'United Kingdom', f: '🇬🇧' }, US: { n: 'United States', f: '🇺🇸' }, ZZ: { n: 'Another country', f: '🌍' }
-};
-/* verified Dec 2026: NHS trust pages (999, Samaritans 116 123, Childline 0800 1111) and 988lifeline.org / SAMHSA / CDC (911, 988) */
-const LOCAL_HELP = {
-  GB: { em: '999', emLabel: 'Emergency services', crisis: 'Samaritans on 116 123', women: 'a local women’s helpline', child: 'Childline on 0800 1111', ok: ['crisis'],
-    btn: { crisis: { n: '116123', d: '116 123', l: 'Samaritans, free, 24 hours' }, child: { n: '08001111', d: '0800 1111', l: 'Childline, 24-hour support' } },
-    src: [{ l: 'NHS trust pages · Getting support for suicidal feelings (999, Samaritans 116 123, Childline 0800 1111)', u: 'https://www.merseycare.nhs.uk/health-and-wellbeing/suicide-prevention/suicidal-feelings/getting-support-suicidal-feelings' }] },
-  US: { em: '911', emLabel: 'Emergency services', crisis: 'the 988 Suicide & Crisis Lifeline (call or text 988)', women: 'a local women’s helpline', child: 'a local child helpline', ok: ['crisis'],
-    btn: { crisis: { n: '988', d: '988', l: '988 Suicide & Crisis Lifeline, call or text' } },
-    src: [{ l: '988 Lifeline · Get help (call or text 988; call 911 for a medical emergency)', u: 'https://988lifeline.org/get-help/' }, { l: 'CDC · Suicide prevention resources (988)', u: 'https://www.cdc.gov/suicide/resources/index.html' }] },
-  ZZ: { em: 'your local emergency number', emLabel: '', crisis: 'a local crisis line', women: 'a local women’s helpline', child: 'a local child helpline', ok: [], btn: {}, src: [] }
-};
-const Locale = {
-  _cc: () => 'IN',
-  cc() { const c = Locale._cc(); return COUNTRY_INFO[c] ? c : 'IN'; },
-  india() { return Locale.cc() === 'IN'; },
-  /* swap India-only emergency and helpline words in a piece of Lumi text */
-  fix(s, cc) {
-    cc = cc || Locale.cc(); const H = LOCAL_HELP[cc]; if (!H || typeof s !== 'string') return s;
-    let x = s.replace(/ \(112 in India\)/g, cc === 'ZZ' ? '' : ' (' + H.em + ')').replace(/ \(many languages\)/g, '');
-    const mark = (re, k) => { x = x.replace(re, '\u0001' + k + '\u0002'); };
-    mark(/Tele-?\s?MANAS(?: counselling)?(?: \(14416\)| (?:on )?14416)?|\b14416\b/g, 'crisis'); mark(/Women Helpline(?: 181)?|\b181\b/g, 'women'); mark(/Childline(?: on)?(?: 1098)?|\b1098\b/g, 'child');
-    x = x.replace(/\u0001(\w+)\u0002, free and any time/g, (m, k) => H.ok.includes(k) || (k === 'child' && cc === 'GB') ? m : '\u0001' + k + '\u0002');
-    x = x.replace(/\u0001(\w+)\u0002 (?:is|are) (?:a )?free[^.]*\./g, (m, k) => H.ok.includes(k) ? m : '\u0001' + k + '\u0002 can help.');
-    const cap = (v, off, str) => off === 0 || /[.!?]\s*$/.test(str.slice(0, off)) ? v.charAt(0).toUpperCase() + v.slice(1) : v;
-    x = x.replace(/\u0001(\w+)\u0002/g, (m, k, off, str) => cap(H[k], off, str));
-    return x.replace(/\b112\b/g, (m, off, str) => cap(H.em, off, str));
-  },
-  /* call buttons: [{n:'112', l:'…'}] for India → the matching local ones, or none */
-  help(list, cc) {
-    cc = cc || Locale.cc(); if (cc === 'IN' || !list) return list; const H = LOCAL_HELP[cc], out = [];
-    list.forEach(x => { const k = x.n === '112' ? 'em' : x.n === '14416' ? 'crisis' : x.n === '1098' ? 'child' : ''; if (k === 'em') { if (/^\d+$/.test(H.em)) out.push({ n: H.em, l: H.emLabel }); } else if (k && H.btn[k]) out.push(H.btn[k]); });
-    return out;
-  },
-  /* guide / Today's Guide lines that only make sense in India */
-  indiaOnly: cc => (cc || Locale.cc()) !== 'IN'
-};
+/* LuminaCycle Pro is made for India: one country, one set of helplines (112, Tele-MANAS 14416, Women Helpline 181, Childline 1098). */
+const COUNTRY_INFO = { IN: { n: 'India', f: '🇮🇳' } };
+const Locale = { cc: () => 'IN', india: () => true };

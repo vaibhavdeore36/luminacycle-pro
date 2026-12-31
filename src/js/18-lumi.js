@@ -127,7 +127,6 @@ function lumiMe(P, S, T) {
 /* ---------- drawing an answer ---------- */
 const lmChips = (list, extra) => list && list.length ? `<div class="lm-chips" data-nt>${list.map(x => `<button type="button" class="chip" data-a="lumiAsk" data-id="${esc(x.id)}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}${extra || ''}</div>` : '';
 function lmCard(r) {
-  if (!Locale.india()) r = lmLocal(r);
   const k = LM_KIND[r.k], loud = /^(emergency|crisis|abuse)$/.test(r.k);
   let h = `<article class="lm bot k-${esc(r.k)}"${loud ? ' role="alert"' : ''} data-nt>${k ? `<span class="tag ${k[0]}">${esc(k[1])}</span>` : ''}${r.title ? `<h4>${esc(r.title)}</h4>` : ''}`;
   if (loud && r.help && r.help.length) h += lmHelp(r.help);
@@ -145,15 +144,8 @@ function lmCard(r) {
   if (/^(answer|gate|block|urgent|guide)$/.test(r.k)) h += `<small class="lm-rev">Checked against official sources${LM_REVL(r.rev) ? ', ' + esc(LM_REVL(r.rev)) : ''}. Information, not a diagnosis.</small>`;
   return h + '</article>';
 }
-const lmHelp = list0 => { const list = Locale.help(list0); return list && list.length ? `<div class="lm-help">${list.map((x, i) => `<a class="btn ${i === 0 ? 'primary' : 'soft'}" href="tel:${esc(x.n)}">${ic('phone', 18)}<span><b>Call ${esc(x.d || x.n)}</b> · ${esc(x.l)}</span></a>`).join('')}</div>` : ''; };
+const lmHelp = list => list && list.length ? `<div class="lm-help">${list.map((x, i) => `<a class="btn ${i === 0 ? 'primary' : 'soft'}" href="tel:${esc(x.n)}">${ic('phone', 18)}<span><b>Call ${esc(x.d || x.n)}</b> · ${esc(x.l)}</span></a>`).join('')}</div>` : '';
 const LM_IN_HELP = [{ n: '112', l: 'Emergency' }, { n: '14416', l: 'Tele-MANAS counselling' }, { n: '181', l: 'Women Helpline' }, { n: '1098', l: 'Childline (under 18)' }];
-function lmLocal(r) {
-  const f = x => Locale.fix(x), o = Object.assign({}, r);
-  if (r.title) o.title = f(r.title); if (r.text) o.text = r.text.map(f); if (r.see && r.see.t) o.see = Object.assign({}, r.see, { t: r.see.t.map(f) });
-  if (r.src) { const tele = r.src.some(x => /Tele-?MANAS/.test(x.l || '')); o.src = (tele ? (LOCAL_HELP[Locale.cc()].src || []) : []).concat(r.src.filter(x => !/Tele-?MANAS/.test(x.l || ''))); }
-  if (r.id === 'in-schemes') { o.text = ['These are government health services in India. Where you live, ask your doctor, midwife or local health service what is offered.']; o.src = []; }
-  return o;
-}
 
 /* ---------- the screen ---------- */
 const lumiSavedN = () => ((Store.active().lumi || {}).saved || []).length;
@@ -243,16 +235,15 @@ A.lumiDelSaved = el => {
   const t = Sheet.top(); if (t) t.refresh(); const n = LM.sheet && $('.lm-sn', LM.sheet.el); if (n) n.textContent = lumiSavedN() ? ' · ' + lumiSavedN() : '';
 };
 
-const lmEmChip = () => { const n = Locale.india() ? '112' : LOCAL_HELP[Locale.cc()].em; return /^\d+$/.test(n) ? `<a class="chip em" href="tel:${n}">${ic('phone', 14)} Emergency ${n}</a>` : ''; };
-const lmCountryNote = () => Locale.india() ? '' : `<div class="note warn">${ic('info', 18)}<div><b>Lumi is written for India.</b> Laws, government schemes and some advice may be different in ${esc(COUNTRY_INFO[Locale.cc()].n)}. Emergency and crisis numbers follow your country setting. Please ask a local doctor or midwife about anything that matters.</div></div>`;
+const lmEmChip = () => `<a class="chip em" href="tel:112">${ic('phone', 14)} Emergency 112</a>`;
 const lmHelpPanel = () => { const h = lmHelp(LM_IN_HELP); return `<section class="card pad"><h3>Free help, any time</h3>${h || '<p class="muted">Use your local emergency number in an emergency. Lumi does not have local helpline numbers for your country yet.</p>'}</section>`; };
 A.lumiAbout = () => Sheet.open({
   cls: 'tall', title: 'How Lumi works', label: 'How Lumi works',
   render: () => {
     const links = Object.keys(LUMI_SRC).filter(k => k !== 'charter').map(k => { const s = LUMI_SRC[k]; return s.u ? `<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.l)}</a></li>` : `<li>${esc(s.l)}</li>`; }).join('');
-    return `<div class="c col">${lmCountryNote()}<div class="note"><b>On your phone, not in the cloud.</b> Lumi is a small helper made for this app. It looks up what you have logged, a library of reviewed answers and the guides in this app. It uses rules and searching, not a cloud AI or a chat model. Nothing you type or log leaves this device.</div>
+    return `<div class="c col"><div class="note"><b>On your phone, not in the cloud.</b> Lumi is a small helper made for this app. It looks up what you have logged, a library of reviewed answers and the guides in this app. It uses rules and searching, not a cloud AI or a chat model. Nothing you type or log leaves this device.</div>
       <section class="card pad"><h3>What Lumi covers</h3><p class="muted">Periods and cycles, PCOS and other conditions (such as endometriosis, fibroids, thyroid problems and anaemia), pregnancy and birth, contraception, sexual health and infections, menopause, cancer screening and vaccines, tests, and your own logs.</p><p class="muted">Questions about other subjects get a polite “I can only help with women’s health”.</p><p class="muted">When Lumi has no reviewed answer it says so and offers to save your question for your doctor. It never guesses and never makes up medical text, so it cannot answer every question a gynaecologist can.</p></section>
-      <section class="card pad"><h3>What Lumi will not do</h3><ul class="plain"><li>Diagnose, or say that anything is normal or wrong for you. A doctor can.</li><li>Give doses, or tell you to start, stop or mix medicines.</li><li>Find out or choose a baby’s sex${Locale.india() ? ' (against the law in India)' : ''}, or give ways to end a pregnancy.</li><li>Give weight-loss targets to anyone under 18, or during pregnancy or after a birth.</li><li>Replace emergency care. In an emergency call ${esc(Locale.india() ? '112' : LOCAL_HELP[Locale.cc()].em)}.</li></ul></section>
+      <section class="card pad"><h3>What Lumi will not do</h3><ul class="plain"><li>Diagnose, or say that anything is normal or wrong for you. A doctor can.</li><li>Give doses, or tell you to start, stop or mix medicines.</li><li>Find out or choose a baby’s sex (against the law in India), or give ways to end a pregnancy.</li><li>Give weight-loss targets to anyone under 18, or during pregnancy or after a birth.</li><li>Replace emergency care. In an emergency call 112.</li></ul></section>
       <section class="card pad"><h3>If you are under 18</h3><p class="muted">Answers are matched to your age. Some topics are best talked through with a parent, a doctor or another adult you trust. Add your age under About me (in My details & body) so Lumi can do this. If your age is missing, Lumi uses the safer 13 to 17 rules.</p></section>
       <section class="card pad"><h3>Where the answers come from</h3><p class="muted">Each answer lists its sources. They were checked against these official pages in ${esc(LM_REVL(LUMI_REV))}. A review by a named clinician is still pending, and the app says so rather than pretending otherwise.</p><ul class="plain src-l">${links}</ul></section>
       ${lmHelpPanel()}</div>`;

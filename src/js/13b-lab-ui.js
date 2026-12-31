@@ -9,7 +9,7 @@ const clState = () => Store.settings.lab || { exps: [], mind: [] };
 const clSave = patch => { Store.setSettings({ lab: Lab.clean(Object.assign({}, clState(), patch)) }); };
 const clSyms = P => SYMPTOMS.filter(s => !s.red && !INTIM_SYM.includes(s.id)).map(s => s.id).concat((P.custom || []).map(c => c.id));
 const clSym = (P, id) => { const s = SYM[id] || (P.custom || []).find(c => c.id === id); return s ? (s.e ? s.e + ' ' : '') + s.l : id; };
-const LINK_TXT = { sleep6: 'a night with under 6 hours of sleep', move: 'a day with 20 minutes or more of exercise', water: 'one of your lowest-water days' };
+const LINK_TXT = { Msleep6: 'More common after a night with under 6 hours of sleep.', Mmove: 'More common after a day with 20 minutes or more of exercise.', Mwater: 'More common after one of your lowest-water days.', Lsleep6: 'Less common after a night with under 6 hours of sleep.', Lmove: 'Less common after a day with 20 minutes or more of exercise.', Lwater: 'Less common after one of your lowest-water days.' };
 const lpct = x => Math.round(100 * x);
 let _clMemo = null;
 function clRun() {
@@ -39,10 +39,10 @@ function clRhythm(L) {
   if (!r.ready) return h + clNote('<b>Not enough data yet.</b> Keep logging your periods and how you feel. After ' + r.need + ' full cycles this page can start to look for patterns.');
   if (!r.found.length) return h + clNote('<b>No clear pattern yet.</b> That is common and does not mean anything is wrong. Symptoms often change from month to month, and a pattern is only shown when it repeats in most of your cycles.') + `<p class="tiny muted mt12">Checked ${r.tested} symptom and timing combinations.</p>`;
   h += r.found.map(f => `<section class="card pad mt12"><div class="row sp" style="align-items:flex-start"><h3 class="care-t">${esc(clSym(L.P, f.id))}</h3><span class="tag info">${f.w === 'P' ? 'During your period' : 'Before your period'}</span></div>
-    <p class="sm mt8">Logged in <b>${f.kC} of ${f.nC}</b> cycles ${f.w === 'P' ? 'on period days' : 'in the 5 days before your period'}.</p>
+    <p class="sm mt8">Logged in ${f.kC} of ${f.nC} cycles ${f.w === 'P' ? 'on period days' : 'in the 5 days before your period'}.</p>
     <div class="tiny mt8">${f.w === 'P' ? 'On period days' : 'In those 5 days'}: <b>${lpct(f.rin)}%</b> of days <span class="faint">(${f.a} of ${f.A})</span></div><div class="bar mt4"><i style="width:${lpct(f.rin)}%"></i></div>
     <div class="tiny mt8">On all other days: <b>${lpct(f.rout)}%</b> of days <span class="faint">(${f.b} of ${f.O})</span></div><div class="bar mt4"><i style="width:${lpct(f.rout)}%;--c:var(--tx2)"></i></div></section>`).join('');
-  return h + `<p class="tiny muted mt12">Checked ${r.tested} symptom and timing combinations. A pattern is shown only when it repeats in most of your cycles and is very unlikely to be chance. It is a pattern in <b>your own logs</b>, not proof of a cause. If it bothers you, you can show it to a doctor.</p>`;
+  return h + `<p class="tiny muted mt12">Checked ${r.tested} symptom and timing combinations.</p><p class="tiny muted mt4">A pattern is shown only when it repeats in most of your cycles and is very unlikely to be chance. It is a pattern in your own logs, not proof of a cause. If it bothers you, you can show it to a doctor.</p>`;
 }
 
 /* ---------- Links: does a symptom go with sleep, movement or water? ---------- */
@@ -51,10 +51,10 @@ function clLinks(L) {
   let h = `<p class="muted sm">Does a symptom show up more or less often after a short night, a day of exercise, or a low-water day? Days are compared within the same part of your cycle, so the cycle itself does not fool the result.</p>${clMeter(r.logged, r.need, 'Days logged')}`;
   if (!r.ready) return h + clNote('<b>Not enough data yet.</b> Log how you feel, and your sleep, exercise or water, on at least ' + r.need + ' days. Then this page can look for links.');
   if (!r.found.length) return h + clNote('<b>No clear link yet.</b> That is common. A link is shown only when it is strong, repeats, and is very unlikely to be chance.') + `<p class="tiny muted mt12">Checked ${r.tested} possible links.</p>`;
-  h += r.found.map(f => `<section class="card pad mt12"><h3 class="care-t">${esc(clSym(L.P, f.id))} was <u>${f.dir === 'more' ? 'more' : 'less'} common</u> after ${esc(LINK_TXT[f.f] || '')}</h3>
+  h += r.found.map(f => `<section class="card pad mt12"><h3 class="care-t">${esc(clSym(L.P, f.id))}</h3><p class="sm mt4"><b>${esc(LINK_TXT[(f.dir === 'more' ? 'M' : 'L') + f.f] || '')}</b></p>
     <div class="tiny mt8">After that: <b>${lpct(f.rF)}%</b> of days <span class="faint">(${f.a} of ${f.nF})</span></div><div class="bar mt4"><i style="width:${lpct(f.rF)}%"></i></div>
     <div class="tiny mt8">Other days, same part of the cycle: <b>${lpct(f.rN)}%</b> <span class="faint">(${f.c} of ${f.nN})</span></div><div class="bar mt4"><i style="width:${lpct(f.rN)}%;--c:var(--tx2)"></i></div></section>`).join('');
-  return h + `<p class="tiny muted mt12">Checked ${r.tested} possible links. This is a link in <b>your own logs</b>. It can hint at something worth trying, but it cannot prove that one thing causes the other. To test it properly, use the <b>Try it</b> tab.</p>`;
+  return h + `<p class="tiny muted mt12">Checked ${r.tested} possible links.</p><p class="tiny muted mt4">This is a link in your own logs. It can hint at something worth trying, but it cannot prove that one thing causes the other. To test it properly, use the Try it tab.</p>`;
 }
 
 /* ---------- Try it: a small experiment on herself ---------- */
@@ -63,13 +63,13 @@ function clExpCard(L, e, r) {
   let body = '';
   if (r.state === 'planned') body = `<p class="sm mt8">Starts on ${esc(careYear(dnOf(e.st)))}.</p>`;
   else {
-    body = `<div class="row sp tiny mt8"><span>Day ${r.day} of ${r.of}</span><span>Habit done on <b>${r.achieved || 0}</b> of ${plural(r.day, 'day')}</span></div><div class="bar mt4"><i style="width:${Math.round(100 * r.day / r.of)}%"></i></div>`;
+    body = `<div class="row sp tiny mt8"><span>Day ${r.day} of ${r.of}</span><span>Habit done on ${r.achieved || 0} of ${plural(r.day, 'day')}</span></div><div class="bar mt4"><i style="width:${Math.round(100 * r.day / r.of)}%"></i></div>`;
     if (r.state === 'result') {
       const txt = { lower: 'less often', higher: 'more often', same: 'about as often' }[r.verdict];
-      body += `<div class="note ${r.verdict === 'same' ? '' : 'ok'} mt12">${ic('sparkle', 18)}<div>${r.finished ? '' : '<b>Early look.</b> '}${esc(sy)} was logged on <b>${r.trial.k} of ${r.trial.n}</b> days during the experiment, compared with <b>${r.base.k} of ${r.base.n}</b> days in the 4 weeks before. So it showed up <b>${txt}</b>${r.verdict === 'same' ? ' (no clear difference)' : ''}.<div class="tiny mt8">${r.finished ? 'One try is not proof. Stress, illness and your cycle change from month to month.' : 'The final comparison is on day ' + r.of + '.'}</div></div></div>`;
+      body += `<div class="note ${r.verdict === 'same' ? '' : 'ok'} mt12">${ic('sparkle', 18)}<div>${r.finished ? '' : '<b>Early look.</b> '}It was logged on ${r.trial.k} of ${r.trial.n} days during the experiment, compared with ${r.base.k} of ${r.base.n} days in the 4 weeks before. So it showed up ${txt}${r.verdict === 'same' ? ' (no clear difference)' : ''}.<div class="tiny mt8">${r.finished ? 'One try is not proof. Stress, illness and your cycle change from month to month.' : 'The final comparison is on day ' + r.of + '.'}</div></div></div>`;
     } else body += (r.why || []).map(w => `<p class="tiny muted mt8">${esc(w)}</p>`).join('');
   }
-  return `<section class="card pad mt12"><div class="row sp" style="align-items:flex-start"><div><h3 class="care-t">${esc(name)}</h3><div class="tiny muted mt4">Watching: ${esc(sy)} · ${plural(e.n, 'day')} from ${esc(careYear(dnOf(e.st)))}</div></div>${r.finished ? '<span class="tag">Finished</span>' : '<span class="tag info">Running</span>'}</div>${body}
+  return `<section class="card pad mt12"><div class="row sp" style="align-items:flex-start"><div><h3 class="care-t">${esc(name)}</h3><div class="tiny muted mt4">Watching: <b>${esc(sy)}</b> · ${plural(e.n, 'day')} from ${esc(careYear(dnOf(e.st)))}</div></div>${r.finished ? '<span class="tag">Finished</span>' : '<span class="tag info">Running</span>'}</div>${body}
     <div class="btns mt12"><button class="btn sm ghost" data-a="labExpDel" data-id="${esc(e.id)}">${ic('trash', 16)} Delete</button></div></section>`;
 }
 function clExps(L) {
@@ -112,7 +112,7 @@ function clBleed(L) {
       <div class="tiny muted mt8">Heaviest: <b>${esc(FLOW[r.peak] || '—')}</b> · Most pads or tampons in a day: <b>${r.maxPads || '—'}</b> · Clots: <b>${r.clots === 2 ? 'large (over 2.5 cm)' : r.clots === 1 ? 'small' : 'none logged'}</b></div>
       ${r.signs.length ? `<div class="mt8">${r.signs.map(x => `<span class="tag warn">${esc(x.l)}</span>`).join(' ')}</div>` : ''}</section>`).join('') : emptyState('🩸', 'No periods logged yet', 'Log your period days and the table will appear here.');
   h += fl.map(f => clNote(`<b>${esc(f.t)}</b><br>${esc(f.x)}`, f.lv === 'care' ? 'warn' : '')).join('');
-  h += `<section class="card pad mt12"><h3>When bleeding may be heavier than usual</h3><ul class="tips sm mt8"><li>Changing a pad or tampon every 1 to 2 hours</li><li>Using two products together, such as a pad and a tampon</li><li>A period that lasts longer than 7 days</li><li>Clots bigger than about 2.5 cm (a 10 pence coin or a large coin)</li><li>Bleeding through clothes or bedding</li></ul><p class="sm mt8">See a doctor if bleeding gets in the way of your daily life, if it has been like this for some time, or if you have severe pain, bleeding between periods or bleeding after sex. If you ever feel faint, dizzy or very weak with heavy bleeding, get medical help urgently.</p><div class="tiny faint mt8">🔗 NHS · Heavy periods</div></section>`;
+  h += `<section class="card pad mt12"><h3>When bleeding may be heavier than usual</h3><ul class="tips sm mt8"><li>Changing a pad or tampon every 1 to 2 hours</li><li>Using two products together, such as a pad and a tampon</li><li>A period that lasts longer than 7 days</li><li>Clots bigger than about 2.5 cm (a 10 pence coin or a large coin)</li><li>Bleeding through clothes or bedding</li></ul><p class="sm mt8">See a doctor if bleeding gets in the way of your daily life, if it has been like this for some time, or if you have severe pain, bleeding between periods or bleeding after sex. If you ever feel faint, dizzy or very weak with heavy bleeding, get medical help urgently.</p><div class="tiny faint mt8" data-nt>🔗 NHS · Heavy periods</div></section>`;
   return h;
 }
 
@@ -126,7 +126,7 @@ function clMind(L) {
   if (clAge() == null) return clNote('<b>Add your age first.</b> These questionnaires are made for adults, so LuminaCycle needs to know your age.<div class="mt8"><button class="btn sm primary" data-a="careNeed" data-v="body">Add my age</button></div>', 'warn');
   if (LAB.q) return clQ(LAB.q);
   const mind = clState().mind;
-  let h = `<p class="muted sm">Two short questionnaires that doctors use to check how you have been feeling over the last 2 weeks. They are <b>screening questions, not a diagnosis</b>. Your answers stay on this phone. They are also in your backup file if you make one, and you can delete them any time.</p>
+  let h = `<p class="muted sm">Two short questionnaires that doctors use to check how you have been feeling over the last 2 weeks. They are screening questions, not a diagnosis. Your answers stay on this phone. They are also in your backup file if you make one, and you can delete them any time.</p>
     <div class="btns mt12"><button class="btn primary" data-a="labStartQ" data-v="phq9">${ic('moon', 17)} Mood check</button><button class="btn primary" data-a="labStartQ" data-v="gad7">${ic('heart', 17)} Worry check</button></div>`;
   if (mind.length) {
     h += `<div class="sec-h"><h2>My scores</h2></div><section class="card list">${mind.map((m, i) => ({ m, i })).reverse().slice(0, 12).map(x => { const K = Quest.KIND[x.m.t], sc = Quest.score(x.m.t, x.m.a); return `<div class="li"><span class="li-t"><b>${esc(K.short)}: ${x.m.s} of ${K.max}</b><small>${esc(careYear(dnOf(x.m.d)))}${sc ? ' · ' + esc(sc.band) : ''}</small></span><button class="btn sm ghost" data-a="labMindDel" data-i="${x.i}" aria-label="Delete this score">${ic('trash', 16)}</button></div>`; }).join('')}</section>
@@ -185,7 +185,7 @@ function clHTML() {
   if (LAB.tab === 'mind' && !clMindShown()) LAB.tab = 'rhythm';
   if (LAB.tab === 'mind' && LAB.q && clAge() != null) return clQ(LAB.q);      /* a questionnaire in progress gets the whole screen */
   const view = { rhythm: clRhythm, links: clLinks, exp: clExps, bleed: clBleed, mind: clMind }[LAB.tab] || clRhythm;
-  return `<div class="note">${ic('sparkle', 18)}<div>Your own cycle laboratory. It looks for patterns in <b>what you have logged</b> and says “not enough data yet” whenever that is the honest answer. Nothing here is a diagnosis.</div></div><div class="mt12">${clTabs()}</div>${view(L)}`;
+  return `<div class="note">${ic('sparkle', 18)}<div>Your own cycle laboratory. It looks for patterns in what you have logged and says “not enough data yet” whenever that is the honest answer. Nothing here is a diagnosis.</div></div><div class="mt12">${clTabs()}</div>${view(L)}`;
 }
 const clFoot = () => `<button class="btn primary block" data-a="careVisit">${ic('file', 17)} Notes for my doctor</button>`;
 A.openLab = () => { LAB.tab = 'rhythm'; LAB.q = null; Sheet.open({ cls: 'tall', title: 'Cycle Lab', render: clHTML, foot: clFoot, onClose: () => { LAB.q = null; } }); };

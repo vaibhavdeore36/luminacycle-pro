@@ -1,4 +1,4 @@
-/* v44b: Guides library, article reader (3D + SVG figures), Today's Guide card, entry points, layout, no network */
+/* v44b: Guides library, article reader (SVG figures), Today's Guide card, entry points, layout, no network */
 const { launch } = require('./pw');
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL', m); } };
 const iso = o => new Date(Date.now() + o * 864e5).toISOString().slice(0, 10);
@@ -61,13 +61,12 @@ const cyc = (starts, len) => { const d = {}; starts.forEach(s => { for (let i = 
 
   /* ---------- article reader ---------- */
   const art = async id => { await closeAll(); await page.evaluate(id => window.__LC.A.openGuide({ dataset: { id } }), id); await page.waitForTimeout(650); };
-  const ink = () => page.evaluate(() => { const c = document.querySelector('.sheet .m3 canvas'); if (!c) return -1; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 28) if (d[i] > 0) k++; return k; });
-  await art('tour'); ok(await page.locator('.sheet .m3 canvas').count() >= 1, 'tour has a 3D model'); ok(await ink() > 600, 'tour 3D model draws'); ok(await page.locator('.g-meta .tag').count() === 2, 'category + length tags');
+  await art('tour'); ok(await page.locator('.sheet .m3').count() === 0, 'no 3D viewer in the tour'); ok(await page.locator('.g-meta .tag').count() === 2, 'category + length tags');
   const srcTxt = await page.locator('.g-src').innerText(); ok(/Sources/.test(srcTxt) && /not reviewed|clinician/i.test(srcTxt), 'honest review note under sources: ' + srcTxt.slice(0, 80));
   ok(await page.locator('.g-ask .chip').count() >= 1, 'Ask Lumi chips'); ok(await page.locator('.art .note.warn').count() === 1, 'general information warning');
   await noOverflow('tour'); await shot('article-tour');
   await page.locator('.g-ask .chip').first().click(); await page.waitForTimeout(700); ok(await page.locator('.lumi-msgs .lm.bot').count() >= 1, 'article chip opens Lumi with an answer'); await closeAll();
-  for (const id of ['ovary', 'egg2embryo', 'breast', 'hcg']) { await art(id); const c = await page.locator('.sheet .m3 canvas').count(); ok(c >= 1, id + ' has a 3D model (' + c + ')'); ok(await ink() > 400, id + ' model draws'); await noOverflow(id); }
+  for (const id of ['ovary', 'egg2embryo', 'breast', 'hcg']) { await art(id); ok(await page.locator('.sheet .art').count() === 1 && await page.locator('.sheet .m3').count() === 0, id + ' opens without a 3D viewer'); await noOverflow(id); }
   await shot('article-egg2embryo');
   // SVG figures
   await art('h-cycle'); ok(await page.locator('.sheet .fg-cycle svg').count() === 1, 'cycle chart present'); await noOverflow('h-cycle');

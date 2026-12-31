@@ -19,7 +19,6 @@ const ok = m => console.log('  ✓', m);
   const care = () => L(() => JSON.parse(JSON.stringify(window.__LC.Store.settings.care)));
   const lab = () => L(() => JSON.parse(JSON.stringify(window.__LC.Store.settings.lab)));
   const mutDob = d => page.evaluate(v => window.__LC.Store.mutate('test', P => { P.dob = v; P.age = null; P.stage = 'cycle'; }), d);
-  const setCC = cc => page.evaluate(v => window.__LC.A.setCC({ dataset: { v } }), cc);
   const today = async () => L(() => new Date(window.__LC.Store.today() * 86400000).toISOString().slice(0, 10));
   const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
@@ -76,24 +75,12 @@ const ok = m => console.log('  ✓', m);
   assert(/Appointment/.test(ics) && !/Cervical|screening|Breast|Mouth|VIA/i.test(ics)); ok('discreet mode: reminders say only "Appointment"');
   await L(() => window.__LC.Store.setSettings({ discreet: false })); await wait(300);
 
-  /* ---------------- UK, US (test type) ---------------- */
-  await setCC('GB'); await wait(500);
-  s = await txt(); assert(/Showing guidance for United Kingdom/.test(s) && /Cervical screening/.test(s) && /25–64/.test(s) && /NHS|nhs/i.test(s)); ok('UK: NHS cervical screening 25–64');
-  await setCC('US'); await wait(500);
-  assert(/Showing guidance for United States/.test(await txt()) && /USPSTF/.test(await txt())); ok('US: USPSTF guidance');
-  await page.click('.sheet [data-a=careDone][data-id="cx.usb"]'); await wait(350);
-  assert(await page.locator('.dlg select[data-f=k]').count() === 1); await page.selectOption('.dlg select[data-f=k]', 'hpv'); await page.fill('.dlg input[data-f=d]', TD); await dlgOk();
-  const c2 = await care(); assert.strictEqual(c2.pick['cx.usb'], 'hpv'); assert.deepStrictEqual(c2.done['cx.usb'], [TD]);
-  assert(/Your test:\s*HPV test/.test(await txt()) && new RegExp('Next due .*' + nextY).test(await txt())); ok('US: she picks the test type; the repeat time follows it (5 years)');
-  await setCC('IN'); await wait(400);
 
   /* ---------------- pregnancy ---------------- */
   await page.evaluate(([l, e]) => window.__LC.Store.mutate('test', P => { P.stage = 'preg'; P.preg = { lmp: l, edd: e, m: 'lmp' }; }), [addDays(TD, -19 * 7 - 2), addDays(TD, -19 * 7 - 2 + 280)]);
   await openCare(); s = await txt();
   assert(/Pregnancy|antenatal|Antenatal/.test(s) && /9th of every month|PMSMA/.test(s) && !/Add your due date/.test(s)); ok('India, 19 weeks: antenatal check-ups and the free check-up on the 9th');
-  await setCC('GB'); await wait(500); s = await txt();
-  assert(/Whooping cough|whooping cough/.test(s) && /scan/i.test(s)); ok('UK, 19 weeks: whooping-cough vaccine and the 20-week scan are listed');
-  const ancId = await page.locator('.sheet .care-it[data-id^="anc.gb"] [data-a=careDone]').first().getAttribute('data-id');
+  const ancId = await page.locator('.sheet .care-it[data-id^="anc."] [data-a=careDone]').first().getAttribute('data-id');
   await page.click(`.sheet [data-a=careDone][data-id="${ancId}"]`); await wait(350);
   await page.fill('.dlg input[data-f=d]', addDays(TD, -400)); await dlgOk();
   assert(/outside this pregnancy/.test(await page.innerText('.dlg .dlg-err'))); await page.click('.dlg [data-a=dlgCancel], .dlg button:not([type=submit])'); await wait(300); ok('a date from before this pregnancy is refused');
@@ -103,9 +90,9 @@ const ok = m => console.log('  ✓', m);
   assert(/Add your due date/.test(await txt())); ok('pregnancy without dates asks for the due date');
   /* after birth */
   await page.evaluate(d => window.__LC.Store.mutate('test', P => { P.stage = 'pp'; P.pp = { date: d, mode: 'vaginal' }; }), addDays(TD, -20));
-  await refresh(); s = await txt(); assert(/After birth|check after birth|Postnatal|postnatal|6.8 weeks/i.test(s) && !/Add your baby/.test(s)); ok('UK, 20 days after birth: postnatal check-ups appear');
+  await refresh(); s = await txt(); assert(/After birth|check after birth|Postnatal|postnatal|6.8 weeks/i.test(s) && !/Add your baby/.test(s)); ok('20 days after birth: check-ups after birth appear');
   await t.shot('w2ui-care-pp');
-  await page.evaluate(() => window.__LC.Store.mutate('test', P => { P.stage = 'cycle'; P.pp = null; })); await setCC('IN'); await wait(300);
+  await page.evaluate(() => window.__LC.Store.mutate('test', P => { P.stage = 'cycle'; P.pp = null; })); await wait(300);
 
   /* ---------------- teen ---------------- */
   const teen = addDays(TD, -365 * 14 - 40); await mutDob(teen); await openCare(); s = await txt();
