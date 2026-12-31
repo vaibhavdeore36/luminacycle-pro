@@ -54,7 +54,7 @@ window.addEventListener('pagehide', () => { try { if (Store.db) Store.flush(); }
 function enterApp() {
   applyTheme(); renderedDay = localToday();
   if (!Store.active()) { startOnboarding(); return; }
-  render();
+  render(); askPersist();
   const e = Store.status.error;
   if (e === 'repaired') { toast('Your data was restored from an automatic snapshot.', { ms: 6000 }); Store.status.error = ''; }
   else if (e === 'migrated') { toast('Your earlier data was migrated. Welcome to the new LuminaCycle!', { ms: 6000, kind: 'ok' }); Store.status.error = ''; }

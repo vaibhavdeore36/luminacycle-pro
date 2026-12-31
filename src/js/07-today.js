@@ -144,7 +144,7 @@ function alertsHTML(M, P, T) {
   const care = M.empty ? [] : M.flags().filter(f => f.lv === 'care' || f.id === 'late');
   if (care.length) out.push(`<button class="note warn left" data-a="goInsights">${ic('alert', 18)}<div><b>${esc(care[0].t)}</b><br><span class="muted">Tap for details and what to discuss with a clinician.</span></div></button>`);
   dueReminders(M, T, P).forEach(r => out.push(r.a ? `<button class="note left" data-a="${r.a}">${ic(r.i, 18)}<div><b>${esc(r.t)}</b></div></button>` : `<div class="note">${ic(r.i, 18)}<div><b>${esc(r.t)}</b></div></div>`));
-  if (Store.backupDue()) out.push(`<button class="note left" data-a="openData">${ic('download', 18)}<div><b>Time for a backup.</b> <span class="muted">You have unsaved changes since your last export. Backups are the only way to recover data if this device is lost.</span></div></button>`);
+  if (Store.backupDue()) out.push(`<button class="note left" data-a="shareBackup">${ic('share', 18)}<div><b>Time for a backup.</b> <span class="muted">You have unsaved changes since your last export. Backups are the only way to recover data if this device is lost.</span></div></button>`);
   if (Store.status.error === 'quota') out.push(`<div class="note bad">${ic('alert', 18)}<div><b>Storage is full.</b> New changes may not be saved. Export a backup and remove old snapshots or profiles.</div></div>`);
   else if (!Store.status.persistent) out.push(`<div class="note bad">${ic('alert', 18)}<div><b>Private browsing detected.</b> Data may be lost when you close the browser. Use a normal tab or install the app, and export backups.</div></div>`);
   return out.join('');
