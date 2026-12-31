@@ -1,7 +1,9 @@
 # luminacycle-pro
-# LuminaCycle Pro 5.4
+# LuminaCycle Pro 5.5
 
-> **LuminaCycle Pro 5.4.** `index.html` + `sw.js` are the production build of the sources in `src/`. The text further down is the original v3 description; v4 and v5 add the following.
+> **LuminaCycle Pro 5.5.** `index.html` + `sw.js` are the production build of the sources in `src/`. The text further down is the original v3 description; v4 and v5 add the following.
+>
+> **What v5.5 adds (Release 4, wave 5):** a no-account backup so history is not lost when she changes phone or reinstalls. **Send backup to myself** locks the backup with her own passphrase and opens the phone's share menu (Gmail, Google Drive, WhatsApp, Files); the "Time for a backup" banner on Today starts it in one tap; restoring on a new install uses the existing Restore backup button on the welcome screen. The app also asks the browser, quietly, to keep her data when the phone is low on space. Still no accounts, no server and no network calls.
 >
 > **What v5.4 adds (Release 4, wave 4):** the Care calendar, Cycle Lab, Together, Safe space, the doctor notes and Say how you feel now read in **Hindi and Marathi** (shown as Beta until a native speaker has checked them). The app is now **for India only**: one emergency number (112) and the India helplines, no country switch. The Language screen lists only languages that have a translation (English, Hindi, Marathi). The **3D body view was removed**; the guides keep their flat teaching figures. Final polish and test clean-up.
 >
@@ -19,7 +21,7 @@
 >
 > **Translating:** see `docs/TRANSLATING.md` (pack format, placeholders, limits, rules for translators).
 >
-> **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each (48 suites). Working notes: `NOTES.md`. The v5.4 file is about 1.3 MB because it carries the guides, Lumi's library and two language packs (Hindi and Marathi).
+> **Build and test** (Node 22, Playwright for the browser suites): `node build.js html` writes `out/index.html` and `out/sw.js`; `LC_DEBUG=1 node build.js html` writes `out/debug.html` for the tests; `bash test/run-all.sh` runs every suite and prints one line each (49 suites). Working notes: `NOTES.md`. The v5.4 file is about 1.3 MB because it carries the guides, Lumi's library and two language packs (Hindi and Marathi).
 
 
 A private, offline-first period, fertility and wellbeing tracker in **one HTML file** (about 1.2 MB). Nothing to install, no libraries, no accounts, no servers. Every number stays on the device.

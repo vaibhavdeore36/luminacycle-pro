@@ -18,7 +18,9 @@ function dataHTML() {
   let h = `<section class="card pad"><div class="row sp"><div><b>${meta.lastBackup ? 'Last backup ' + relDays(meta.lastBackup) : 'No backup yet'}</b><div class="tiny muted">${plural(meta.sinceBackup, 'change')} since${meta.lastBackup ? '' : ' you started'}</div></div><span class="tag ${due || !meta.lastBackup ? 'warn' : 'ok'}">${due || !meta.lastBackup ? 'Back up soon' : 'Up to date'}</span></div>
     ${nP > 1 ? `<div class="fld mt12"><span>What to include</span>${segHTML('dScope', [['all', 'All ' + nP + ' profiles'], ['active', P.name]], UI.dScope)}</div>` : ''}
     <label class="li sw-row" style="padding-left:0;padding-right:0"><span class="li-t"><b>Include app settings</b><small>Theme, units, reminders, branding</small></span><span class="sw"><input type="checkbox" data-c="dSet" ${UI.dSettings ? 'checked' : ''}><i></i></span></label>
-    <div class="btns mt8"><button class="btn primary" data-a="expBackup">${ic('download', 18)} Download backup</button><button class="btn" data-a="expEnc">${ic('lock', 17)} Encrypted…</button></div>
+    <button class="btn primary block mt8" data-a="shareBackup">${ic('share', 18)} Send backup to myself</button>
+    <p class="tiny faint mt8">Opens your phone’s share menu. Pick Gmail, Google Drive, WhatsApp or Files. The file is locked with a passphrase only you know.</p>
+    <div class="btns mt8"><button class="btn" data-a="expBackup">${ic('download', 18)} Download backup</button><button class="btn" data-a="expEnc">${ic('lock', 17)} Encrypted…</button></div>
     <p class="tiny faint mt8">A backup is a single .json file with everything — keep it somewhere safe (cloud drive, email to yourself). Encrypted backups need your passphrase to open.</p></section>`;
   h += `<div class="sec-h"><h2>Export for other tools</h2></div><section class="card list">${row('openReadingsExport', 'heart', 'red', 'Readings for my doctor', 'Blood pressure, pulse, sugar… readings only (CSV or report)')}${row('expCsvDays', 'file', 'green', 'Spreadsheet — women’s health log (CSV)', 'Cycle, symptoms, mood, lifestyle · your readings are never in it')}${row('expCsvPeriods', 'drop', 'red', 'Spreadsheet — periods (CSV)', 'Start, end and length of each period')}${row('expCsvLabs', 'file', 'blue', 'Spreadsheet — lab results (CSV)', 'Test results only · nothing from your cycle log or readings')}${row('openReminders', 'bell', 'amber', 'Calendar reminders (.ics)', 'Predicted periods and fertile windows')}${row('openReport', 'file', 'blue', 'Cycle & health report', 'Printable summary for a doctor · no readings in it')}${row('shareHeads', 'share', 'violet', 'Share a heads-up', 'A short text for a partner or friend')}</section>`;
   h += `<div class="sec-h"><h2>Import & restore</h2></div><section class="card pad"><button class="drop" data-a="pickImport" id="dropz">${ic('upload', 26)}<b>Choose a file to import</b><span class="tiny">LuminaCycle backup (.json, encrypted or not), CSV, or an earlier version’s export</span></button><div class="btns mt12"><button class="btn" data-a="pasteImport">${ic('copy', 17)} Paste text instead</button></div><p class="tiny faint mt8">You’ll see a preview first and choose to merge, add as a new profile or replace. A safety snapshot is taken automatically.</p></section>`;
@@ -54,6 +56,32 @@ A.expEnc = async () => {
     Store.markBackup(); Store.logEvent('export', `Encrypted backup: ${plural(b.n.profiles, 'profile')}`); toast('Encrypted backup saved', { kind: 'ok' }); const s = Sheet.top(); if (s) s.refresh(); scheduleRender();
   } catch (e) { toast('Backup failed: ' + (e.message || e), { kind: 'bad' }); }
 };
+/* send a locked copy to herself through the phone's share menu (Gmail, Drive, WhatsApp, Files) — no account, nothing is uploaded by the app */
+const tryShare = async data => { try { await navigator.share(data); return 'sent'; } catch (e) { return e && e.name === 'AbortError' ? 'cancelled' : 'blocked'; } };
+A.shareBackup = async () => {
+  if (!Crypt.can()) { toast('Encrypted backups need a secure context (https:// or a local file).', { kind: 'bad' }); return; }
+  const v = await dialog({ title: 'Send backup to myself', text: 'Choose a passphrase. <b>Without it the file cannot be opened</b> — there is no recovery.', ok: 'Lock and send', fields: passFields, validate: passValidate }); if (!v) return;
+  toast('Encrypting…', { ms: 1500 });
+  try {
+    const b = await backupText(), pkg = await Crypt.encrypt(b.text, v.a, 250000), text = JSON.stringify(pkg), name = `luminacycle-backup-${stamp()}.txt`;
+    const data = { files: [new File([text], name, { type: 'text/plain' })], title: 'LuminaCycle backup', text: 'LuminaCycle backup. Keep this file. You need your passphrase to open it.' };
+    let r = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare(data) ? await tryShare(data) : 'unsupported';
+    if (r === 'blocked') r = (await confirmDlg('Your backup is ready', 'Tap the button to choose where to send it, such as Gmail or Google Drive.', 'Choose where to send')) ? await tryShare(data) : 'cancelled';
+    if (r === 'cancelled') { toast('Not sent. Your backup was not saved anywhere.'); return; }
+    if (r !== 'sent' && !download(name, text, 'text')) return;
+    Store.markBackup(); Store.logEvent('export', `Backup sent: ${plural(b.n.profiles, 'profile')}`);
+    toast(r === 'sent' ? 'Shared. Check that it reached your email or Drive, and remember your passphrase.' : 'Your phone can’t open the share menu here, so the backup was saved to Downloads.', { kind: 'ok', ms: 6000 });
+    const s = Sheet.top(); if (s) s.refresh(); scheduleRender();
+  } catch (e) { toast('Backup failed: ' + (e.message || e), { kind: 'bad' }); }
+};
+/* ask the browser (quietly, a few times at most) not to clear her data when the phone is low on space */
+function askPersist() {
+  try {
+    const n = +(localStorage.getItem('lc.persistTry') || 0);
+    if (n >= 6 || !navigator.storage || !navigator.storage.persist || !navigator.storage.persisted) return;
+    navigator.storage.persisted().then(p => { if (p) { UI.persisted = true; return null; } return navigator.storage.persist().then(v => { UI.persisted = v; if (!v) localStorage.setItem('lc.persistTry', String(n + 1)); }); }).catch(() => { /* optional */ });
+  } catch (e) { /* optional */ }
+}
 A.expCsvDays = async () => {
   const P = Store.active(); if (!Object.keys(P.days).length) { toast('Nothing to export yet', { kind: 'bad' }); return; }
   const v = await dialog({ title: 'Women’s health log', ok: 'Save spreadsheet', text: 'Your cycle, symptoms, mood and lifestyle log. <b>Blood pressure, sugar and other readings are never included</b>; they have their own export.', fields: [{ id: 'i', type: 'select', label: 'Intimacy details (protected or not, desire, intimate symptoms)', value: '0', opts: [['0', 'Leave out'], ['1', 'Include']] }] });
